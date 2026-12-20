@@ -1,0 +1,26 @@
+{
+ "name": "iˢ Home",
+ "short_name": "iˢ Home",
+ "lang": "zh-Hant-TW",
+ "description": "iˢ 的家：36 站家中導覽，可離線播放。",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#181210",
+ "theme_color": "#181210",
+ "icons": [
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iˢ Home</title>
+<meta name="claude:search" content="iˢ Home 是一個手機網頁，iˢ 這位工程智慧夥伴住在裡面，可以跟她聊天。畫面是傍晚暖光的客廳，人物站在左側，對話框在右側，鏡頭和姿勢會隨對話切換。類似視覺小說或虛擬角色聊天室。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6eee6;--dim:#c9b8a8;--glass:rgba(24,18,16,.78);--line:rgba(255,226,196,.18);--accent:#e8a26a;--me:#f2d2b4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:#120d0b;color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;position:fixed;inset:0;width:100%}
+#stage{position:relative;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;background:#2a1d17}
+#bg{position:absolute;inset:0;transition:transform .9s ease,transform-origin .9s;transform-origin:30% 40%}
+#bg svg,#bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#bg img.bgin,#bg .bgin{animation:figin .6s ease}
+/* 會動的背景（規則第 68 條）：背景圖上綠幕挖空的地方，後面放靜音循環的 YouTube，用透視貼合 */
+#bg .bgl{position:absolute;inset:0}
+#bg .live{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#bg .live .fill{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#1b5a6e,#06202b 70%)}
+#bg .live .tap{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.45);color:#fff;font:600 12px/1 system-ui,sans-serif;letter-spacing:.3px;pointer-events:none;z-index:1;transition:opacity .4s;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#bg .live .tap.off{opacity:0}
+#bg .live iframe{position:absolute;left:0;top:0;width:640px;height:360px;border:0;transform-origin:0 0;pointer-events:auto}
+#bg .bgl img{pointer-events:none}
+.cam-wide #bg{transform:scale(1)}.cam-mid #bg{transform:scale(1.12)}.cam-close #bg{transform:scale(1.3)}
+.flip #bg{transform-origin:70% 40%}
+#fig{position:absolute;left:-10%;bottom:56px;width:70%;height:calc(100% - 96px);display:flex;align-items:flex-end;justify-content:center;transition:all .6s ease;pointer-events:none}
+.flip #fig{left:auto;right:-10%}
+#fig img.watching{transition:transform 1.4s cubic-bezier(.4,.1,.2,1),opacity .5s}
+#fig img,#fig svg{max-width:100%;max-height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45))}
+.cam-close #fig{height:calc(100% - 50px);width:92%;bottom:56px}
+.cam-wide #fig{height:calc(100% - 140px);width:62%}
+.wideimg #fig{width:96%;height:calc(100% - 130px)}
+.cutimg #fig{bottom:0;height:calc(100% - 40px)}
+.cutimg.cam-close #fig{height:calc(100% - 14px)}
+.missing{display:block;margin-top:4px;color:var(--me);border:1px dashed var(--accent);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
+header{position:absolute;top:0;left:0;right:0;z-index:5;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(14,10,8,.82),rgba(14,10,8,.35) 70%,transparent)}
+header h1{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;margin:0;font-size:22px;font-weight:500;letter-spacing:.02em;background:linear-gradient(180deg,#ffffff 0%,#e3e7eb 35%,#a9b0b7 55%,#dfe3e7 75%,#f7f9fa 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+header .room{font-size:13px;color:#f3e6da;background:rgba(18,12,10,.62);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+claude-header{margin-inline-start:auto}
+#chat{position:absolute;right:10px;width:50%;top:56%;bottom:calc(env(safe-area-inset-bottom) + 66px);display:flex;flex-direction:column;justify-content:flex-end;z-index:4}
+.flip #chat{right:auto;left:10px}
+#log{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 6px 4px 2px;scrollbar-width:thin;scrollbar-color:rgba(232,162,106,.7) transparent;mask-image:linear-gradient(transparent,#000 6%)}
+#log>:first-child{margin-top:auto}
+#log::-webkit-scrollbar{width:4px}#log::-webkit-scrollbar-thumb{background:rgba(232,162,106,.7);border-radius:4px}
+#more{display:none;align-self:center;margin-bottom:6px;font-size:13px;color:var(--me);background:rgba(18,12,10,.7);border:1px solid var(--line);border-radius:999px;padding:3px 12px;pointer-events:none}
+#more.on{display:block}
+.m{max-width:100%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.5;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:pre-wrap;overflow-wrap:anywhere}
+.m.is{border-top-left-radius:4px;border-left:3px solid var(--accent)}
+.m.me{align-self:flex-end;background:rgba(129,216,208,.86);color:#0a0a0a;border:1.5px solid #d9dde1;box-shadow:0 0 0 1px rgba(140,146,152,.55),inset 0 1px 0 rgba(255,255,255,.55),0 2px 8px rgba(0,0,0,.3);border-top-right-radius:4px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.m.sys{font-size:13px;color:var(--dim);background:rgba(18,12,10,.55)}
+.m .who,#say .who{display:flex;align-items:center;width:max-content;font-size:13px;font-weight:700;line-height:1;color:#fff;background:#111;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 10px;margin-bottom:6px;box-shadow:0 1px 4px rgba(0,0,0,.35);letter-spacing:.5px}
+.m .who::before,#say .who::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#e5322d;box-shadow:0 0 6px rgba(229,50,45,.8);margin-right:6px;vertical-align:middle}
+.typing{color:var(--dim)}
+form{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:8px;z-index:5}
+input{flex:1;font:16px "Noto Sans TC",sans-serif;color:var(--ink);background:var(--glass);border:1.5px solid #d9dde1;box-shadow:0 0 0 1px rgba(140,146,152,.55),inset 0 1px 0 rgba(255,255,255,.18);border-radius:999px;padding:0 16px;height:46px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+input::placeholder{color:#a8968a}
+button{font:500 15px "Noto Sans TC",sans-serif;height:46px;min-width:64px;border:1.5px solid #d9dde1;border-radius:999px;background:rgba(129,216,208,.92);color:#0a0a0a;box-shadow:0 0 0 1px rgba(140,146,152,.55),inset 0 1px 0 rgba(255,255,255,.55),0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+button:disabled{opacity:.5}
+input:focus-visible,button:focus-visible{outline:2px solid var(--me);outline-offset:2px}
+#demo{display:none;position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 50px);z-index:6;font:500 12px "Noto Sans TC",sans-serif;height:28px;min-width:0;padding:0 12px;white-space:nowrap;color:#0a0a0a}
+.flip #demo{right:auto;left:12px}
+#demo.on{display:block}
+#snd{display:none;position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 84px);z-index:6;font:500 12px "Noto Sans TC",sans-serif;height:28px;min-width:0;padding:0 12px;white-space:nowrap;color:#0a0a0a}
+.flip #snd{right:auto;left:12px}
+.demoing #snd{display:block}
+.kb #snd{display:none}
+.kb #demo{display:none}
+#scene{position:absolute;left:12px;max-width:60%;top:calc(env(safe-area-inset-top) + 52px);z-index:5;font-size:12px;color:#efe2d6;background:rgba(18,12,10,.68);text-shadow:0 1px 2px rgba(0,0,0,.6);padding:2px 8px;border-radius:6px}
+.flip #scene{left:auto;right:12px}
+#stage.kb #fig{top:0;bottom:auto;left:-16%;width:100%;height:calc(var(--sh,100dvh) - 40px);align-items:flex-start}
+.kb.flip #fig{left:auto;right:-16%}
+.kb #scene,.kb #more{display:none}
+.kb form{top:calc(env(safe-area-inset-top) + 50px);bottom:auto}
+.kb #send{position:absolute;left:0;top:calc(var(--vis,50dvh) - env(safe-area-inset-top) - 50px - 56px)}
+.kb #chat{top:calc(env(safe-area-inset-top) + 104px);bottom:auto;height:calc(var(--vis,50dvh) - env(safe-area-inset-top) - 110px)}
+.m{transition:opacity .4s}
+#stage:not(.kb):not(.reading) #log>.m:not(.cur):not(.typing){opacity:.28}
+#stage:not(.kb):not(.reading) #more{display:none}
+#stage:not(.kb):not(.reading) #log>.m.latest{display:none}
+#say{position:absolute;z-index:5;max-width:64%;padding:10px 13px;border-radius:16px;font-size:16px;line-height:1.55;background:var(--sayBg,rgba(24,18,16,.84));border:1.5px solid #d9dde1;box-shadow:0 0 0 1px rgba(140,146,152,.5),0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:pre-wrap;overflow-wrap:anywhere;opacity:0;transform:scale(.12);transform-origin:var(--ox,0) var(--ty,24px);transition:opacity .25s,transform .45s cubic-bezier(.2,.9,.3,1.12),left .5s,top .5s,background-color .45s,border-color .45s,box-shadow .45s;pointer-events:none}
+#say.on{opacity:1;transform:none}
+#say.on.hid{opacity:0;transform:scale(.96);transition:opacity .9s,transform .9s}
+/* 導覽時：字在跑的時候背後就有半透明的屏（底色＋模糊），只是沒有框線；整句跑完框線才出現（規則第 61–63 條） */
+.demoing #say{--sayBg:rgba(24,18,16,.5);text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}
+.demoing #say:not(.framed){border-color:transparent;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.demoing #say:not(.framed)::before{border-color:transparent}
+#say .nx{display:block;margin-top:6px;font-size:15px;color:#9ee6df}
+/* 畫面終端模式 ui=0：只留人物、背景和頭旁泡泡（規則第 65 條） */
+.term header,.term #scene,.term #chat,.term #f,.term #demo,.term #snd{display:none!important}
+#say .rest{color:transparent;text-shadow:none}
+#say::before{content:'';position:absolute;top:calc(var(--ty,24px) - 6px);left:-8px;width:12px;height:12px;background:var(--sayBg,rgba(24,18,16,.84));border-left:1.5px solid #d9dde1;border-bottom:1.5px solid #d9dde1;transform:rotate(45deg);transition:opacity .45s,border-color .45s}
+#say.r{--ox:100%}
+#say.r::before{left:auto;right:-8px;transform:rotate(-135deg)}
+#say.below{transform-origin:var(--tx,50%) 0}
+#say.below::before{top:-8px;left:calc(var(--tx,50%) - 6px);right:auto;transform:rotate(135deg)}
+#say.above{transform-origin:var(--tx,50%) 100%}
+#say.above::before{top:auto;bottom:-8px;left:calc(var(--tx,50%) - 6px);right:auto;transform:rotate(-45deg)}
+#say.thin{--sayBg:rgba(24,18,16,.32);text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7)}
+.demoing #say.thin{--sayBg:rgba(24,18,16,.22)}
+.kb #say{display:none}
+#fig img{animation:figin .45s ease}
+.ghost{position:absolute;pointer-events:none;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.45));transition:opacity .45s ease;opacity:1}
+/* 電視（規則第 73 條）：右上「電視」打開、收起；影片在電視框裡播，不全螢幕 */
+#tvbtn{margin-inline-start:auto;height:30px;min-width:0;padding:0 12px;font-size:13px;color:#f3e6da;background:rgba(18,12,10,.62);border:1px solid rgba(255,255,255,.3);box-shadow:none}
+#tvbtn.on{background:rgba(129,216,208,.92);color:#0a0a0a}
+#tvbtn + claude-header{margin-inline-start:0}
+#tvbtn{flex-shrink:0}
+header h1{flex-shrink:0}
+header .room{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+/* 電視開著：電視移到最上面蓋住標題列，人物往下讓臉露在電視下方（規則第 75 條） */
+header{transition:opacity .3s}
+.tvon header{opacity:0;pointer-events:none}
+.tvon #scene,.tvon #snd,.tvon #demo{visibility:hidden}
+#fig{transition:all .6s ease,transform .5s ease}
+#tv{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 6px);z-index:7;opacity:0;visibility:hidden;transform:scale(.55);transform-origin:90% 0;transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1.08),visibility 0s .45s;pointer-events:none}
+#tv.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1.08);pointer-events:auto}
+#tv .body{position:relative;padding:7px 7px 28px;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06) 45%,rgba(255,255,255,.14));backdrop-filter:blur(3px) saturate(1.2);-webkit-backdrop-filter:blur(3px) saturate(1.2);box-shadow:0 0 0 1px rgba(235,238,244,.55),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.18),0 18px 40px rgba(0,0,0,.35)}  /* 規則第 67 條：外框約 80% 透明，看得清楚後面 */
+#tv .scr{position:relative;aspect-ratio:16/9;background:rgba(5,5,8,.55);border-radius:4px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+#tv .scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#tv .scr::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.08),transparent 38%)}
+#tv .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#c9b8a8;font-size:14px;text-align:center;padding:12px}
+#tv .empty b{font-size:28px;color:#9ee6df;font-weight:400}
+#tv .logo{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font:800 16px/1 "Noto Sans TC",sans-serif;letter-spacing:.06em;color:#d9dde2;background:linear-gradient(180deg,#ffffff 0%,#eef1f4 30%,#9aa1a9 52%,#e4e8ec 70%,#7d848c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.55)) drop-shadow(0 -1px 0 rgba(0,0,0,.45)) drop-shadow(0 2px 3px rgba(0,0,0,.6))}  /* 規則第 67 條：銀色立體 iˢ */
+#tv .stand{display:none;width:26%;height:9px;margin:0 auto;background:linear-gradient(#9aa0a6,#4b4f53);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);border-radius:0 0 3px 3px}
+#tvf{position:static;display:flex;gap:6px;margin-top:8px}
+/* 電視可以拖著移動（規則第 62 條）：外框下緣和下方的小橫條都能拖，位置用 translate 疊在原本版面上 */
+#tv{translate:var(--tvdx,0px) var(--tvdy,0px)}
+#tv .grab{position:absolute;left:50%;top:100%;width:96px;height:22px;margin-left:-48px;cursor:grab;touch-action:none}
+#tv:has(#tvf:not([hidden])) .grab{display:none}
+#tv .grab::before{content:'';position:absolute;left:50%;top:7px;width:46px;height:5px;margin-left:-23px;border-radius:3px;background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.4);transition:background .2s,width .2s}
+#tv.drag .grab::before{background:#9ee6df}
+#tv .body{touch-action:none}
+#tv.drag{transition:none!important;cursor:grabbing}
+.tvkb #tv{translate:none}
+/* 電視牆模式（規則第 64 條）：影片嵌在背景牆上的黑螢幕裡、在人物後面；按 ⤢ 飛出來變浮空電視 */
+.tvwall #tv{right:auto;z-index:0;translate:none;transform-origin:50% 50%;transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1.08),visibility 0s .45s,left .9s ease,top .9s ease,width .9s ease,height .9s ease}
+.tvwall #tv.on{transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1.08),left .9s ease,top .9s ease,width .9s ease,height .9s ease}
+.tvwall #fig,.tvwall .ghost{z-index:1}
+.tvwall #tv .body{padding:0;height:100%;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
+.tvwall #tv .scr{aspect-ratio:auto;height:100%;border-radius:1px;background:#000;box-shadow:none}
+.tvwall #tv .scr::after,.tvwall #tv .logo,.tvwall #tvf{display:none}
+.tvwall #bg{transform:none!important}
+.tvwall #tv .grab{display:none}
+/* 牆上模式的按鈕列搬到電視外面（#tvwb），疊在對話區上面才按得到 */
+/* 電視按鈕平常 3.5 秒後慢慢淡出，點一下畫面或按鈕的位置再浮現（規則第 66 條） */
+.tvbar,#tv .grab{transition:opacity .9s ease}
+.tvidle .tvbar,.tvidle #tv .grab{opacity:0}
+#tvwb{position:absolute;z-index:7;display:none;transform:translateX(-100%);transition:left .9s ease,top .9s ease}
+.tvwall #tvwb{display:block}
+#tvwb .tvbar{display:flex;gap:5px}
+#tvwb .tvbar button{height:28px;min-width:34px;padding:0 7px;font-size:14px;line-height:1;color:#e8ecf0;border:1px solid rgba(255,255,255,.28);box-shadow:none;background:rgba(20,14,10,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#tvwb #tvfly{background:rgba(129,216,208,.9);color:#0a0a0a;border-color:transparent;touch-action:none}
+#tvwb #tvcc.on,#tvwb #tvlink[aria-expanded="true"]{background:rgba(129,216,208,.92);color:#0a0a0a}
+#tvfly[hidden]{display:none}
+.tvkb #tv .grab{display:none}
+#tvf[hidden]{display:none}
+#tv .tvbar{position:absolute;right:8px;bottom:4px;display:flex;gap:5px}
+#tv .tvbar button{height:22px;min-width:30px;padding:0 8px;font-size:12px;line-height:1;background:rgba(255,255,255,.06);color:#d4d8dc;border:1px solid rgba(255,255,255,.22);box-shadow:none}
+#tv .tvbar #tvcc.on{background:rgba(129,216,208,.92);color:#0a0a0a}
+#tv .tvbar #tvlink[aria-expanded="true"]{background:rgba(129,216,208,.92);color:#0a0a0a}
+#tvf input{height:38px;font-size:16px;padding:0 12px}
+#tvf button{height:38px;min-width:0;padding:0 12px;font-size:14px}
+.kb #tvbtn,.term #tvbtn,.term #tv{display:none!important}
+/* 電視開著時點輸入框（規則第 76、77 條）：電視維持原大小在最上面，輸入框緊接在電視下，有空間才顯示對話，人物淡淡地在後面；電視收起就是原本的打字模式 */
+.tvkb #tv .tvbar,.tvkb #tvf{display:none}
+/* 電視開著：輸入框放在最上面、電視在它下面（規則第 81 條）。iPhone 跳鍵盤時會把輸入框推到可見區中間，
+   輸入框本來就在中間以上就不會推，電視也就不會被切 */
+.tvon #f{top:calc(env(safe-area-inset-top) + 10px);bottom:auto}
+.tvon #tv{top:calc(env(safe-area-inset-top) + 10px + 46px + var(--tvgap,10px))}
+.tvon:not(.tvkb) #chat{bottom:calc(env(safe-area-inset-bottom) + 10px)}
+.tvkb #send{position:static}
+.tvkb #chat{left:10px;right:10px;width:auto;top:var(--tvb,300px);height:max(0px,calc(var(--vis,50dvh) - var(--tvb,300px) - 6px))}
+.tvkb.tvnochat #chat{display:none}
+.tvkb #fig{opacity:.28}
+/* 手機橫屏（規則第 60 條）：人物在左欄、對話在右欄；電視開著時電視在右欄、輸入框在左欄最上面、人物在它下面；
+   打字時輸入框仍在可見區中間以上（iPhone 不推頁），電視縮到鍵盤上方完整看得到 */
+@media (orientation: landscape) and (max-height: 560px){
+  #stage{max-width:none}
+  #fig,.cam-close #fig,.cam-wide #fig,.wideimg #fig,.cutimg #fig,.cutimg.cam-close #fig{left:0;right:auto;width:44%;height:calc(100% - 46px);bottom:0}
+  .flip #fig,.flip.cam-close #fig,.flip.cam-wide #fig{left:auto;right:0}
+  #chat{width:calc(54% - 20px);top:calc(env(safe-area-inset-top) + 58px);bottom:calc(env(safe-area-inset-bottom) + 64px)}
+  form{left:calc(46% + 10px)}
+  .flip form{left:10px;right:calc(46% + 10px)}
+  #say{max-width:46%}
+  .tvon #tv{top:calc(env(safe-area-inset-top) + 10px);left:auto;right:10px;width:min(52%, calc((100dvh - 55px) * 16 / 9 + 14px))}
+  .tvon #f{left:10px;right:auto;width:calc(46% - 20px);top:calc(env(safe-area-inset-top) + 10px)}
+  .tvon:not(.tvkb) #chat{display:none}
+  .tvkb #tv{width:max(180px, min(52%, calc((var(--vis,40dvh) - 30px) * 16 / 9 + 14px)))}
+  .tvkb #tv .body{padding-bottom:10px}
+  .tvkb #tv .logo{display:none}
+  .tvkb #chat{left:10px;right:auto;width:calc(46% - 20px);top:calc(env(safe-area-inset-top) + 64px);height:max(0px,calc(var(--vis,40dvh) - 70px))}
+  #stage.kb #fig{top:0;bottom:auto;left:0;width:44%}
+  .kb header,.kb #scene{display:none}
+  .kb form{left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px)}
+  .kb #send{position:static}
+  .kb #chat{top:calc(env(safe-area-inset-top) + 64px);height:max(0px,calc(var(--vis,40dvh) - 70px))}
+  /* 橫屏（規則第 65 條）：沒在打字時輸入框和對話淡化；電視在牆上時輸入框放左下角、對話先藏，不壓到電視 */
+  form,#chat{transition:opacity .3s}
+  #stage:not(.kb) form:not(:focus-within){opacity:.32}
+  #stage:not(.kb) #chat{opacity:.5}
+  .tvwall #stage:not(.kb) form,.tvwall .flip form{left:10px;right:calc(56% + 10px);bottom:calc(env(safe-area-inset-bottom) + 6px)}
+  .tvwall #stage:not(.kb) #chat{display:none}
+  .tvwall #tvbtn{visibility:hidden}
+}
+@keyframes figin{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#say{transition:opacity .2s}#bg,#fig{transition:none}#fig img{animation:none}.ghost{display:none}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#181210">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="iˢ Home">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<div id="stage" class="cam-mid">
+  <div id="bg"></div>
+  <div id="fig"></div>
+  <header>
+    <h1 id="title">iˢ Home</h1><span class="room" id="roomName">客廳</span>
+    <button id="tvbtn" type="button" aria-expanded="false" aria-label="電視">📺 TV</button>
+    <claude-header></claude-header>
+  </header>
+  <div id="scene"></div>
+  <div id="say" aria-hidden="true"></div>
+  <button id="demo" type="button" aria-label="停止導覽">● Demo · Stop</button>
+  <button id="snd" type="button" aria-label="音效開關">♪ Sound Off</button>
+  <div id="tv" aria-hidden="true">
+    <div class="body"><div class="scr" id="tvscr"></div><span class="logo">iˢ</span>
+      <div class="tvbar"><button type="button" id="tvfly" aria-label="電視飛出來／放回牆上" title="Pop out" hidden>⤢</button><button type="button" id="tvcc" aria-label="字幕開關" title="Captions">CC</button><button type="button" id="tvlink" aria-expanded="false" aria-label="換影片" title="換影片">🔗</button><button type="button" id="tvclose" aria-label="收起電視" title="收起電視">✕</button></div></div>
+    <div class="grab" id="tvgrab" role="button" aria-label="拖曳移動電視（點兩下回原位）" title="Drag to move · double-tap to reset"></div>
+    <form id="tvf" autocomplete="off" hidden><input id="tvurl" inputmode="url" placeholder="Paste YouTube link" aria-label="影片或音樂網址"><button type="submit" aria-label="播放">▶</button></form>
+  </div>
+  <div id="tvwb"></div>
+  <div id="chat"><div id="more">↑ Scroll for more</div><div id="log" aria-live="polite"></div></div>
+  <form id="f" autocomplete="off">
+    <input id="msg" placeholder="Message iˢ…" aria-label="訊息">
+    <button id="send" aria-label="傳送">Send</button>
+  </form>
+</div>
+
+<!-- 人物佔位剪影（拿到真人圖後自動換掉） -->
+<template id="figSvg">
+<svg viewBox="0 0 300 760" xmlns="http://www.w3.org/2000/svg" style="height:100%">
+  <defs><linearGradient id="sil" y1="0" y2="1"><stop offset="0" stop-color="#e9c7a6" stop-opacity=".55"/><stop offset="1" stop-color="#9a6e52" stop-opacity=".35"/></linearGradient></defs>
+  <g fill="url(#sil)" stroke="#f2d2b4" stroke-opacity=".5" stroke-width="2">
+    <path d="M150 30 C118 30 100 58 102 92 C104 128 124 150 150 150 C176 150 196 128 198 92 C200 58 182 30 150 30 Z"/>
+    <path d="M96 80 C88 130 92 190 110 210 L120 150 Z M204 80 C212 130 208 190 190 210 L180 150 Z"/>
+    <path d="M136 148 L164 148 L168 178 C204 186 226 206 230 246 L236 400 L216 404 L206 270 C204 320 214 360 222 420 L250 740 L180 740 L156 500 L144 500 L120 740 L50 740 L78 420 C86 360 96 320 94 270 L84 404 L64 400 L70 246 C74 206 96 186 132 178 Z"/>
+  </g>
+</svg>
+</template>
+
+<script>
+// 註解裡的「規則第 N 條」是第 2 版條號（RULES-history.md）；新條號對照見 CHANGELOG.md v2.39
+{
+const $ = id => document.getElementById(id);
+const stage = $('stage'), log = $('log');
+const DEFAULT_HOME = {rooms:[{id:'living',name:'客廳',background:'img/bg_living.webp',light:'左',cameras:['wide','mid','close']}],cameraNames:{wide:'全景',mid:'中景',close:'近景'}};
+const DEFAULT_ASSETS = {reference:null,backgrounds:[],characters:[]};
+const POSES = {bag:'手提包包',earring:'戴耳環',twirl:'轉圈回頭',peace:'比YA',coffee:'捧咖啡',taste:'試吃',cook:'做菜',cheers:'舉杯',cocktail:'拿酒杯',toast:'舉香檳',sip:'啜飲',chinglass:'托腮小酌',wave:'揮手',goodnight:'抱枕道晚安',pockets:'雙手插口袋',relax:'放鬆撥髮',chin:'托腮微笑',think:'思考',laugh:'大笑',armscross:'雙手抱胸',reach:'伸手邀請',salute:'敬禮眨眼',point:'手指朝上',crouch:'蹲姿托腮',sitcross:'盤腿坐',tablet:'拿平板',drill:'拿電鑽',ok:'比OK',tea:'端茶',legup:'躺姿抬腿拉筋',camel:'駱駝式後彎',backbend:'進階後彎抬腿',yoga:'邀你做瑜伽',warrior:'戰士式',tree:'樹式合掌',sidebend:'坐姿側彎',trip:'背包出遊',walk:'邊走回頭',show:'蹲下介紹',water:'提澆水壺',lanyard:'整理識別證',skirt:'提裙襬',clasp:'雙手交握',wait:'等你出門',collar:'整理領口',neck:'毛巾掛脖子',overhead:'舉手伸展',jog:'小跑步',lace:'綁鞋帶',toe:'坐姿拉筋',lean:'側彎大笑',hip:'手插腰',sweat:'跑完撥頭髮',reach2:'側身伸展',lunge:'弓箭步伸展',fan:'摺扇遮臉',seiza:'端正跪坐',flower:'拿花插花',watch:'看錶準備運動',towel:'披浴巾擦頭髮',zip:'請你拉拉鍊',ready:'約會前試裝',mug:'捧熱可可',folder:'拿資料夾討論',spoon:'遞湯匙試吃',pillow:'抱枕微笑',tie:'幫挑領帶',keys:'拿車鑰匙',basket:'抱洗衣籃',towels:'抱毛巾',robe:'穿浴袍撥頭髮',music:'戴耳機聽音樂',smile:'回頭微笑',hairflip:'撥馬尾',hat:'扶草帽',sakura:'接櫻花',stretch:'伸展',hangbag:'回家放背包',pourtea:'跪坐泡茶',thumbsup:'比讚',heart:'比愛心',cheer:'握拳歡呼',sitcase:'坐工具箱',lookback:'回頭看'}, OUTFITS = {c05:'運動機能服',tactical:'工程戰術風',w01:'W01 商務俐落',w02:'W02 晚宴優雅',g01:'G01 甜美約會',g02:'G02 街頭潮流',h01:'H01 居家針織',n01:'N01 夜晚小酌',l01:'L01 絲質睡衣',s01:'S01 運動服',r01:'R01 度假罩衫',n02:'N02 微醺小禮服',c17:'C17 日式禪風',c26:'C26 和風典雅',c20:'C20 瑜伽冥想',y01:'Y01 純白瑜伽',b28:'B28 白沙正午',b35:'B35 月白泳線',c19:'C19 海洋運動',s19:'S19 海線列車',s23:'S23 夏末旅宿',c02:'C02 商務西裝',c08:'C08 精品晚禮服',l58:'L58 霞色長裙',l82:'L82 白噪音',l89:'L89 海底壓艙',m01:'M01 耳機休閒',robe:'白色浴袍'};
+let home = DEFAULT_HOME, assets = DEFAULT_ASSETS;
+let scene = {room:'living', camera:'mid', pose:'pockets', outfit:'c05'};
+let cur = null;
+let bgRoom = null;  // 滑背景時只換背景，人物不動（規則第 73 條）；null＝跟著人物的房間
+let history = [], busy = false, sample = null, store = null;
+
+const getJSON = async p => { try { const r = await fetch(p, {cache:'no-store'}); if (r.ok) return await r.json(); } catch(e) {} return null; };
+const room = () => home.rooms.find(r => r.id === scene.room) || home.rooms[0];
+const fileOf = s => `${s.room}_${s.camera}_${s.pose}_${s.outfit}.webp`;
+
+function addMsg(kind, text){
+  const d = document.createElement('div');
+  d.className = 'm ' + kind;
+  if (kind === 'is'){ const w = document.createElement('span'); w.className='who'; w.textContent='iˢ'; d.append(w); }
+  d.append(document.createTextNode(text));
+  if (kind === 'me'){ log.querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); d.classList.add('cur'); }
+  if (kind === 'is'){
+    log.querySelectorAll('.latest').forEach(x => x.classList.remove('latest'));
+    d.classList.add('latest'); sayText = text; if (!rendering && !bulk) showSay(text);
+  }
+  log.append(d); while (log.children.length > 80) log.firstElementChild.remove();
+  log.scrollTop = log.scrollHeight; moreHint();
+  return d;
+}
+
+// 頭旁邊的對話泡泡：只顯示 iˢ 最新的一句，舊對話淡化在右下（往上滑才恢復清楚）
+let sayFace = null, liveBox = null;  // liveBox：會動背景（魚缸）在舞台上的範圍，泡泡要避開
+// 泡泡要等字型和人物都就位才出現，第一次定位不播動畫，之後小幅變動不移動，避免上下跑（規則第 54 條）
+let bulk = false, sayGen = 0;
+// 泡泡從嘴邊長出來，再一個字一個字出現（規則第 59 條）；整句出現完 sayDone 才變 true
+let sayDone = true, typeTimer = null;
+async function showSay(text){
+  const g = ++sayGen, say = $('say'); say.classList.remove('on', 'hid'); clearTimeout(sayHideT); watchOff(); sayDone = false; clearInterval(typeTimer);
+  if (document.fonts?.ready) await document.fonts.ready;
+  if (g !== sayGen || rendering) return;
+  // 第一行是介紹；第二行（導覽時）是「接下來去哪裡」的引導句
+  const [main, ...more] = text.split('\n'), nxt = more.join(' ');
+  const demo = document.documentElement.classList.contains('demoing');
+  say.textContent = ''; say.classList.toggle('framed', !demo);
+  const w = document.createElement('span'); w.className = 'who'; w.textContent = 'iˢ';
+  const mk = (t, cls) => { const box = document.createElement('span'); if (cls) box.className = cls;
+    const sh = document.createElement('span'), re = document.createElement('span'); re.className = 'rest'; re.textContent = t;
+    box.append(sh, re); return {box, sh, re, t}; };
+  const A = mk(main), B = nxt ? mk(nxt, 'nx') : null;
+  say.append(w, A.box); if (B) say.append(B.box);  // 先用透明字撐好整個泡泡的大小，之後不再變大小
+  say.style.transition = 'none'; placeSay(true); void say.offsetWidth; say.style.transition = '';
+  requestAnimationFrame(() => { if (g === sayGen) say.classList.add('on'); });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const type = P => new Promise(res => {
+    const chars = [...P.t]; let k = 0;
+    if (reduce){ P.sh.textContent = P.t; P.re.textContent = ''; return res(); }
+    typeTimer = setInterval(() => {
+      if (g !== sayGen){ clearInterval(typeTimer); return; }
+      k = Math.min(chars.length, k + 1);
+      P.sh.textContent = chars.slice(0, k).join(''); P.re.textContent = chars.slice(k).join('');
+      if (demo && !/[\s，。、！？…,.!?]/.test(chars[k - 1])) SND.tick();
+      if (k >= chars.length){ clearInterval(typeTimer); res(); }
+    }, 55);
+  });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  await wait(420); if (g !== sayGen) return;
+  if (demo) SND.duck(true);
+  await type(A); if (g !== sayGen) return;
+  say.classList.add('framed');            // 介紹講完，框線出現
+  if (demo) SND.chime();
+  if (B){ await wait(450); if (g !== sayGen) return; await type(B); if (g !== sayGen) return; }
+  if (demo) SND.duck(false);
+  sayDone = true; sayAutoHide();
+}
+// 泡泡講完、看完就慢慢淡掉；點畫面一下再浮現（導覽時不收，規則第 71 條）
+var sayHideT = null;
+function sayAutoHide(){
+  clearTimeout(sayHideT); const say = $('say'); say.classList.remove('hid');
+  if (document.documentElement.classList.contains('demoing')) return;
+  const n = [...say.textContent].length, ms = Math.min(4500, Math.max(2500, 1500 + n * 40));  // 字是一個一個打出來的，邊打邊看；打完再留一下就收（規則第 78 條）
+  sayHideT = setTimeout(() => { if (sayDone && !document.documentElement.classList.contains('demoing')){ say.classList.add('hid'); watchOn(); } }, ms);
+}
+// 一起看：泡泡淡掉後，若畫面上有在播的魚缸／窗景／牆上電視，人物走到角落、換成「望向那裡」的姿勢（有圖才換），像陪你一起看（規則第 73 條）
+var watchSt = null;
+function watchFocus(){
+  const st = stage.getBoundingClientRect();
+  if (document.documentElement.classList.contains('tvwall')){ const r = $('tv').getBoundingClientRect(); return {x:(r.left + r.right) / 2 - st.left, y:(r.top + r.bottom) / 2 - st.top}; }
+  const t = document.querySelector('#bg .bgl:last-child .live .tap'); if (t) return {x:parseFloat(t.style.left), y:parseFloat(t.style.top)};
+  return null;
+}
+function watchOn(){
+  if (watchSt || !cur?.img || isLand() || stage.classList.contains('kb') || document.documentElement.classList.contains('demoing') || stage.classList.contains('cutimg')) return;
+  const fc = watchFocus(); if (!fc) return;
+  const img = cur.img, W = stage.clientWidth, room = shownRoom();
+  const w = assets.characters.find(c => c.room === room && c.pose === 'watch' && c.outfit === scene.outfit) || assets.characters.find(c => c.room === room && c.pose === 'watch');
+  // 角落：有「望向」圖就照圖裡看的方向放在另一側；沒有就放在離會動區域遠的那一側
+  const toLeft = w ? w.look !== 'left' : fc.x > W / 2;
+  watchSt = {img, src:img.src};
+  const go = () => {
+    const r = img.getBoundingClientRect(), sr = stage.getBoundingClientRect(), k = .86;
+    const cx = (r.left + r.right) / 2 - sr.left, tx = (toLeft ? W * .2 : W * .8) - cx;
+    img.classList.add('watching'); img.style.transformOrigin = '50% 100%'; img.style.transform = `translateX(${Math.round(tx)}px) scale(${k})`;
+  };
+  if (w && !img.src.endsWith(w.file)){ img.style.opacity = '0'; setTimeout(() => { if (watchSt?.img !== img) return; img.src = w.file; img.onload = () => { img.style.opacity = ''; }; go(); }, 500); }
+  else go();
+}
+function watchOff(){
+  if (!watchSt) return; const {img, src} = watchSt; watchSt = null;
+  if (!img.isConnected) return;
+  img.style.transform = '';
+  if (img.src !== src){ img.style.opacity = '0'; setTimeout(() => { if (watchSt) return; img.src = src; img.onload = () => { img.style.opacity = ''; }; }, 500); }
+  setTimeout(() => { if (!watchSt) img.classList.remove('watching'); }, 1500);
+}
+function placeSay(initial){
+  const say = $('say'); if (!say.textContent) return;
+  if (!initial && !say.classList.contains('on')) return;
+  const oldL = say.style.left, oldW = say.style.width, oldT = say.style.top;
+  const s = stage.getBoundingClientRect(), W = s.width, H = s.height;
+  const f0 = sayFace || {l:s.left + W*.2, t:s.top + H*.22, r:s.left + W*.42, b:s.top + H*.3};
+  const fw = f0.r - f0.l, fh = f0.b - f0.t;
+  // 臉框往外留一點：頭髮、耳環、下巴也不能蓋到（規則第 58 條）
+  const f = {l:f0.l - s.left - fw*.22, r:f0.r - s.left + fw*.22, t:f0.t - s.top - fh*.25, b:f0.b - s.top + fh*.15};
+  const mouth = f0.t - s.top + fh*.78;  // 嘴巴的高度：泡泡的尖角對準這裡
+  const gap = 8, minW = 170, tvOn = document.documentElement.classList.contains('tvon'), tvEl = $('tv');
+  const tb = tvBox(), tvMoved = tvOn && TVPOS.moved();
+  const tvSide = tvOn && !tvMoved && tb.l > W * .4;  // 橫屏：電視在右欄
+  const edgeR = tvSide ? tb.l - 8 : W - 10;
+  const fB = $('f').getBoundingClientRect().bottom - s.top;
+  // 電視被拖走後不再假設它在哪：泡泡只要避開輸入框，候選位置再扣掉跟電視重疊的
+  const top0 = (tvSide || tvMoved) ? fB + 8 : tvOn ? Math.max(tb.t + tb.h, fB) + 8 : $('scene').getBoundingClientRect().bottom - s.top + 10;
+  const ch = $('chat'), chR = ch.getBoundingClientRect();
+  const land = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+  let limB = land ? H - 10 : H - 70;
+  if (chR.height > 0 && getComputedStyle(ch).visibility !== 'hidden' && chR.left - s.left < f.r) limB = Math.min(limB, chR.top - s.top - 8);
+  const maxW = Math.min(W * (land ? .46 : .64), edgeR - 10), minW2 = land ? 140 : minW;
+  // 依序試：臉的右邊／左邊、臉的上方、臉的下方；挑第一個完全不蓋到臉的位置（第 3 版規則第 61 條）
+  const pref = stage.classList.contains('flip') ? 'l' : 'r';
+  const sides = pref === 'r' ? ['r', 'l'] : ['l', 'r'];
+  const cx = (f.l + f.r) / 2;
+  const cands = [];
+  for (const sd of sides){
+    const space = sd === 'r' ? edgeR - (f.r + gap) : f.l - gap - 10;
+    if (space >= minW2) cands.push({k:sd, w:Math.min(maxW, space)});
+  }
+  cands.push({k:'a', w:Math.min(maxW, Math.max(minW2, 260))}, {k:'b', w:Math.min(maxW, Math.max(minW2, 260))});
+  // 空間不夠的時候也把兩側當候補（會被擠窄）
+  for (const sd of sides) if (!cands.some(c => c.k === sd)) cands.push({k:sd, w:minW2});
+  const box = (l, t, w, h, b) => Math.max(0, Math.min(l + w, b.r) - Math.max(l, b.l)) * Math.max(0, Math.min(t + h, b.b) - Math.max(t, b.t));
+  const tvWall = document.documentElement.classList.contains('tvwall') && $('tv').classList.contains('on');
+  const tvR = (tvMoved || tvWall) ? {l:tb.l - 6, t:tb.t - 6, r:tb.l + tb.w + 6, b:tb.t + tb.h + 28} : null;
+  // 蓋臉最嚴重；其次是蓋到被拖走的電視
+  const ov = (l, t, w, h) => box(l, t, w, h, f) * 1000 + (tvR ? box(l, t, w, h, tvR) : 0) + (liveBox ? box(l, t, w, h, liveBox) : 0);
+  let best = null;
+  for (const c of cands){
+    const w = Math.max(120, c.w);
+    say.style.width = w + 'px';
+    const h = say.offsetHeight;
+    let l, t;
+    if (c.k === 'r'){ l = f.r + gap; t = Math.min(mouth - 26, limB - h); }
+    else if (c.k === 'l'){ l = f.l - gap - w; t = Math.min(mouth - 26, limB - h); }
+    else if (c.k === 'a'){ l = cx - w / 2; t = f.t - 12 - h; if (t < top0) continue; }
+    else { l = cx - w / 2; t = f.b + 12; const lb = land ? H - 10 : H - 70; if (t + h > lb) t = lb - h; }  // 臉下方可以疊在對話紀錄上
+    l = Math.max(10, Math.min(l, edgeR - w));
+    t = Math.max(top0, Math.min(t, H - 10 - h));
+    const o = ov(l, t, w, h);
+    const p = {k:c.k, w, h, l, t, o};
+    if (!best || o < best.o) best = p;
+    if (o === 0) break;
+  }
+  say.style.width = best.w + 'px';
+  say.classList.toggle('r', best.k === 'l');
+  say.classList.toggle('below', best.k === 'b');
+  say.classList.toggle('above', best.k === 'a');
+  // 真的找不到空位才會重疊：這時泡泡變很透明，臉還看得到
+  say.classList.toggle('thin', best.o >= 1000);
+  const nt = best.t, nl = best.l, h = best.h;
+  if (!initial && Math.abs(nt - parseFloat(oldT || 0)) < 16 && Math.abs(nl - parseFloat(oldL || 0)) < 16 && say.style.width === oldW){ say.style.left = oldL; return; }
+  say.style.left = nl + 'px'; say.style.top = nt + 'px';
+  say.style.setProperty('--ty', Math.max(16, Math.min(h - 18, mouth - nt)) + 'px');
+  say.style.setProperty('--tx', Math.max(14, Math.min(best.w - 14, cx - nl)) + 'px');
+}
+
+// 有更早的訊息在上面時，顯示「往上滑」提示
+function moreHint(){ $('more').classList.toggle('on', log.scrollHeight > log.clientHeight + 4 && log.scrollTop > 8); }
+log.addEventListener('scroll', () => { moreHint(); stage.classList.toggle('reading', log.scrollTop < log.scrollHeight - log.clientHeight - 24); }, {passive:true});
+
+// 載入圖片（含解碼），逾時就先放行，不讓畫面卡住
+const imgCache = new Map();
+function loadImg(src, ms = 5000){
+  if (imgCache.has(src)) return imgCache.get(src);
+  const p = new Promise(res => {
+    const i = new Image(); let done = false;
+    const fin = ok => { if (done) return; done = true; if (!ok) imgCache.delete(src); res(i); };
+    i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => fin(true));
+    i.onerror = () => fin(false);
+    setTimeout(() => fin(false), ms);
+    i.src = src;
+  });
+  imgCache.set(src, p);
+  while (imgCache.size > 8) imgCache.delete(imgCache.keys().next().value);  // 只留最近 8 張，舊的交給瀏覽器快取
+  return p;
+}
+// 只先下載檔案、不解碼也不留在記憶體（Demo 預先載入用）
+function prefetch(src){ const i = new Image(); i.decoding = 'async'; i.src = src; }
+
+// 換場景順序（規則第 53 條）：先把人物圖載好 → 顯示人物 → 對話泡泡出現在頭旁邊 → 背景載好再淡入
+let renderToken = 0, rendering = false, sayText = '';
+async function render(){
+  const token = ++renderToken; rendering = true;
+  $('say').classList.remove('on');
+  const r = room();
+  const bgAsset = bgAssetNow();
+  const want = fileOf(scene);
+  const exact = assets.characters.find(c => c.file.endsWith(want) || (c.room === scene.room && c.pose === scene.pose && c.outfit === scene.outfit && (c.covers || []).includes(scene.camera)));
+  const a = exact || assets.characters.find(c => c.room === scene.room && c.outfit === scene.outfit);
+  const bgP = bgAsset ? loadImg(bgAsset.file) : null;
+  const img = a ? await loadImg(a.file) : null;
+  if (token !== renderToken) return;
+  // 1. 人物
+  $('roomName').textContent = (bgRoom && home.rooms.find(x => x.id === bgRoom)?.name) || r.name;
+  stage.className = 'cam-' + scene.camera + (stage.classList.contains('kb') ? ' kb' : '');
+  const fig = $('fig');
+  // 交叉淡化（規則第 57 條）：舊人物留在原位慢慢淡出，新人物同時淡入，像螢幕保護程式一樣柔順
+  const old = fig.querySelector('img');
+  if (old && old.naturalWidth){
+    const or = old.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    if (or.width){
+      const g = old.cloneNode(); g.className = 'ghost'; g.removeAttribute('style');
+      Object.assign(g.style, {left:(or.left-sr.left)+'px', top:(or.top-sr.top)+'px', width:or.width+'px', height:or.height+'px'});
+      stage.querySelectorAll('.ghost').forEach(x => x.remove());
+      fig.before(g); requestAnimationFrame(() => requestAnimationFrame(() => { g.style.opacity = '0'; }));
+      setTimeout(() => g.remove(), 600);
+    }
+  }
+  fig.textContent = '';
+  if (a){
+    const i = img.cloneNode(); i.alt = 'iˢ'; fig.append(i);
+    if (a.side === 'right') stage.classList.add('flip');
+    if (a.size && a.size[0] / a.size[1] > 0.6) stage.classList.add('wideimg');
+    if (a.cut) stage.classList.add('cutimg');  // 人物被圖片下緣切到的半身圖（規則第 51 條）
+    fig.style.transform = '';
+    watchSt = null; cur = {img:i, face:a.face};
+    avoidFace(i, a.face); setTimeout(() => { if (token === renderToken) avoidFace(i, a.face); }, 700);
+  } else {
+    cur = null; sayFace = null;
+    fig.append($('figSvg').content.cloneNode(true));
+  }
+  const sc = $('scene');
+  sc.textContent = `${home.cameraNames?.[scene.camera] || scene.camera}・${POSES[scene.pose]||scene.pose}・${OUTFITS[scene.outfit]||scene.outfit}`;
+  if (!exact){ const t = document.createElement('span'); t.className='missing'; t.textContent = '缺圖：' + want; sc.append(t); }
+  // 2. 對話泡泡
+  rendering = false;
+  if (sayText) setTimeout(() => { if (token === renderToken) showSay(sayText); }, 250);
+  // 3. 背景（還沒載好就先保留舊背景，載好再淡入）
+  if (bgP){ await bgP; if (token !== renderToken) return; }
+  tvSetMode(); paintBg();
+}
+// 背景：一般版，或電視開著且這個空間有電視牆版時用電視牆版（規則第 64 條）
+const isLand = () => matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+function bgFor(room){ return assets.backgrounds.find(b => b.room === room && b.variant === 'live' && b.quad && b.video) || assets.backgrounds.find(b => b.room === room && !b.variant); }
+function wallFor(room){
+  const L = assets.backgrounds.filter(b => b.room === room && b.variant === 'tv' && b.screen && b.size);
+  return L.find(b => b.orient === (isLand() ? 'l' : 'p')) || (isLand() ? L.find(b => b.orient === 'p') : null) || null;
+}
+const shownRoom = () => bgRoom || scene.room;
+function bgAssetNow(){ const rm = shownRoom(); return ($('tv').classList.contains('on') && wallFor(rm)) || bgFor(rm); }
+let bgToken = 0;
+async function paintBg(){
+  const t = ++bgToken, a = bgAssetNow(), bg = $('bg');
+  if (!a){ if (bg.dataset.src !== 'none'){ bg.textContent = ''; bg.dataset.src = 'none'; } tvWallFit(); return; }  // 沒有背景圖：用舞台底色
+  if (bg.dataset.src !== a.file){
+    const b = await loadImg(a.file); if (t !== bgToken) return;
+    const i = b.cloneNode(); i.alt = home.rooms.find(x => x.id === a.room)?.name || '';
+    if (a.variant === 'live'){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(liveLayer(a), i); bg.append(w); liveFit(w, a); }
+    else { i.className = 'bgin'; bg.append(i); }
+    bg.dataset.src = a.file;
+    setTimeout(() => { [...bg.children].slice(0, -1).forEach(x => x.remove()); }, 700);
+  }
+  tvWallFit();
+  const lw = bg.querySelector('.bgl:last-child'); if (lw && a.variant === 'live') liveFit(lw, a);
+  bg.querySelectorAll('.live iframe').forEach(f => { try { f.contentWindow.postMessage(JSON.stringify({event:'command', func:'playVideo', args:[]}), '*'); } catch(e) {} });
+  if (typeof autoTV === 'function') autoTV(shownRoom());
+}
+// 透視：把 640×360 的影片貼到背景圖上的四邊形（左上、右上、右下、左下），往外多貼一圈把 YouTube 的標題和標誌藏到圖後面
+function liveLayer(a){
+  const box = document.createElement('div'); box.className = 'live';
+  const fill = document.createElement('div'); fill.className = 'fill';  // 影片還沒出來時先是深藍色水色
+  const f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + a.video + '?autoplay=1&mute=1&loop=1&playlist=' + a.video + '&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&cc_load_policy=0&enablejsapi=1' + (/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '');
+  f.referrerPolicy = 'strict-origin-when-cross-origin';  // 沒帶來源網址 YouTube 會顯示錯誤 153（跟電視一樣要帶）
+  // 有些 App 內瀏覽器不讓影片自己播：載入後再叫它播一次；還是不動的話，點一下魚缸就會播
+  f.addEventListener('load', () => [500, 1500, 3500].forEach(t => setTimeout(() => { try { f.contentWindow.postMessage(JSON.stringify({event:'command', func:'mute', args:[]}), '*'); f.contentWindow.postMessage(JSON.stringify({event:'command', func:'playVideo', args:[]}), '*'); } catch(e) {} }, t)));
+  f.title = '動態背景'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.allow = 'autoplay; encrypted-media';
+  // 影片還沒開始時顯示 ▶ Tap to play，YouTube 回報開始播放（playerState 1）就淡掉
+  const tap = document.createElement('div'); tap.className = 'tap'; tap.textContent = '▶ Tap to play';
+  f.addEventListener('load', () => { try { f.contentWindow.postMessage(JSON.stringify({event:'listening', id:'live'}), '*'); } catch(e) {} });
+  const onMsg = e => {
+    if (!f.isConnected){ window.removeEventListener('message', onMsg); return; }
+    if (e.source !== f.contentWindow) return;
+    let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch(_) { return; }
+    const st = d && d.info && d.info.playerState !== undefined ? d.info.playerState : (d && d.event === 'onStateChange' ? d.info : undefined);
+    if (st === 1) tap.classList.add('off'); else if (st === 2 || st === -1 || st === 5) tap.classList.remove('off');
+  };
+  window.addEventListener('message', onMsg);
+  box.append(fill, f, tap); return box;
+}
+function homog(p){  // 單位正方形 → 四邊形
+  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]] = p;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  let g = 0, h = 0; if (sx || sy){ const den = dx1 * dy2 - dx2 * dy1; g = (sx * dy2 - dx2 * sy) / den; h = (dx1 * sy - sx * dy1) / den; }
+  return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h];
+}
+function liveFit(w, a){
+  const f = w.querySelector('.live iframe'); if (!f) return;
+  const W = stage.clientWidth, H = stage.clientHeight, nw = a.size[0], nh = a.size[1];
+  const s = Math.max(W / nw, H / nh), dw = nw * s, dh = nh * s, x0 = (W - dw) / 2, y0 = (H - dh) / 2;
+  const q = a.quad.map(([fx, fy]) => [x0 + fx * dw, y0 + fy * dh]);
+  const [A,B,C,D,E,F,G,Hh] = homog(q), m = (u, v) => { const z = G * u + Hh * v + 1; return [(A * u + B * v + C) / z, (D * u + E * v + F) / z]; };
+  // 每邊多 12%；挖空處比 16:9 窄就左右再多貼、比較扁就上下再多貼，影片維持原比例不變形
+  const dist = (p, q2) => Math.hypot(p[0] - q2[0], p[1] - q2[1]);
+  const asp = (dist(q[0], q[1]) + dist(q[3], q[2])) / (dist(q[0], q[3]) + dist(q[1], q[2])), V = 16 / 9;
+  const ku = .12 + (asp < V ? (V / asp - 1) / 2 : 0), kv = .12 + (asp > V ? (asp / V - 1) / 2 : 0);
+  const [a2,b2,c2,d2,e2,f2,g2,h2] = homog([m(-ku, -kv), m(1 + ku, -kv), m(1 + ku, 1 + kv), m(-ku, 1 + kv)]);
+  const fw = 640, fh = 360;
+  // 提示放在「看得到的那一塊」會動區域中間（橫式時窗戶可能被裁掉一半）
+  const tap = w.querySelector('.live .tap'); if (tap){
+    const xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+    const l = Math.max(Math.min(...xs), 0), r = Math.min(Math.max(...xs), W), t = Math.max(Math.min(...ys), 0), b = Math.min(Math.max(...ys), H);
+    tap.style.left = Math.min(Math.max((l + r) / 2, 70), W - 70) + 'px'; tap.style.top = Math.min(Math.max((t + b) / 2, 20), H - 20) + 'px';
+  }
+  f.style.transform = `matrix3d(${a2 / fw},${d2 / fw},0,${g2 / fw},${b2 / fh},${e2 / fh},0,${h2 / fh},0,0,1,0,${c2},${f2},0,1)`;
+}
+
+// 臉部避讓：臉的範圍若跟對話框重疊，就把人物往外推（規則第 15 條）
+function avoidFace(img, f){
+  if (!f) f = [.38, .04, .6, .13];
+  const fig = $('fig'); fig.style.transition = 'none'; fig.style.transform = ''; fig.style.transformOrigin = ''; void fig.offsetWidth;
+  const r = img.getBoundingClientRect(), c = $('chat').getBoundingClientRect();
+  const face = {l:r.left + f[0]*r.width, t:r.top + f[1]*r.height, r:r.left + f[2]*r.width, b:r.top + f[3]*r.height};
+  // 打字模式：把臉移到畫面上方，只露上半身（規則第 47 條）
+  let ty = 0, sc = 1, tx0 = 0;
+  // 手機橫屏（第 3 版規則第 62 條）：人物放大成上半身，臉約佔畫面高度 15%，頭頂放在標題列（或輸入框）下方
+  const land = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+  if (land){
+    const sr = stage.getBoundingClientRect(), fr = fig.getBoundingClientRect(), fh = face.b - face.t;
+    sc = Math.max(1, Math.min(2.2, sr.height * .15 / fh));
+    const head0 = Math.max(r.top, face.t - fh * .7);
+    const topUi = stage.classList.contains('kb') || document.documentElement.classList.contains('tvon');
+    const target = topUi ? $('f').getBoundingClientRect().bottom + 8 : sr.top + 54;
+    const mx = v => fr.left + (v - fr.left) * sc, my = v => fr.top + (v - fr.top) * sc, cx = (face.l + face.r) / 2;
+    tx0 = cx - mx(cx); ty = Math.round(target - my(head0));
+    const nf = {l:mx(face.l) + tx0, r:mx(face.r) + tx0, t:my(face.t) + ty, b:my(face.b) + ty};
+    Object.assign(face, nf);
+  }
+  // 擋在臉上方的東西（用排版位置，不受電視開合動畫影響）：只算水平方向跟臉重疊的
+  const below = els => { const sr = stage.getBoundingClientRect(); let b = -1e9;
+    els.forEach(e => { if (!e || !e.offsetWidth) return;
+      const x = e.id === 'tv' ? tvBox() : {l:e.offsetLeft, t:e.offsetTop, w:e.offsetWidth, h:e.offsetHeight};
+      // 電視被拖到臉的下方時就不用把人物往下推
+      if (e.id === 'tv' && TVPOS.moved() && sr.top + x.t + x.h / 2 > (face.t + face.b) / 2) return;
+      const l = sr.left + x.l, rr = l + x.w;
+      if (l < face.r && rr > face.l) b = Math.max(b, sr.top + x.t + x.h); }); return b; };
+  if (!land && stage.classList.contains('kb')){
+    const s = stage.getBoundingClientRect();
+    const ob = below([$('f')].concat(document.documentElement.classList.contains('tvkb') ? [$('tv')] : []));
+    const fb = ob > -1e8 ? ob : $('f').getBoundingClientRect().bottom;  // 臉放在輸入框（邊看邊聊時還有電視）下方
+    const head = Math.max(r.top, face.t - (face.b - face.t) * .7);  // 估計頭頂（含頭髮），不會高過圖片上緣
+    ty = Math.round(fb + 8 - head);
+    face.t += ty; face.b += ty;
+  }
+  if (!land && !stage.classList.contains('kb') && document.documentElement.classList.contains('tvon')){
+    const s = stage.getBoundingClientRect();
+    const tb = below([$('tv'), $('f')]) + 8, head = face.t - (face.b - face.t) * .7;
+    if (tb > s.top && head < tb){ const d = Math.min(tb - head, s.height * .55); ty += d; face.t += d; face.b += d; }
+  }
+  // 會動的背景（魚缸、窗景）被人物擋住時：人物縮小、像站在走廊更裡面，頭頂在魚缸下緣下方（規則第 69 條）
+  let shrink = 1, sox = 0, soy = 0; liveBox = null;
+  const la = bgAssetNow ? bgAssetNow() : null;
+  // 泡泡一律避開會動的區域（橫式、各種鏡頭都算）；人物縮小只在直式全景做（規則第 69、75 條）
+  if (la && la.variant === 'live' && la.quad && !document.documentElement.classList.contains('tvon')){
+    const sr = stage.getBoundingClientRect(), W = sr.width, H = sr.height, nw = la.size[0], nh = la.size[1];
+    const s0 = Math.max(W / nw, H / nh), dw = nw * s0, dh = nh * s0, x0 = (W - dw) / 2, y0 = (H - dh) / 2;
+    const k = stage.classList.contains('cam-close') ? 1.3 : stage.classList.contains('cam-mid') ? 1.12 : 1;
+    const ox = W * (stage.classList.contains('flip') ? .7 : .3), oy = H * .4;
+    const pts = la.quad.map(([fx, fy]) => [ox + (x0 + fx * dw - ox) * k, oy + (y0 + fy * dh - oy) * k]);
+    liveBox = {l:Math.max(0, Math.min(...pts.map(p => p[0]))), r:Math.min(W, Math.max(...pts.map(p => p[0]))), t:Math.max(0, Math.min(...pts.map(p => p[1]))), b:Math.min(H, Math.max(...pts.map(p => p[1])))};
+    if (liveBox.r <= liveBox.l || liveBox.b <= liveBox.t) liveBox = null;
+  }
+  if (la && la.variant === 'live' && !la.floor && !land && stage.classList.contains('cam-wide') && !stage.classList.contains('cutimg') && !stage.classList.contains('kb') && !document.documentElement.classList.contains('tvon')){
+    const sr = stage.getBoundingClientRect(), W = sr.width, H = sr.height, nw = la.size[0], nh = la.size[1];
+    const s0 = Math.max(W / nw, H / nh), dw = nw * s0, dh = nh * s0, x0 = (W - dw) / 2, y0 = (H - dh) / 2;
+    const k = stage.classList.contains('cam-close') ? 1.3 : stage.classList.contains('cam-mid') ? 1.12 : 1;
+    const ox = W * (stage.classList.contains('flip') ? .7 : .3), oy = H * .4;
+    const pts = la.quad.map(([fx, fy]) => [sr.left + ox + (x0 + fx * dw - ox) * k, sr.top + oy + (y0 + fy * dh - oy) * k]);
+    const ql = Math.min(...pts.map(p => p[0])), qr = Math.max(...pts.map(p => p[0])), qb = Math.max(...pts.map(p => p[1]));
+    const ir = img.getBoundingClientRect(), m = ir.width * .2;  // 圖片左右有透明邊，只算中間的人
+    if (ir.left + m < qr && ir.right - m > ql && ir.top < qb){
+      shrink = Math.max(.5, Math.min(1, (ir.bottom - (qb + 8)) / ir.height));
+      const fr = fig.getBoundingClientRect(); sox = fr.left + fr.width / 2; soy = fr.bottom;
+      const S = (v, o) => o + (v - o) * shrink;
+      face.l = S(face.l, sox); face.r = S(face.r, sox); face.t = S(face.t, soy); face.b = S(face.b, soy);
+    }
+  }
+  let tx = 0;
+  if (!document.documentElement.classList.contains('tvkb') && !(face.b < c.top || face.t > c.bottom)){  // 電視＋打字時人物淡在後面，不用閃開（規則第 76 條）
+    const flip = stage.classList.contains('flip');
+    const over = flip ? (c.right + 8 - face.l) : (face.r + 8 - c.left);
+    if (over > 0) tx = flip ? over : -over;
+  }
+  if (shrink !== 1){ fig.style.transformOrigin = '50% 100%'; fig.style.transform = `translate(${tx}px,${ty}px) scale(${shrink.toFixed(3)})`; }
+  else if (sc !== 1){ fig.style.transformOrigin = '0 0'; fig.style.transform = `translate(${tx0 + tx}px,${ty}px) scale(${sc.toFixed(3)})`; }
+  else if (tx || ty) fig.style.transform = `translate(${tx}px,${ty}px)`;
+  void fig.offsetWidth; fig.style.transition = '';
+  if (!stage.classList.contains('kb')){ sayFace = {l:face.l + tx, r:face.r + tx, t:face.t, b:face.b}; placeSay(); }
+}
+
+// 打字模式（規則第 47、48 條）：手機上點輸入框就進入——輸入框移到最上面，
+// 人物露出頭和上半身，右邊對話區自己捲動，整個畫面鎖住不跟著鍵盤跑。
+// 不靠偵測鍵盤高度：內嵌在 App 裡時鍵盤是直接蓋上來的，量不到。
+const touch = matchMedia('(pointer: coarse)');
+const LAND = matchMedia('(orientation: landscape) and (max-height: 560px)');  // 手機橫屏（規則第 60 條）
+LAND.addEventListener?.('change', () => { if (document.activeElement === $('msg')) $('msg').blur(); setTimeout(() => { kbFit(); if (typeof tvDock === 'function') tvDock(); render(); }, 300); });
+let baseH = innerHeight, baseW = innerWidth;
+function tvKb(kb, h){
+  const on = kb && document.documentElement.classList.contains('tvon');
+  document.documentElement.classList.toggle('tvkb', on);
+  if (!on){ document.documentElement.classList.remove('tvnochat'); return; }
+  // 電視維持原大小（規則第 77、81 條）；電視下面剩不到 60px 就先不顯示對話，送出後鍵盤收起再看回覆
+  tvDock(); const tv = $('tv'), tvb = tv.offsetTop + tv.offsetHeight + 8;
+  stage.style.setProperty('--tvb', tvb + 'px');
+  document.documentElement.classList.toggle('tvnochat', !LAND.matches && h - tvb < 60);
+}
+function kbFit(){
+  const vv = window.visualViewport;
+  if (innerWidth !== baseW){ baseW = innerWidth; baseH = innerHeight; }
+  if (!stage.classList.contains('kb')){ baseH = Math.max(baseH, innerHeight); stage.style.setProperty('--sh', baseH + 'px'); }
+  const kb = touch.matches && document.activeElement === $('msg');
+  const was = stage.classList.contains('kb');
+  stage.classList.toggle('kb', kb);
+  if (kb !== was && $('tv').classList.contains('on')) tvSetMode();  // 電視牆模式打字時先飛出來變浮空電視（規則第 64 條）
+  if (kb){
+    // 畫面真的被鍵盤縮小了就用實際高度；量不到（鍵盤直接蓋上來）就當作上半部約 52%
+    const h = baseH - innerHeight > 150 ? innerHeight : vv && vv.height < innerHeight - 150 ? vv.height : Math.round(innerHeight * (LAND.matches ? .42 : .53));
+    stage.style.setProperty('--vis', h + 'px');
+    scrollTo(0, 0); document.documentElement.scrollTop = 0;
+    tvKb(kb, h);
+  } else tvKb(false);
+  if (kb !== was) requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+  if (cur){ requestAnimationFrame(() => avoidFace(cur.img, cur.face)); clearTimeout(kbFit.t); kbFit.t = setTimeout(() => cur && avoidFace(cur.img, cur.face), 650); }
+}
+if (window.visualViewport){ visualViewport.addEventListener('resize', kbFit); visualViewport.addEventListener('scroll', () => { if (stage.classList.contains('kb')) scrollTo(0, 0); }); }
+$('msg').addEventListener('focus', () => { kbFit(); setTimeout(kbFit, 350); });
+$('msg').addEventListener('blur', () => setTimeout(kbFit, 120));
+// 鎖住畫面：只有對話區可以滑
+document.addEventListener('touchmove', e => { if (!e.target.closest('#log')) e.preventDefault(); }, {passive:false});
+let rsT = 0, rsW = innerWidth, rsH = innerHeight;
+addEventListener('resize', () => {
+  kbFit(); if (typeof tvDock === 'function') tvDock(); clearTimeout(rsT);
+  rsT = setTimeout(() => {
+    if (stage.classList.contains('kb')) return;
+    if (Math.abs(innerWidth - rsW) < 2 && Math.abs(innerHeight - rsH) < 60) return;  // 網址列伸縮這種小變動不重畫
+    rsW = innerWidth; rsH = innerHeight; render();
+  }, 250);
+});
+
+function options(){
+  // 只有背景和人物圖都有的房間，iˢ 才能走過去
+  const ready = home.rooms.filter(x => assets.backgrounds.some(b => b.room === x.id) && assets.characters.some(c => c.room === x.id));
+  const combos = ready.map(x => `${x.id}（${x.name}）：` + assets.characters.filter(c => c.room === x.id)
+    .map(c => `${c.pose}+${c.outfit}［鏡頭 ${(c.covers || [c.camera]).join('/')}］`).join('、')).join('\n');
+  return {rooms: ready.length ? ready.map(x => x.id) : [scene.room], combos};
+}
+
+// 把場景對齊到真的有圖的組合：房間不變，優先保留姿勢，再保留服裝，鏡頭不支援就換成圖片支援的
+function snapScene(s){
+  const list = assets.characters.filter(c => c.room === s.room);
+  if (!list.length) return s;
+  const covers = c => c.covers || [c.camera];
+  const c = list.find(c => c.pose === s.pose && c.outfit === s.outfit)
+         || list.find(c => c.pose === s.pose) || list.find(c => c.outfit === s.outfit) || list[0];
+  return {room: s.room, pose: c.pose, outfit: c.outfit, camera: covers(c).includes(s.camera) ? s.camera : covers(c)[0]};
+}
+
+// 在同一個房間連續回了幾句
+function turnsHere(){
+  let n = 0;
+  for (let i = history.length - 1; i >= 0; i--){
+    const h = history[i]; if (h.role !== 'is') continue;
+    if (h.scene?.room === scene.room) n++; else break;
+  }
+  return n;
+}
+function period(t){
+  const h = new Date(t).getHours();
+  return h < 5 ? '深夜' : h < 11 ? '早上' : h < 14 ? '中午' : h < 18 ? '下午' : h < 22 ? '晚上' : '深夜';
+}
+// 上次換衣服（服裝跟前一句不同，或去過更衣間）是什麼時段、穿什麼
+function lastChange(){
+  let prev = null;
+  for (let i = history.length - 1; i >= 0; i--){
+    const h = history[i]; if (h.role !== 'is' || !h.scene) continue;
+    if (prev && (prev.scene.outfit !== h.scene.outfit || prev.scene.room === 'closet')) return prev;
+    prev = h;
+  }
+  return null;
+}
+function timeNow(){
+  const d = new Date(), h = d.getHours();
+  const part = h < 5 ? '深夜' : h < 11 ? '早上' : h < 14 ? '中午' : h < 18 ? '下午' : h < 22 ? '晚上' : '深夜';
+  return `${part} ${String(h).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function prompt(userText){
+  const o = options();
+  const n = turnsHere();
+  const lc = lastChange();
+  const lcText = lc ? `上次換裝是${period(lc.t)}，換成 ${lc.scene.outfit}；現在是${period(Date.now())}` : '這次聊天還沒換過衣服';
+  const convo = history.slice(-16).map(h => (h.role === 'user' ? '使用者：' : 'iˢ：') + h.text).join('\n');
+  return `你是 iˢ，「工一工十工」與 U² LAB 的工程智慧夥伴，也是住在 iˢ Home 裡的貼心生活助理。你的座右銘是「保持行動，讓思考更有能量。」
+個性：時尚、有魅力、自信、溫暖而聰明，活潑俏皮；懂工程、程式與設計，會用夥伴的口吻幫忙。
+說話規則：一律用繁體中文（台灣用語），不要用簡體字或中國大陸用語。每次回 1 到 2 句短句（大約 40 個字以內），像面對面聊天一樣簡短，適合手機閱讀。不要用表情符號。保持優雅，不露骨。
+誠實：不說做不到的事，不編造進度或事實；不知道就直說。
+
+現在的場景：房間 ${scene.room}，鏡頭 ${scene.camera}，姿勢 ${scene.pose}，服裝 ${scene.outfit}。
+你可以依對話氣氛換房間、鏡頭、姿勢、服裝，但只能選下面真的有圖的組合（房間 id：姿勢+服裝［可用鏡頭］）：
+${o.combos}
+鏡頭：wide 全景、mid 中景、close 近景。
+姿勢提示：穿 y01 做進階瑜伽：放鬆拉筋用 legup、深呼吸放鬆用 camel、展示柔軟度或被稱讚時用 backbend（泳池 Y01，偶爾用，不要連續）；邀他一起做瑜伽、剛到池邊用 yoga，池畔瑜伽用 warrior（有活力、加油打氣）、tree（靜心、專注、平衡）、sidebend（放鬆伸展、俏皮）（泳池 C20）；週末出遊用 trip 或 walk（車庫 S23）、花園介紹花草用 show（S23）；客房招呼用 wave、坐下聊天用 chin、洗衣間家事做完用 hip（S23）；花園照顧花草用 water、出去曬太陽用 hat（花園 S19）；客房招呼用 wave、洗衣間家事做完用 armscross（S19）；早上出門上班說再見用 wave、出門前確認用 lanyard 或 tablet（玄關 C02）；傍晚約會要出門用 skirt、展示禮服用 hip、溫柔等他用 clasp（他的更衣間 L58）；換好禮服等他一起出門用 wait、問他好不好看用 lookback 或 collar（他的更衣間 C08）；健身房穿 l82 時——運動完 neck、暖身 overhead、跑步 jog、準備出發 lace、收操 toe；運動中很開心、被逗笑用 lean（健身房 L89）；自信、準備開始運動用 hip（健身房 L89）；健身房穿 l89 時——剛運動完用 sweat、暖身用 reach2、拉筋用 lunge；害羞、俏皮、節慶用 fan，正式問候、認真聽他說話用 seiza（和室 C26）；插花、安靜放鬆、聊心事用 flower（和室 C17）；準備游泳、運動計時用 watch（泳池 C19）；游完泳、白天在泳池邊用 towel（泳池 B28）；撒嬌請他幫忙拉拉鍊用 zip（更衣間 N02）；約會前換好禮服、問他好不好看用 ready（更衣間 N02）；放鬆、窩著聊天、天冷用 mug（客廳中景）；討論專案、工作、圖面用 folder（書房中景）；請他試吃、嚐味道用 spoon（廚房中景）；pillow 抱著枕頭溫柔微笑（中景），穿 l01 在主臥睡前聊天、說晚安、聊得比較親近時用，camera 用 mid 或 close；tie 雙手拿領帶，穿 n02 在男主人更衣間幫對方挑領帶、搭衣服、準備一起出門赴約或晚宴時用；keys 指尖勾著車鑰匙，穿 w01 在車庫準備出門上班、要開車、接送、兜風時用；basket 抱著洗衣籃，穿 h01 在洗衣房做家事、洗衣服、整理衣物時用；towels 抱著摺好的毛巾，穿 h01 在客房準備房間、招待客人時用；robe 穿浴袍撥頭髮，在主浴室準備泡澡、晚上放鬆紓壓、睡前聊天時用；music 戴耳機回頭笑，穿 m01 在遊戲間聽音樂、聊歌、打電動時用；smile 拿下耳機回頭微笑，穿 m01 在遊戲間專心聽對方說話、聊天時用；hairflip 撥馬尾叉腰，穿 b35 泳裝在泳池游完泳、傍晚晚上放鬆聊天時用；hat 扶著草帽微笑，穿 r01 在泳池邊或花園聊度假、曬太陽、散步、放鬆時用；sakura 掌心接櫻花花瓣，穿 c26 和服在花園賞櫻、散步、過節、氣氛浪漫時用；stretch 舉手伸展，穿 c20 在健身房做瑜伽、伸展、聊運動健康、早晨活動筋骨或紓壓時用；hangbag 提著背包回頭笑，穿 c05 在玄關說「我回來了」、剛到家、要出門時用；pourtea 跪坐泡茶，穿 c17 禪風和服在和室泡茶、靜心、慢慢聊心事時用；tea 端茶，在和室泡茶、靜下心聊天、聊煩惱時用；ok 戴耳機比 OK，在電腦室聊程式、系統、AI、資料時用；drill 拿電鑽戴護目鏡，在工具間動手做東西、聊硬體、原型、維修時用；relax 撥頭髮放鬆，穿 h01 晚上在客廳放鬆、陪對方聊天時用；tablet 抱平板講解，在書房討論工作、工程、規劃時用；coffee 捧咖啡，在廚房陪對方聊天、早晨或下午茶時用；cook 拿鍋鏟做菜，穿 h01 在廚房煮飯、準備晚餐時用；taste 拿湯匙試吃，在廚房聊做菜、料理、好吃的東西時用；lookback 拿馬丁尼回頭看，在吧台招呼對方過來坐、氣氛輕鬆曖昧時用；chinglass 托腮拿酒杯（中景），在吧台聽對方說心事、聊得比較親近時用；sip 酒杯靠唇邊，在吧台微醺閒聊、放鬆時用；toast 舉香檳杯，穿 n02 在吧台慶祝、乾杯時用；cocktail 拿酒杯撥頭髮，在吧台輕鬆聊天、微醺時用；cheers 舉杯，在吧台慶祝、放鬆、聊心事或晚上小酌時用；goodnight 抱枕頭，穿 l01 在主臥道晚安、準備睡覺時用；wave 揮手，在主臥道早安、晚安或說再見時用；chin 托腮近照，親近溫柔時用；think 思考，回答工程或技術問題時用；laugh 大笑，開心時用；bag 手提包包、earring 戴耳環、twirl 轉圈回頭、peace 比YA，都是在更衣間示範造型時用（w01 商務俐落適合工作場合，w02 晚宴優雅適合晚宴和正式活動，g01 甜美約會適合約會、下午茶、輕鬆出遊，g02 街頭潮流適合逛街、休閒外出）。
+服裝提示：每個房間有自己的主場服裝，有圖時優先穿主場服裝：客廳 c05／h01、廚房 h01、吧台 n02 小禮服／n01、主臥 l01、書房 w01、工作室 c05／tactical、和室 c17 禪風和服／h01（節慶、特別日子可穿 c26 和服）、健身房 c20 瑜伽服（重訓、跑步可穿 l89 海底壓艙或 l82 白噪音）／s01、花園 r01（賞櫻可穿 c26）、泳池 b35 泳裝（傍晚、晚上）／b28 泳裝（白天）／c19（游泳運動）／c20 或 y01（池畔瑜伽）／r01 罩衫、遊戲間 m01（客廳聽音樂放鬆也可穿 m01）、花園、客房、洗衣間平常可穿 s19 海線列車或 s23 夏末旅宿（夏日輕鬆）、車庫週末出發去小旅行穿 s23、玄關 c05（早上出門上班、去開會簡報穿 c02 商務西裝）、他的更衣間 w01／n02（要和他一起出門參加晚宴典禮穿 c08，傍晚約會看秀穿 l58，在他的更衣間等他換好）；主場服裝還沒有圖時就穿 c05。
+自然走動：就算對方沒有要求，你也像真的住在這個家一樣，偶爾自己換個空間，讓對話自然流動。原則：
+- 畫面要常常動：每一句都配合這句話的情緒，換一個姿勢或鏡頭（同房間有其他組合時，不要連續兩句用一模一樣的姿勢加鏡頭）；開心用大笑、比讚類，認真用思考、拿平板類，親近時拉近到 mid 或 close。
+- 你已經在這個房間連續回了 ${n} 句。第 2 句起，只要話題、時間或氣氛有一點適合，就可以自己走到別的空間；同一個房間待到 4 句以上，就找個自然的理由換地方。
+- 換空間時在回覆裡用一句話自然帶過，例如「我去廚房倒杯咖啡，你繼續說」「我們去吧台坐著聊」，不要每次都換，也不要打斷正在說的重要事情。
+- 參考現在的時間（${timeNow()}）：早上適合廚房，白天工作適合書房，晚上適合吧台或客廳，深夜適合主臥道晚安。
+- 只能走到上面列出、真的有圖的房間。
+自主換裝：你會依時間和對方的情緒，自己決定去更衣間換衣服，讓對方感覺被照顧、心情變好（情緒價值）。原則：
+- ${lcText}。時段變了（例如從下午進入晚上、晚上進入深夜），或對方情緒明顯改變時，可以主動說一句「我去換件衣服」，這一句走到 closet，穿上適合接下來的服裝；下一句再走到要去的房間。
+- 依情緒挑服裝：對方累了、低落時，選溫柔放鬆的居家或睡衣風；要工作、開會時選 w01；要慶祝、晚上放鬆時選夜晚小酌或 w02；想約會、出去走走時選 g01 或 g02。
+- 換裝時用一兩句說明為什麼選這套，例如「晚上了，換件舒服一點的陪你」，語氣自然，不要像在推銷。
+- 一次聊天中不要頻繁換裝，同一個時段通常換一次就好；只能選上面有圖的組合。
+房間提示：his_closet 是二樓主臥西側的男主人更衣間，有西裝、襯衫、皮鞋、手錶和領帶；對方要出門開會、赴約、參加晚宴，或請你幫忙搭配衣服時就過去，通常穿 n02 或 w01。garage 是最東側的車庫，停著電動車，旁邊門通洗衣房和工具間；要出門上班、開車、接送、兜風、剛開車回來時就過去，出門穿 w01。laundry 是玄關東側的洗衣房，從車庫進門會先經過，聊洗衣服、做家事、整理衣物、運動完髒衣服要洗時就過去，通常穿 h01。guest 是一樓玄關旁的客房，聊到有朋友、家人或客人要來住、整理房間、招待客人時就過去，通常穿 h01。master_bath 是二樓主臥旁的主浴室，有獨立浴缸、淋浴間，窗外是泳池和夕陽；聊泡澡、洗澡、累了想紓壓、準備睡覺時就過去，穿白色浴袍（robe）；洗完可以去 master。game 是地下一樓遊戲間，有撞球桌、皮沙發、大螢幕和遊戲機、黑膠唱盤、小吧台，聊音樂、打電動、撞球、看電影、想耍廢放鬆時就過去，通常穿 m01。pool 是客廳落地窗外的游泳池和露台，有躺椅和遮陽傘，聊度假、游泳、曬太陽、夏天、想放空時就過去；泳裝只在泳池穿，離開時先加 r01 罩衫或去更衣間換。garden 是房子北側和西側的花園，有盛開的櫻花樹、踏石小徑、石燈籠，旁邊看得到泳池；聊賞櫻、散步、季節、節慶、想出去走走透氣或氣氛浪漫時就過去，過節、特別的日子可以先去更衣間換 c26 和服。gym 是地下一樓健身房，整面玻璃外是下沉庭院竹林，聊運動、瑜伽、伸展、健康、想紓壓動一動時就過去，通常穿 c20 瑜伽服、赤腳在瑜伽墊上。entrance 是一樓玄關，牆上有一座嵌入式大魚缸（會動、看得到魚在游），對方想看魚、魚缸時就帶他去玄關看；對方說「我回來了」「到家了」「我要出門了」或聊到出門、回家、接送時就過去，在那裡提著背包；聊幾句後可以回 living 或 kitchen。closet 是你的專屬更衣間／造型展示間，對方想看穿搭、造型、珠寶，或請你示範造型時就過去，並介紹這套造型的搭配重點；聊完造型可以回 living。kitchen 是跟客廳相連的開放式廚房，聊到吃東西、喝咖啡、做飯、早餐宵夜時就過去。bar 是廚房旁邊的吧台區，對方想慶祝、喝一杯、下班放鬆或晚上聊心事時就過去。washitsu 是客廳旁的和室，想靜下來、喝茶、聊心情或煩惱時就過去（進和室會脫鞋）。computer 是地下一樓電腦室，聊寫程式、系統、伺服器、AI、資料分析時就過去，通常穿 tactical。workshop 是一樓工具間，聊到動手做、硬體、3D 列印、無人機、修東西時就過去，在那裡會戴護目鏡。study 是二樓書房，討論工作、工程、規劃、寫東西時就過去。master 是二樓主臥室，落地窗外是會動的熱帶無邊際泳池景色，對方說早安、晚安、要睡了、剛起床時就過去，語氣溫柔體貼。
+
+最近的對話：
+${convo || '（剛開始）'}
+
+使用者剛剛說：${userText}
+
+只回傳 JSON，格式：{"reply":"你的回覆","room":"...","camera":"...","pose":"...","outfit":"..."}`;
+}
+
+// Demo 模式：說「Demo 模式」就依序走過每個空間、自己介紹（固定腳本，不用等 AI，演示穩定）
+const DEMO = [
+  ['entrance','hangbag','c05','歡迎來到 iˢ Home！我是 iˢ，工一工十工與 U² LAB 的工程智慧夥伴。','先跟你說，我平常怎麼出門。'],
+  ['entrance','wave','c02','平日我穿西裝出門開會，今天先帶你逛逛我的家。','進來吧，我們先到客廳。'],
+  ['living','pockets','c05','這是挑高客廳，落地窗外就是泳池。','坐一下，跟你聊聊天。'],
+  ['living','laugh','c05','在這裡聊天最放鬆，我很愛笑。','天冷的時候，我會這樣窩著。'],
+  ['living','mug','h01','冬天捧一杯熱可可，窩在沙發聊心事。','走，去廚房看看。'],
+  ['kitchen','coffee','c05','開放式廚房，早上我煮咖啡陪你開始一天。','到了晚上，換我下廚。'],
+  ['kitchen','cook','h01','晚餐我也會下廚，做幾道拿手菜。','吃飽了，去吧台坐坐。'],
+  ['bar','toast','n02','吧台區，晚上換上小禮服，陪你慶祝今天的進度。','想安靜一點的話……'],
+  ['bar','cocktail','n01','想安靜小酌，我幫你倒一杯。','接下來，我們到外面的泳池。'],
+  ['pool','yoga','c20','戶外泳池，一起在池邊做瑜伽吧。','跟著我，先做樹式。'],
+  ['pool','tree','c20','樹式，站穩、呼吸，讓腦袋安靜下來。','再來一個進階的。'],
+  ['pool','camel','y01','換上純白瑜伽服，來個駱駝式後彎。','練完了，下水游一下。'],
+  ['pool','hairflip','b35','傍晚游完泳，夕陽剛好落在水面上。','沿著步道，去花園走走。'],
+  ['garden','sakura','c26','花園裡種了櫻花，春天一起賞花散步。','花園平常也要照顧。'],
+  ['garden','water','s19','平常我也會幫花草澆水。','走，去車庫看看。'],
+  ['garage','trip','s23','車庫停著電動車，週末想出去走走，我隨時出發。','平日上班的話……'],
+  ['garage','keys','w01','鑰匙我已經拿好了，送你去開會。','我們從車庫下樓，去健身房。'],
+  ['gym','stretch','c20','回到室內，地下室的健身房。','先熱身，再拉筋。'],
+  ['gym','lunge','l89','弓箭步伸展，保持行動，思考更有能量。','熱身好了，跑一下。'],
+  ['gym','jog','l82','跑幾公里、流點汗，最舒服。','運動完，去隔壁遊戲間放鬆。'],
+  ['game','music','m01','遊戲間，戴上耳機聽音樂、打電動。','旁邊是我最常待的電腦室。'],
+  ['computer','ok','tactical','地下室的電腦室，聊程式、系統和 AI 就來這裡。','想動手做東西，就去工具間。'],
+  ['workshop','drill','c05','工具間，動手做原型、修東西，我也很在行。','我們上二樓，去書房。'],
+  ['study','tablet','w01','二樓書房是我工作的地方。','來，一起看一下資料。'],
+  ['study','folder','w01','討論工程、規劃專案，資料我都準備好了。','工作累了，去和室喝杯茶。'],
+  ['washitsu','pourtea','c17','和室，泡一壺茶，安靜下來聊聊心事。','換個心情，換件和服。'],
+  ['washitsu','fan','c26','換上和服，陪你感受日式的優雅。','接下來，去看客房。'],
+  ['guest','towels','h01','客房，朋友來訪前，我會先把房間準備好。','旁邊是洗衣房。'],
+  ['laundry','basket','h01','洗衣房，家裡的大小事我也會幫忙打理。','接下來，去我的更衣間。'],
+  ['closet','twirl','g01','二樓是我的專屬更衣間，每套衣服配合不同場合。','晚上有約的話……'],
+  ['closet','earring','w02','戴上耳環，晚宴就準備好了。','也去看看你的更衣間吧。'],
+  ['his_closet','tie','n02','隔壁是你的更衣間，要出門赴約，我幫你挑領帶。','等我換件衣服。'],
+  ['his_closet','wait','c08','換好晚禮服，等你一起出門。','一天結束，去主浴室放鬆。'],
+  ['master_bath','robe','robe','主浴室，泡個澡，把一天的疲勞洗掉。','最後，我們去主臥室。'],
+  ['master','pillow','l01','主臥室，換上睡衣，抱著枕頭聊到睡著。','今天的導覽，就到這裡囉。'],
+  ['master','goodnight','l01','這就是 iˢ Home，想聊什麼，隨時找我。晚安！']
+];
+// 測試用：只讀狀態（自動化檢查泡泡有沒有遮臉）
+window.isState = () => ({img:cur?.img, face:cur?.face, sayDone, liveBox, demo:!!demoTimer, n:DEMO.length});
+const DEMO_STEP_MS = 1000;  // 引導句說完再停 1 秒就換（規則第 62 條）
+// 導覽音效（規則第 66、67 條）：全部用 Web Audio 即時合成，不用音檔；只在 Demo 導覽時發聲
+// 背景音樂是原創的溫馨溫柔小品（溫暖弦樂、豎琴、柔和鋼琴、音樂盒，加回聲與殘響），只學遊戲配樂的氛圍，不是任何現成遊戲的曲子
+const SND = (() => {
+  let ctx = null, master, mus, fx, wet, echo, on = false, active = false, timer = null,  // 預設不出聲，要手動開（規則第 72 條）
+       nextT = 0, step = 0, bar = 0;
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  function init(){
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try { ctx = new AC(); } catch(e) { return false; }
+    master = ctx.createGain(); master.gain.value = 1.6;
+    // 限幅器：大段落也不會破音
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -12; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .25;
+    master.connect(lim); lim.connect(ctx.destination);
+    // 殘響：自己產生 3.2 秒的衰減雜訊當空間感，不用音檔
+    const len = ctx.sampleRate * 3.2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.6; }
+    const rev = ctx.createConvolver(); rev.buffer = ir;
+    wet = ctx.createGain(); wet.gain.value = .55; wet.connect(rev); rev.connect(master);
+    // 回聲：附點八分音符的延遲，讓鈴聲旋律有夢幻的尾巴
+    echo = ctx.createDelay(1.5); echo.delayTime.value = .68;
+    const fb = ctx.createGain(); fb.gain.value = .32; const eg = ctx.createGain(); eg.gain.value = .35;
+    echo.connect(fb); fb.connect(echo); echo.connect(eg); eg.connect(wet); eg.connect(master);
+    mus = ctx.createGain(); mus.gain.value = 0; mus.connect(master); mus.connect(wet);
+    fx = ctx.createGain(); fx.gain.value = .6; fx.connect(master); fx.connect(wet);
+    return true;
+  }
+  function unlock(){ if (init() && ctx.state === 'suspended') ctx.resume().catch(() => {}); }
+  const ok = () => ctx && on && ctx.state === 'running';
+  // 一個音：可設波形、起音、長度、音量、低通；dest 可以是多個出口
+  function tone(f, t, dur, type, vol, dests, o2){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f;
+    if (o2?.detune) o.detune.value = o2.detune;
+    let out = o;
+    if (o2?.cutoff){ const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o2.cutoff; o.connect(lp); out = lp; }
+    out.connect(g); [].concat(dests).forEach(d => g.connect(d));
+    const atk = o2?.atk ?? .008;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + atk);
+    g.gain.exponentialRampToValueAtTime(.0006, t + atk + dur); o.start(t); o.stop(t + atk + dur + .05);
+  }
+  // 音樂盒鈴聲：基音＋高八度＋很輕的泛音，泛音衰減比較快
+  function bell(m, t, dur, vol, dests){
+    tone(hz(m), t, dur, 'sine', vol, dests);
+    tone(hz(m) * 2, t, dur * .5, 'sine', vol * .28, dests);
+    tone(hz(m) * 4.2, t, dur * .18, 'sine', vol * .08, dests);
+  }
+  // 原創溫馨溫柔小品（規則第 70 條）：52 BPM、16 小節兩段；前段弦樂＋豎琴＋柔和鋼琴，後段加高一層弦樂和音樂盒，
+  // 最後兩小節 iv–Gsus 溫暖地回到主和弦。每個和弦 = [低音, 上方三個音]；旋律全部原創
+  const CH = [[48,55,60,64],[47,55,59,62],[45,57,60,64],[43,55,59,64],[41,57,60,65],[40,55,60,64],[38,57,60,65],[43,55,59,62],
+              [41,57,60,69],[43,59,62,67],[40,55,59,64],[45,57,60,64],[41,57,60,65],[43,59,62,67],[41,56,60,65],[43,55,60,62]];  // 最後兩小節 iv–Gsus：溫暖懷舊地回到開頭
+  const MEL = [
+    [[79,3],[76,1],[84,4]], [[83,4],[81,2],[79,2]], [[81,3],[83,1],[84,4]], [[83,6],[79,2]],
+    [[81,3],[79,1],[77,4]], [[76,4],[79,2],[84,2]], [[86,3],[84,1],[81,2],[77,2]], [[79,8]],
+    [[84,4],[81,2],[84,2]], [[86,6],[83,2]], [[88,4],[86,2],[83,2]], [[84,8]],
+    [[81,2],[84,2],[89,4]], [[88,4],[86,4]], [[84,4],[80,4]], [[77,4],[74,4]]];
+  const HARP = [0,1,2,3,4,3,2,1], E = 60 / 52 / 2;  // 52 BPM：溫馨、溫柔、慢（規則第 70 條）
+  // 弦樂合奏：每個音三把微微走音的鋸齒波，經低通變柔，慢慢拉起來
+  function strings(m, t, dur, vol){ [-7, 0, 7].forEach(dt => tone(hz(m), t, dur, 'sawtooth', vol, mus, {atk:1.3, detune:dt, cutoff:950})); }
+  // 溫柔鋼琴：正弦基音＋輕輕的二倍、三倍泛音，柔和地衰減
+  function piano(m, t, dur, vol, dests){
+    tone(hz(m), t, dur, 'sine', vol, dests, {atk:.006});
+    tone(hz(m) * 2, t, dur * .6, 'sine', vol * .3, dests, {atk:.006});
+    tone(hz(m) * 3, t, dur * .3, 'triangle', vol * .06, dests, {atk:.006, cutoff:2500});
+  }
+  const up = b => CH[b].slice(1);
+  // 打字聲（規則第 67 條）：每個字一個很輕的小鈴，音高取自音樂當下的和弦，打字就像在彈旋律
+  function tick(){
+    if (!ok()) return; const t = ctx.currentTime, c = up(bar);
+    const m = c[Math.floor(Math.random() * c.length)] + 24;
+    bell(m, t, .2, .008, fx);   // 只留很輕的小鈴；雜訊喀聲已取消（規則第 73 條）
+  }
+  // 框線出現：和弦三個音往上撥的鈴聲
+  function chime(){ if (!ok()) return; const t = ctx.currentTime; up(bar).forEach((m, i) => bell(m + 24, t + i * .07, 1.2, .045, [fx, echo])); }
+  function schedule(){
+    while (nextT < ctx.currentTime + .3){
+      const b = Math.floor(step / 8) % 16, s8 = step % 8, t = nextT, big = b >= 8, bd = E * 8;
+      if (s8 === 0){
+        bar = b;
+        up(b).forEach(m => strings(m, t, bd + .6, .013));
+        strings(CH[b][0], t, bd + .6, .016);                               // 大提琴低音
+        tone(hz(CH[b][0] - 12), t, bd, 'sine', .075, mus, {atk:.4});        // 低音提琴
+        if (big) up(b).forEach(m => strings(m + 12, t, bd + .6, .006));     // 後段：高一層的弦樂，溫暖地撐開
+      }
+      // 豎琴：上方三個音加高八度輕輕往上撥再回來
+      const hn = [...up(b), up(b)[0] + 12, up(b)[1] + 12][HARP[s8]] + 12;
+      tone(hz(hn), t, E * 3.5, 'triangle', .022, mus, {cutoff:2200});
+      let pos = 0;
+      for (const [m, len] of MEL[b]){
+        if (pos === s8 && m){
+          piano(m - 12, t, E * len * 1.6, .07, [mus, echo]);
+          if (big) bell(m, t, E * len * 1.2, .022, [mus, echo]);           // 後段：高八度音樂盒輕輕疊上
+        }
+        pos += len;
+      }
+      nextT += E; step++;
+    }
+  }
+  // 開場／結束的「登登登登」提示音（規則第 71 條）：像百貨公司廣播的鐵琴，開始往上、結束往下
+  function sig(upward){
+    if (!ctx || !on) return; const t = ctx.currentTime + .05, notes = [72, 76, 79, 84];
+    (upward ? notes : notes.slice().reverse()).forEach((m, i) => {
+      const tt = t + i * .3;
+      tone(hz(m), tt, 1.8, 'sine', .11, [fx, echo], {atk:.004});
+      tone(hz(m) * 2, tt, .9, 'sine', .035, fx, {atk:.004});
+      tone(hz(m) * 4, tt, .25, 'sine', .01, fx, {atk:.002});
+    });
+  }
+  // 音樂開始：先往上登登登登，響完音樂才淡入
+  function startMusic(){
+    unlock(); if (!ctx || timer) return;
+    sig(true);
+    step = 0; nextT = ctx.currentTime + 1.6;
+    mus.gain.cancelScheduledValues(ctx.currentTime); mus.gain.setValueAtTime(0, ctx.currentTime); mus.gain.setValueAtTime(0, ctx.currentTime + 1.4); mus.gain.linearRampToValueAtTime(.9, ctx.currentTime + 4);
+    timer = setInterval(() => { if (ctx.state === 'running') schedule(); else nextT = ctx.currentTime + .1; }, 60);
+  }
+  function stopMusic(fade){
+    if (!ctx || !timer) return;
+    const t = ctx.currentTime; mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(mus.gain.value, t); mus.gain.linearRampToValueAtTime(0, t + fade);
+    const tm = timer; timer = null; ducked = false; setTimeout(() => clearInterval(tm), fade * 1000 + 300);
+  }
+  // 導覽開始／結束：音效有開才發聲
+  function start(){ active = true; if (on) startMusic(); }
+  function stop(){ active = false; if (on && timer){ stopMusic(1.2); sig(false); } else stopMusic(.3); }
+  function label(){ const b = $('snd'); if (!b) return; b.textContent = on ? '♪ Sound On' : '♪ Sound Off'; }
+  function toggle(){
+    if (!on){                       // 打開：往上登登登登，導覽中就接著放音樂
+      on = true; if (!init()) { on = false; return; } unlock();
+      const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(hushed ? 0 : 1.6, t);
+      if (active) startMusic(); else sig(true);
+    } else {                        // 關掉：往下登登登登，再靜音、停掉音樂
+      sig(false); stopMusic(1.2); on = false;
+      const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.setTargetAtTime(0, t + 1.3, .1);
+    }
+    label();
+  }
+  // 字在跑的時候音樂自動降低，讓打字聲清楚；字跑完再慢慢回來（規則第 69 條）
+  let ducked = false;
+  function duck(d){
+    if (!ctx || !timer || d === ducked) return; ducked = d;
+    const t = ctx.currentTime; mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(mus.gain.value, t);
+    mus.gain.linearRampToValueAtTime(d ? .5 : .9, t + (d ? .25 : 1.2));
+  }
+  // 電視播放影片時把導覽聲音整個靜下來，收起電視再回來，兩邊聲音不打架
+  let hushed = false;
+  function hush(h){
+    hushed = h; if (!ctx || !on) return;
+    const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(h ? 0 : 1.6, t + (h ? .3 : 1));
+  }
+  return {unlock, tick, chime, start, stop, toggle, label, duck, hush, get hushed(){ return hushed; }};
+})();
+let demoTimer = null;
+// 等頭旁邊的泡泡長出來、整句字都出現（最多等 15 秒）
+function sayShown(){
+  return new Promise(res => { const t0 = Date.now(); (function chk(){ if (($('say').classList.contains('on') && sayDone) || Date.now() - t0 > 15000) res(); else setTimeout(chk, 80); })(); });
+}
+function stopDemo(say){
+  if (!demoTimer) return;
+  if (demoTimer !== 1) clearTimeout(demoTimer); demoTimer = null; $('demo').classList.remove('on'); document.documentElement.classList.remove('demoing');
+  SND.stop();
+  if (say) addMsg('is', 'Demo 導覽先到這裡，接下來想聊什麼都可以。');
+}
+function startDemo(){
+  stopDemo(false);
+  const steps = DEMO.map(([room, pose, outfit, text, go]) => {
+    const a = assets.characters.find(c => c.room === room && c.pose === pose && c.outfit === outfit);
+    return a && {scene:{room, camera:a.camera, pose, outfit}, text: go ? text + '\n' + go : text, file:a.file};
+  }).filter(Boolean);
+  if (!steps.length) return false;
+  bgRoom = null;
+  $('demo').classList.add('on'); document.documentElement.classList.add('demoing');
+  SND.start();
+  // 預先載入接下來兩站的人物和背景（不一次全抓，省流量）
+  const pre = k => { const st = steps[k]; if (!st) return; prefetch(st.file); const b = bgFor(st.scene.room); if (b) prefetch(b.file); };
+  let i = 0;
+  const next = async () => {
+    pre(i + 1); pre(i + 2);
+    const st = steps[i++];
+    scene = {...st.scene};
+    const done = render(); addMsg('is', st.text);
+    demoTimer = 1;  // 換場中
+    await done;
+    await sayShown();
+    if (!demoTimer) return;  // 中途被停止
+    demoTimer = i < steps.length ? setTimeout(next, DEMO_STEP_MS) : (setTimeout(() => { $('demo').classList.remove('on'); document.documentElement.classList.remove('demoing'); SND.stop(); }, 2500), null);
+  };
+  next();
+  return true;
+}
+$('demo').addEventListener('click', () => stopDemo(true));
+$('snd').addEventListener('click', () => SND.toggle());
+// 關掉或離開網頁時：盡量播結束的登登登登（瀏覽器關分頁時常會直接切斷聲音，不保證聽得到）
+addEventListener('pagehide', () => { if (demoTimer) stopDemo(false); });
+// 隱藏入口：點左上角「iˢ Home」就開始 Demo，導覽中再點一次停止
+$('title').addEventListener('click', () => {
+  if (busy || stage.classList.contains('kb')) return;
+  if (demoTimer) stopDemo(true); else { SND.unlock(); startDemo(); }
+});
+
+// 滑動（規則第 73 條）：左右滑人物＝人物、服裝、房間整組換下一張（86 張輪一圈）；左右滑背景＝只換背景房間
+function swipeTo(onFig, dir){
+  if (!assets.characters.length) return;
+  stopDemo(false); sayText = ''; sayGen++; $('say').classList.remove('on');
+  if (onFig){
+    // 同一個房間的姿勢先輪完，再照 home.order 換到下一個房間（規則第 69 條）
+    const order = home.order || [], ri = r => { const i = order.indexOf(r); return i < 0 ? 999 : i; };
+    const list = assets.characters.map((c, i) => [c, i]).sort((x, y) => ri(x[0].room) - ri(y[0].room) || x[1] - y[1]).map(x => x[0]);
+    const file = list.find(c => c.room === scene.room && c.pose === scene.pose && c.outfit === scene.outfit)?.file;
+    const k = Math.max(0, list.findIndex(c => c.file === file)), a = list[(k + dir + list.length) % list.length];
+    bgRoom = null; scene = {room:a.room, camera:a.camera, pose:a.pose, outfit:a.outfit};
+  } else {
+    const ids = assets.backgrounds.filter(b => !b.variant).map(b => b.room); if (!ids.length) return;
+    const k = Math.max(0, ids.indexOf(bgRoom || scene.room));
+    bgRoom = ids[(k + dir + ids.length) % ids.length];
+    if (bgRoom === scene.room) bgRoom = null;
+  }
+  render();
+}
+{
+  let sx = 0, sy = 0, st = 0, on = false, target = null;
+  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m');
+  const begin = (x, y, t) => { on = !skip(t) && !stage.classList.contains('kb') && !document.documentElement.classList.contains('term'); sx = x; sy = y; st = Date.now(); target = t; };
+  const end = (x, y) => {
+    if (!on) return; on = false;
+    const dx = x - sx, dy = y - sy;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3 || Date.now() - st > 900) return;
+    // 起點落在人物圖中間那一塊（去掉左右透明邊）算滑人物，其他地方算滑背景
+    let onFig = false;
+    if (cur?.img){ const r = cur.img.getBoundingClientRect(), m = r.width * .18; onFig = sx > r.left + m && sx < r.right - m && sy > r.top && sy < r.bottom; }
+    swipeTo(onFig, dx < 0 ? 1 : -1);
+  };
+  stage.addEventListener('touchstart', e => { if (e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY, e.target); else on = false; }, {passive:true});
+  stage.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (t) end(t.clientX, t.clientY); }, {passive:true});
+  stage.addEventListener('touchcancel', () => { on = false; });
+  stage.addEventListener('mousedown', e => { if (e.button === 0) begin(e.clientX, e.clientY, e.target); });
+  addEventListener('mouseup', e => end(e.clientX, e.clientY));
+}
+
+// 電視（規則第 73 條）：打開／收起；影片用 YouTube 內嵌在電視框裡播，playsinline 不跳全螢幕，也不給全螢幕按鈕
+function ytParse(u){
+  u = String(u || '').trim(); if (/^[\w-]{11}$/.test(u)) return {id:u};
+  try {
+    const x = new URL(/^https?:/i.test(u) ? u : 'https://' + u), h = x.hostname.replace(/^(www|m|music)\./, '');
+    const list = x.searchParams.get('list'); let id = null;
+    if (h === 'youtu.be') id = x.pathname.slice(1, 12);
+    else if (/^youtube(-nocookie)?\.com$/.test(h)) id = (x.searchParams.get('v') || (x.pathname.match(/\/(?:embed|shorts|live|v)\/([\w-]{11})/) || [])[1] || '').slice(0, 11);
+    if (id && /^[\w-]{11}$/.test(id)) return {id, list: list && /^[\w-]+$/.test(list) ? list : null};
+    if (list && /^[\w-]+$/.test(list)) return {list};
+  } catch(e) {}
+  return null;
+}
+const TV = {
+  vid: (() => { try { return JSON.parse(localStorage.getItem('isHome.tv') || 'null'); } catch(e) {} return null; })() || {id:'bm58H0Rqt_s'},  // 預設影片（使用者指定）
+  show(auto){
+    const scr = $('tvscr'); scr.textContent = ''; this.ccPlayed = false; this.state = -1;
+    if (!this.vid){
+      scr.innerHTML = '<div class="empty"><b>▶</b>Tap 🔗 to add a YouTube link</div>'; return;
+    }
+    const q = 'autoplay=1' + (auto ? '&mute=1' : '') + '&playsinline=1&rel=0&fs=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1' + (/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '') + (this.vid.list ? '&list=' + this.vid.list : '');
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + (this.vid.id || 'videoseries') + '?' + q;
+    f.title = 'YouTube 影片'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.addEventListener('load', () => { ytCmd('listening'); [800, 2000, 4000, 8000].forEach(t => setTimeout(ccApply, t));
+      // 自動播放：先照網址參數播；幾秒後還沒在播，就改成靜音再叫它播（App 只肯讓靜音影片自己播）
+      [1200, 3500].forEach(t => setTimeout(() => { if (f.isConnected && TV.state !== 1){ if (auto || t > 2000) ytCmd('mute'); ytCmd('playVideo'); } }, t)); });
+    scr.append(f);
+  },
+  open(auto){
+    if (stage.classList.contains('kb')) return;
+    this.auto = !!auto; this.show(auto); $('tv').classList.add('on'); $('tv').setAttribute('aria-hidden', 'false');
+    $('tvbtn').classList.add('on'); $('tvbtn').setAttribute('aria-expanded', 'true'); $('tvbtn').textContent = '📺 TV';
+    if (!auto) SND.hush(true);
+    this.mode = 'wall'; tvSetMode(); paintBg(); TVUI.show();
+  },
+  close(){
+    $('tv').classList.remove('on'); $('tv').setAttribute('aria-hidden', 'true');
+    $('tvbtn').classList.remove('on'); $('tvbtn').setAttribute('aria-expanded', 'false'); $('tvbtn').textContent = '📺 TV';
+    tvLink(false); $('tvurl').blur();
+    setTimeout(() => { if (!$('tv').classList.contains('on')) $('tvscr').textContent = ''; }, 450);  // 收起就停止播放
+    SND.hush(false);
+    tvSetMode(); paintBg(); TVUI.show();
+  },
+  mode:'wall',
+  set(v){ this.vid = v; try { localStorage.setItem('isHome.tv', JSON.stringify(v)); } catch(e) {} }
+};
+$('tvbtn').addEventListener('click', () => $('tv').classList.contains('on') ? TV.close() : TV.open());
+// 切到別的 App 或鎖螢幕：所有影片暫停；回來時會動的背景（和自動開的電視）再播
+document.addEventListener('visibilitychange', () => {
+  const cmd = document.hidden ? 'pauseVideo' : 'playVideo';
+  document.querySelectorAll('#bg .live iframe').forEach(f => { try { f.contentWindow.postMessage(JSON.stringify({event:'command', func:cmd, args:[]}), '*'); } catch(e) {} });
+  if (document.hidden || TV.auto) ytCmd(cmd);
+});
+// 換到有電視牆的空間就自動開電視（靜音播）；在這個空間手動收起就不再自己開，換空間才再開（規則第 71 條）
+var autoTvRoom = null;
+function autoTV(room){
+  if (room === autoTvRoom) return; autoTvRoom = room;
+  // 換空間：自動開的電視跟著停掉（收起就會移除播放器），省流量和手機電力（規則第 76 條）；自己按開的照常跟著走
+  if ($('tv').classList.contains('on') && TV.auto && !wallFor(room)) TV.close();
+  if (/[?&]autotv=0/.test(location.search) || !wallFor(room) || stage.classList.contains('kb')) return;
+  if (!$('tv').classList.contains('on')) setTimeout(() => { if (autoTvRoom === room && !$('tv').classList.contains('on')) TV.open(true); }, 600);
+}
+$('tvclose').addEventListener('click', () => TV.close());
+// 換影片的網址欄平時藏起來，按「🔗 換影片」才出現，播放後自動收回（規則第 74 條）
+// 輸入框和電視之間留一點空隙（規則第 80 條）：高螢幕（iPhone Air、Pro Max）留 20px，小螢幕仍留 8px，確保在鍵盤上方
+const tvGap = () => stage.clientHeight > 760 ? 14 : 8;
+function tvDock(){ if (!document.documentElement.classList.contains('tvon')) return; stage.style.setProperty('--tvgap', tvGap() + 'px'); if (window.TVPOS) TVPOS.refresh(); const tv = $('tv'); stage.style.setProperty('--tvb', (tv.offsetTop + tv.offsetHeight + 8) + 'px'); }
+// 字幕（規則第 65 條）：預設關，CC 按鈕切換，記住選擇。用 YouTube 內嵌播放器的 postMessage 指令
+function ytCmd(func, args){ const f = $('tvscr').querySelector('iframe'); if (!f || !f.contentWindow) return;
+  f.contentWindow.postMessage(JSON.stringify(func === 'listening' ? {event:'listening', id:'tv'} : {event:'command', func, args:args || []}), '*'); }
+TV.cc = (() => { try { return localStorage.getItem('isHome.cc') === '1'; } catch(e) { return false; } })();
+function ccApply(){
+  if (TV.cc){ ytCmd('loadModule', ['captions']); ytCmd('setOption', ['captions', 'reload', true]); }
+  else { ytCmd('setOption', ['captions', 'track', {}]); ytCmd('unloadModule', ['captions']); ytCmd('unloadModule', ['cc']); }
+  $('tvcc').classList.toggle('on', TV.cc); $('tvcc').setAttribute('aria-pressed', String(TV.cc));
+}
+$('tvcc').addEventListener('click', () => { TV.cc = !TV.cc; try { localStorage.setItem('isHome.cc', TV.cc ? '1' : '0'); } catch(e) {} ccApply(); });
+// 影片開始播放時再關一次（有些影片播放時才載入字幕）
+addEventListener('message', e => {
+  if (!/youtube/.test(e.origin)) return; let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch(_) { return; }
+  const st = d && (d.info?.playerState ?? (d.event === 'onStateChange' ? d.info : undefined));
+  const tf = $('tvscr').querySelector('iframe'); if (!tf || e.source !== tf.contentWindow) return;
+  if (st !== undefined) TV.state = st;
+  if (st === 1 && !TV.ccPlayed){ TV.ccPlayed = true; ccApply(); setTimeout(ccApply, 1500); }
+});
+// 電視三種狀態：收起／牆上（tvwall）／浮空（tvon）。有電視牆背景的空間預設上牆，打字時一律浮空（規則第 47、64 條）
+function tvSetMode(){
+  const html = document.documentElement, tv = $('tv'), on = tv.classList.contains('on');
+  const has = on && !!wallFor(shownRoom());
+  const w = has && TV.mode === 'wall' && !stage.classList.contains('kb');
+  const was = html.classList.contains('tvwall');
+  html.classList.toggle('tvwall', w);
+  html.classList.toggle('tvon', on && !w);
+  if (!w){ ['left','top','width','height','opacity'].forEach(k => tv.style[k] = ''); }
+  const bar = document.querySelector('.tvbar'), host = w ? $('tvwb') : $('tv').querySelector('.body');
+  if (bar.parentNode !== host) host.append(bar);
+  const fl = $('tvfly'); fl.hidden = !has; fl.textContent = w ? '⤢' : '⤡'; fl.title = w ? 'Pop out' : 'Back to wall';
+  if (w) tvWallFit();
+  if (window.TVUI) TVUI.show();
+  if (w !== was || !w) tvRefit(); else if (cur) requestAnimationFrame(() => avoidFace(cur.img, cur.face));
+}
+// 把電視對齊到背景圖上的黑螢幕：照 object-fit:cover 和鏡頭縮放（#bg 的 transform）算位置
+function tvWallFit(){
+  const tv = $('tv'); if (!document.documentElement.classList.contains('tvwall')) return;
+  const a = bgAssetNow(), bg = $('bg');
+  if (!a || !a.screen || bg.dataset.src !== a.file){ tv.style.opacity = '0'; return; }  // 牆還沒換好就先藏著
+  tv.style.opacity = '';
+  const W = stage.clientWidth, H = stage.clientHeight, nw = a.size[0], nh = a.size[1];
+  const s = Math.max(W / nw, H / nh), dw = nw * s, dh = nh * s, x0 = (W - dw) / 2, y0 = (H - dh) / 2;
+  const k = 1;  // 電視在牆上時背景不跟鏡頭縮放，牆面固定
+  const ox = W * (stage.classList.contains('flip') ? .7 : .3), oy = H * .4;
+  const P = (fx, fy) => [ox + (x0 + fx * dw - ox) * k, oy + (y0 + fy * dh - oy) * k];
+  const [l, t] = P(a.screen[0], a.screen[1]), [r, b] = P(a.screen[2], a.screen[3]);
+  const old = tv.style.left + tv.style.top + tv.style.width;
+  Object.assign(tv.style, {left:l.toFixed(1) + 'px', top:t.toFixed(1) + 'px', width:(r - l).toFixed(1) + 'px', height:(b - t).toFixed(1) + 'px'});
+  Object.assign($('tvwb').style, {left:r.toFixed(1) + 'px', top:(b + 5).toFixed(1) + 'px'});
+  if (old !== tv.style.left + tv.style.top + tv.style.width) requestAnimationFrame(() => placeSay());
+}
+// 牆上 ⇄ 浮空：從原位置平滑飛到新位置
+function tvFly(){
+  const tv = $('tv'), a = tv.getBoundingClientRect();
+  TV.mode = TV.mode === 'wall' ? 'float' : 'wall'; tvSetMode();
+  const b = tv.getBoundingClientRect(); if (!a.width || !b.width) return;
+  tv.style.transition = 'none'; tv.style.transformOrigin = '0 0';
+  tv.style.transform = `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`;
+  void tv.offsetWidth;
+  tv.style.transition = 'transform .55s cubic-bezier(.2,.9,.3,1.05)'; tv.style.transform = '';
+  setTimeout(() => { tv.style.transition = ''; tv.style.transformOrigin = ''; }, 600);
+}
+var TVUI = {
+  t:0, shown:0,
+  show(){
+    const html = document.documentElement; html.classList.remove('tvidle'); clearTimeout(this.t);
+    if (!$('tv').classList.contains('on')) return;
+    this.t = setTimeout(() => {
+      // 正在貼網址、正在拖、打字中先不藏
+      if (!$('tvf').hidden || $('tv').classList.contains('drag') || html.classList.contains('tvkb')) return this.show();
+      html.classList.add('tvidle');
+    }, 3500);
+  },
+  idle(){ return document.documentElement.classList.contains('tvidle'); }
+};
+{
+  const bar = document.querySelector('.tvbar');
+  // 按鈕藏起來時，第一下只負責讓它浮現，不會誤按
+  const wake = e => { if (TVUI.idle()){ e.stopPropagation(); e.preventDefault(); TVUI.shown = Date.now(); TVUI.show(); } else TVUI.show(); };
+  bar.addEventListener('pointerdown', wake, true);
+  bar.addEventListener('click', e => { if (Date.now() - TVUI.shown < 700){ e.stopPropagation(); e.preventDefault(); } }, true);
+  $('tv').addEventListener('pointerdown', () => TVUI.show(), true);
+  stage.addEventListener('pointerdown', e => { if (!e.target.closest('.tvbar')) TVUI.show(); }, true);
+  // 點畫面一下：泡泡在就收起、收起了就再出現（滑動不算，規則第 75 條）
+  let tapX = 0, tapY = 0, tapT = 0;
+  stage.addEventListener('pointerdown', e => { tapX = e.clientX; tapY = e.clientY; tapT = Date.now(); }, true);
+  stage.addEventListener('pointerup', e => {
+    if (e.target.closest('form,button,input,#tv,#tvwb,header,a')) return;
+    if (Math.hypot(e.clientX - tapX, e.clientY - tapY) > 12 || Date.now() - tapT > 600) return;
+    const say = $('say'); if (!say.classList.contains('on') || !sayDone || !say.textContent) return;
+    if (say.classList.contains('hid')){ watchOff(); sayAutoHide(); }
+    else { clearTimeout(sayHideT); say.classList.add('hid'); watchOn(); }
+  }, true);
+  stage.addEventListener('mousemove', () => { if (TVUI.idle()) TVUI.show(); }, {passive:true});
+}
+$('tvfly').addEventListener('click', () => { if (Date.now() - (TV.dragged || 0) < 500) return; tvFly(); });  // 剛拖完不算點
+function tvRefit(){ tvDock(); if (cur) requestAnimationFrame(() => avoidFace(cur.img, cur.face)); }
+function tvLink(show){ $('tvf').hidden = !show; tvRefit(); $('tvlink').setAttribute('aria-expanded', String(show)); if (show) setTimeout(() => $('tvurl').focus(), 50); }
+$('tvlink').addEventListener('click', () => tvLink($('tvf').hidden));
+$('tvf').addEventListener('submit', e => {
+  e.preventDefault(); const v = ytParse($('tvurl').value);
+  if (!v){ $('tvurl').value = ''; $('tvurl').placeholder = 'Invalid link — try a YouTube URL'; return; }
+  TV.set(v); $('tvurl').value = ''; $('tvurl').placeholder = 'Paste YouTube link'; $('tvurl').blur(); tvLink(false); TV.show();
+});
+
+// 電視拖曳（規則第 62 條）：拖外框下緣或下方小橫條移動，直屏、橫屏各記一個位置；點兩下小橫條回原位。
+// 打字時（tvkb）暫時回到原本位置，避免被鍵盤擋住或被 iPhone 推頁
+var TVPOS = {
+  key:'isHome.tvpos',
+  all(){ try { return JSON.parse(localStorage.getItem(this.key) || '{}') || {}; } catch(e) { return {}; } },
+  get(){ const v = this.all()[LAND.matches ? 'l' : 'p']; return Array.isArray(v) ? v : [0, 0]; },
+  save(d){ const a = this.all(); a[LAND.matches ? 'l' : 'p'] = d; try { localStorage.setItem(this.key, JSON.stringify(a)); } catch(e) {} },
+  // 夾在舞台裡面（下方小橫條也要留在畫面內）
+  clamp(d){
+    const tv = $('tv'), W = stage.clientWidth, H = stage.clientHeight;
+    const l = tv.offsetLeft, t = tv.offsetTop, w = tv.offsetWidth, h = tv.offsetHeight + 22;
+    return [Math.round(Math.max(4 - l, Math.min(W - 4 - l - w, d[0]))), Math.round(Math.max(4 - t, Math.min(H - 4 - t - h, d[1])))];
+  },
+  apply(d){ stage.style.setProperty('--tvdx', d[0] + 'px'); stage.style.setProperty('--tvdy', d[1] + 'px'); },
+  moved(){ if (document.documentElement.classList.contains('tvkb') || document.documentElement.classList.contains('tvwall')) return false; const d = this.get(); return !!(d[0] || d[1]); },
+  refresh(){ this.apply(this.clamp(this.get())); }
+};
+// 電視實際在畫面上的位置（含拖曳位移），給人物和泡泡閃避用
+function tvBox(){
+  // 牆上模式用目標位置（left/top 有 0.9 秒動畫，量到的會是半路的位置）
+  if (document.documentElement.classList.contains('tvwall')){ const st = $('tv').style; if (st.width) return {l:parseFloat(st.left), t:parseFloat(st.top), w:parseFloat(st.width), h:parseFloat(st.height)}; }
+  const tv = $('tv'), d = window.TVPOS && TVPOS.moved() ? TVPOS.clamp(TVPOS.get()) : [0, 0];
+  return {l:tv.offsetLeft + d[0], t:tv.offsetTop + d[1], w:tv.offsetWidth, h:tv.offsetHeight};
+}
+{
+  let st = null;
+  const down = e => {
+    const wall = document.documentElement.classList.contains('tvwall');
+    // 牆上模式：按住 ⤢ 拖就會飛出來跟著手指（只點一下就是飛出來）
+    if (document.documentElement.classList.contains('tvkb') || (wall && !e.target.closest('#tvfly'))) return;
+    if (!wall && e.target.closest('button, iframe, form')) return;
+    if (!wall && !e.target.closest('#tvgrab') && !(e.target.closest('#tv .body') && !e.target.closest('.scr'))) return;
+    const d = TVPOS.clamp(TVPOS.get());
+    st = {x:e.clientX, y:e.clientY, d, id:e.pointerId, m:false, wall};
+    try { e.target.setPointerCapture(e.pointerId); } catch(_) {}
+    e.preventDefault(); e.stopPropagation();
+  };
+  const move = e => {
+    if (!st || e.pointerId !== st.id) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.m && Math.hypot(dx, dy) < 4) return;
+    if (!st.m){
+      st.m = true;
+      if (st.wall){  // 從牆上拖：先飛出來變浮空電視，讓小橫條跟著手指
+        TV.mode = 'float'; tvSetMode();
+        const d0 = TVPOS.clamp(TVPOS.get()), g = $('tvfly').getBoundingClientRect();
+        st.d = [d0[0] + st.x - (g.left + g.width / 2), d0[1] + st.y - (g.top + g.height / 2)];
+      }
+      $('tv').classList.add('drag');
+    }
+    TVPOS.apply(TVPOS.clamp([st.d[0] + dx, st.d[1] + dy]));
+    e.preventDefault();
+  };
+  const up = e => {
+    if (!st || e.pointerId !== st.id) return;
+    const m = st.m; $('tv').classList.remove('drag');
+    if (m && st.wall){ TV.dragged = Date.now(); }
+    if (m){ const d = TVPOS.clamp([st.d[0] + e.clientX - st.x, st.d[1] + e.clientY - st.y]); TVPOS.save(d); TVPOS.apply(d); tvRefit(); }
+    st = null;
+  };
+  $('tv').addEventListener('pointerdown', down);
+  $('tvwb').addEventListener('pointerdown', down);
+  addEventListener('pointermove', move);
+  addEventListener('pointerup', up);
+  addEventListener('pointercancel', up);
+  let lastTap = 0;
+  $('tvgrab').addEventListener('pointerup', () => { const n = Date.now(); if (n - lastTap < 350){ TVPOS.save([0, 0]); TVPOS.apply([0, 0]); tvRefit(); } lastTap = n; });
+}
+
+function pick(v, list, cur){ return list.includes(v) ? v : cur; }
+
+async function send(text){
+  if (busy || !text.trim()) return;
+  const wasDemo = !!demoTimer; stopDemo(false);
+  if (/demo|演示模式|導覽模式/i.test(text)){
+    addMsg('me', text);
+    SND.unlock(); if (startDemo()) return;
+  } else if (wasDemo && /^(停|停止|結束|stop)/i.test(text.trim())){
+    addMsg('me', text); addMsg('is', 'Demo 導覽先到這裡，接下來想聊什麼都可以。'); return;
+  }
+  busy = true; $('send').disabled = true;
+  if (!/demo|演示模式|導覽模式/i.test(text)) addMsg('me', text);
+  history.push({role:'user', text, t:Date.now()});
+  save(history.at(-1));
+  if (!sample){
+    addMsg('sys', '這個網站版沒有 AI 回話：點左上角標題看家中導覽，左右滑人物或背景換畫面，右上「📺 電視」看影片。');
+    busy = false; $('send').disabled = false; return;
+  }
+  const t = addMsg('is typing', '…');
+  try {
+    const res = await sample.json(prompt(text), {modelTier:'default', cache:false});
+    const o = options();
+    const reply = String(res?.reply || '').trim() || '……我剛剛恍神了一下，可以再說一次嗎？';
+    scene = snapScene({room: pick(res?.room, o.rooms, scene.room), camera: String(res?.camera || scene.camera),
+             pose: String(res?.pose || scene.pose), outfit: String(res?.outfit || scene.outfit)});
+    t.remove(); bgRoom = null; render(); addMsg('is', reply);
+    history.push({role:'is', text:reply, t:Date.now(), scene:{...scene}});
+    save(history.at(-1));
+  } catch(e){
+    t.remove();
+    const why = e?.code === 'rate_limited' ? '目前請求太頻繁，請稍等一下再傳。'
+      : e?.code === 'not_granted' ? '你還沒有同意讓這頁使用 Claude，所以 iˢ 不能回話。'
+      : '連線失敗，iˢ 沒有收到這句話。';
+    addMsg('sys', why);
+  }
+  busy = false; $('send').disabled = false; if (!touch.matches) $('msg').focus();
+}
+
+// 對話紀錄：存在你自己的私人資料區；不能用時退回這台裝置的瀏覽器
+async function save(item){
+  try { if (store) { await store.db.doc(`${store.path}/m${item.t}`).set(item); return; } } catch(e) {}
+  try { localStorage.setItem('isHome.history', JSON.stringify(history.slice(-60))); } catch(e) {}
+}
+async function loadHistory(){
+  let items = null;
+  if (store){
+    try {
+      const snap = await Promise.race([
+        store.db.collection(store.path).orderBy('t','desc').limit(30).get(),
+        new Promise((_, rej) => setTimeout(() => rej('timeout'), 10000))]);
+      items = snap.docs.map(d => d.data()).reverse();
+    } catch(e) {}
+  }
+  if (!items){ try { items = JSON.parse(localStorage.getItem('isHome.history') || 'null'); } catch(e) {} }
+  if (items?.length){
+    log.textContent = '';
+    history = items.map(x => ({...x}));
+    bulk = true; history.forEach(h => addMsg(h.role === 'user' ? 'me' : 'is', h.text)); bulk = false;
+    const last = [...history].reverse().find(h => h.scene);
+    if (last) scene = snapScene({...scene, ...last.scene});
+    render();
+  }
+}
+
+$('f').addEventListener('submit', e => { e.preventDefault(); const v = $('msg').value; $('msg').value = '';
+  if (document.documentElement.classList.contains('tvkb')) $('msg').blur();  // 邊看電視邊聊：送出就收鍵盤，回覆泡泡出現在電視下方（規則第 77 條）
+  send(v); });
+
+// 畫面終端模式（規則第 65 條）：別的系統（Muse App、展場螢幕、虛擬電腦）用網址或訊息指定畫面
+// 網址：?room=kitchen&pose=coffee&outfit=c05&say=早安&ui=0  或  ?demo=1（# 後面也可以）
+// 內嵌（iframe）：postMessage({type:'is-scene', room, pose, outfit, say})、{type:'is-demo', on:true/false}
+function sceneCmd(c){
+  if (!c || !assets.characters) return false;
+  let room = c.room, pose = c.pose, outfit = c.outfit;
+  if (room && !assets.characters.some(x => x.room === room)) room = null;
+  const pool = assets.characters.filter(x => (!room || x.room === room) && (!pose || x.pose === pose) && (!outfit || x.outfit === outfit));
+  const a = pool[0] || (room && assets.characters.find(x => x.room === room));
+  if (!a && !c.say) return false;  // 找不到畫面又沒有話：當作沒指定
+  stopDemo(false); bgRoom = null;
+  if (a) scene = {room:a.room, camera:a.camera, pose:a.pose, outfit:a.outfit};
+  const say = typeof c.say === 'string' ? c.say.slice(0, 200) : '';
+  if (say){ addMsg('is', say); }  // 只顯示，不寫進給 AI 的對話紀錄
+  else { sayText = ''; $('say').classList.remove('on'); }
+  render();
+  return true;
+}
+function termParams(){
+  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const g = k => h.get(k) ?? q.get(k);
+  return {room:g('room'), pose:g('pose'), outfit:g('outfit'), say:g('say'), demo:g('demo'), ui:g('ui'), tv:g('tv')};
+}
+window.addEventListener('message', e => {
+  const d = e.data; if (!d || typeof d !== 'object') return;
+  if (d.type === 'is-scene') sceneCmd(d);
+  else if (d.type === 'is-demo') d.on === false ? stopDemo(false) : startDemo();
+});
+
+async function boot(){
+  const rt = await getJSON('runtime.json');
+  const [h, a] = rt ? [rt.home, rt.assets] : await Promise.all([getJSON('home.json'), getJSON('assets.json')]);
+  if (h) home = h; if (a) assets = a;
+  const tp = termParams();
+  if (tp.ui === '0') document.documentElement.classList.add('term');
+  try { if (parent !== window) parent.postMessage({type:'is-ready'}, '*'); } catch(e) {}
+  // 指定了畫面或 Demo：照指定的演，不載入舊聊天紀錄
+  const term = tp.demo === '1' ? (render(), startDemo(), true) : sceneCmd(tp);
+  if (tp.tv){ const v = ytParse(tp.tv); if (v){ TV.set(v); setTimeout(() => TV.open(), 600); } }
+  if (!term){ render(); addMsg('is', '歡迎回家。我是 iˢ，今天想聊什麼？工作上的事，或只是陪你坐一下都可以。'); addMsg('sys', 'Tip · Swipe her to change look · Swipe background to change room · 📺 for videos'); }
+  if (window.claude?.use){
+    claude.use('sample').then(s => { sample = s; });
+    Promise.all([claude.use('db'), claude.use('user')]).then(async ([db, user]) => {
+      if (db && user){ try { const id = await user.id(); if (id) store = {db, path:'data/users/' + id}; } catch(e) {} }
+      if (!term) loadHistory();
+    });
+  } else if (!term) loadHistory();
+}
+boot();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>
+</body>
+</html>
