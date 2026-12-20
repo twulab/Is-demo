@@ -83,6 +83,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--me);outline-off
 #stage:not(.kb):not(.reading) #log>.m.latest{display:none}
 #say{position:absolute;z-index:5;max-width:64%;padding:10px 13px;border-radius:16px;font-size:16px;line-height:1.55;background:var(--sayBg,rgba(24,18,16,.84));border:1.5px solid #d9dde1;box-shadow:0 0 0 1px rgba(140,146,152,.5),0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:pre-wrap;overflow-wrap:anywhere;opacity:0;transform:scale(.12);transform-origin:var(--ox,0) var(--ty,24px);transition:opacity .25s,transform .45s cubic-bezier(.2,.9,.3,1.12),left .5s,top .5s,background-color .45s,border-color .45s,box-shadow .45s;pointer-events:none}
 #say.on{opacity:1;transform:none}
+/* 電視在牆上時（直式也一樣）對話紀錄先藏起來，不疊在電視按鈕後面；iˢ 的話看泡泡就好，打字時才出現（規則第 80 條） */
+.tvwall #stage:not(.kb) #chat{opacity:0;pointer-events:none}
 #say.on.hid{opacity:0;transform:scale(.96);transition:opacity .9s,transform .9s}
 /* 導覽時：字在跑的時候背後就有半透明的屏（底色＋模糊），只是沒有框線；整句跑完框線才出現（規則第 61–63 條） */
 .demoing #say{--sayBg:rgba(24,18,16,.5);text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}
@@ -1331,6 +1333,22 @@ function tvBox(){
   $('tvgrab').addEventListener('pointerup', () => { const n = Date.now(); if (n - lastTap < 350){ TVPOS.save([0, 0]); TVPOS.apply([0, 0]); tvRefit(); } lastTap = n; });
 }
 
+// 沒有 AI 時的簡單對話：比對房間名稱和幾個關鍵字
+const ROOM_WORDS = [['his_closet','男主人'],['master_bath','主浴','浴室','泡澡'],['master','主臥','臥室','睡覺'],['closet','更衣','衣帽'],['living','客廳'],['kitchen','廚房','做菜'],['bar','吧台','喝一杯'],['study','書房','讀書'],['washitsu','和室','茶道'],['guest','客房'],['entrance','玄關','門口'],['garage','車庫'],['workshop','工具間','工作室'],['laundry','洗衣'],['game','遊戲','電動'],['computer','電腦'],['gym','健身','運動'],['garden','花園'],['pool','泳池','游泳','池邊']];
+const ROOM_LINES = {entrance:'好，我們去玄關。你看魚缸，魚游得好慢。', master:'好，去主臥。窗外是熱帶的無邊際泳池。', pool:'走，去游泳池，看水波一閃一閃的。', living:'回客廳囉，電視幫你打開。'};
+function localReply(text){
+  const t = text.trim();
+  if (/導覽|參觀|逛逛/.test(t) && startDemo()) return '';
+  if (/電視|TV|影片/i.test(t)){ if (!$('tv').classList.contains('on')) TV.open(); return '電視打開囉，點 🔗 可以換影片。'; }
+  const hit = ROOM_WORDS.find(([id, ...w]) => w.some(x => t.includes(x)) || t.includes(home.rooms.find(r => r.id === id)?.name || '\u0000'));
+  if (!hit) return null;
+  const room = hit[0], name = home.rooms.find(r => r.id === room)?.name || room;
+  const L = assets.characters.filter(c => c.room === room && !c.cut);
+  const c = L.find(x => x.outfit === scene.outfit && x.pose !== scene.pose) || L[Math.floor(Math.random() * L.length)];
+  scene = snapScene(c ? {room, camera:c.camera, pose:c.pose, outfit:c.outfit} : {...scene, room});
+  bgRoom = null; render();
+  return ROOM_LINES[room] || `好，我們去${name}。`;
+}
 function pick(v, list, cur){ return list.includes(v) ? v : cur; }
 
 async function send(text){
@@ -1347,7 +1365,11 @@ async function send(text){
   history.push({role:'user', text, t:Date.now()});
   save(history.at(-1));
   if (!sample){
-    addMsg('sys', '這個網站版沒有 AI 回話：點左上角標題看家中導覽，左右滑人物或背景換畫面，右上「📺 電視」看影片。');
+    // 沒有 AI 時（網站版、未授權）：說房間名稱就直接帶過去、說電視就開電視，示範照樣能用（規則第 80 條）
+    const r = localReply(text);
+    if (r){ addMsg('is', r); history.push({role:'is', text:r, t:Date.now(), scene:{...scene}}); save(history.at(-1)); }
+    else if (!window.__noai){ window.__noai = 1; addMsg('sys', '這個網站版沒有 AI 聊天：說房間名稱（例如「玄關」「游泳池」）就帶你去，點左上角標題看家中導覽，右上「📺」看影片。'); }
+    else addMsg('is', '我在網站版還不會聊天，說一個房間名稱，例如「玄關」「游泳池」「主臥」，我就帶你去；說「電視」我幫你打開。');
     busy = false; $('send').disabled = false; return;
   }
   const t = addMsg('is typing', '…');
