@@ -85,6 +85,12 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--me);outline-off
 #say.on{opacity:1;transform:none}
 /* 電視在牆上時（直式也一樣）對話紀錄先藏起來，不疊在電視按鈕後面；iˢ 的話看泡泡就好，打字時才出現（規則第 80 條） */
 .tvwall #stage:not(.kb) #chat{opacity:0;pointer-events:none}
+/* 導覽時下方的舊對話先收起，只留頭旁泡泡，避免兩層字疊在一起、蓋到人物身體（規則第 82 條） */
+#chat{transition:opacity .5s}
+.demoing #stage:not(.kb) #chat{opacity:0;pointer-events:none}
+/* 影片播不出來時不露出 YouTube 的英文錯誤畫面（規則第 83 條） */
+#bg .live.err iframe{visibility:hidden}
+#tv .scr .tverr{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;font-size:13px;line-height:1.5;color:#f3e6da;background:#0b0807}
 #say.on.hid{opacity:0;transform:scale(.96);transition:opacity .9s,transform .9s}
 /* 導覽時：字在跑的時候背後就有半透明的屏（底色＋模糊），只是沒有框線；整句跑完框線才出現（規則第 61–63 條） */
 .demoing #say{--sayBg:rgba(24,18,16,.5);text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}
@@ -286,6 +292,8 @@ function addMsg(kind, text){
     log.querySelectorAll('.latest').forEach(x => x.classList.remove('latest'));
     d.classList.add('latest'); sayText = text; if (!rendering && !bulk) showSay(text);
   }
+  // 電視在牆上時對話紀錄是藏起來的，系統說明改用頭旁泡泡顯示，不然打字後什麼都看不到（規則第 81 條）
+  if (kind === 'sys' && document.documentElement.classList.contains('tvwall') && !stage.classList.contains('kb') && !rendering && !bulk) showSay(text, true);
   log.append(d); while (log.children.length > 80) log.firstElementChild.remove();
   log.scrollTop = log.scrollHeight; moreHint();
   return d;
@@ -297,7 +305,7 @@ let sayFace = null, liveBox = null;  // liveBox：會動背景（魚缸）在舞
 let bulk = false, sayGen = 0;
 // 泡泡從嘴邊長出來，再一個字一個字出現（規則第 59 條）；整句出現完 sayDone 才變 true
 let sayDone = true, typeTimer = null;
-async function showSay(text){
+async function showSay(text, sys){
   const g = ++sayGen, say = $('say'); say.classList.remove('on', 'hid'); clearTimeout(sayHideT); watchOff(); sayDone = false; clearInterval(typeTimer);
   if (document.fonts?.ready) await document.fonts.ready;
   if (g !== sayGen || rendering) return;
@@ -310,7 +318,7 @@ async function showSay(text){
     const sh = document.createElement('span'), re = document.createElement('span'); re.className = 'rest'; re.textContent = t;
     box.append(sh, re); return {box, sh, re, t}; };
   const A = mk(main), B = nxt ? mk(nxt, 'nx') : null;
-  say.append(w, A.box); if (B) say.append(B.box);  // 先用透明字撐好整個泡泡的大小，之後不再變大小
+  if (!sys) say.append(w); say.append(A.box); if (B) say.append(B.box);  // 系統說明不掛 iˢ 名牌  // 先用透明字撐好整個泡泡的大小，之後不再變大小
   say.style.transition = 'none'; placeSay(true); void say.offsetWidth; say.style.transition = '';
   requestAnimationFrame(() => { if (g === sayGen) say.classList.add('on'); });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -562,6 +570,7 @@ function liveLayer(a){
     if (e.source !== f.contentWindow) return;
     let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch(_) { return; }
     const st = d && d.info && d.info.playerState !== undefined ? d.info.playerState : (d && d.event === 'onStateChange' ? d.info : undefined);
+    if (d && d.event === 'onError'){ box.classList.add('err'); tap.classList.add('off'); return; }  // 影片不能播：藏起 YouTube 錯誤畫面，留水色底（規則第 83 條）
     if (st === 1) tap.classList.add('off'); else if (st === 2 || st === -1 || st === 5) tap.classList.remove('off');
   };
   window.addEventListener('message', onMsg);
@@ -1174,6 +1183,7 @@ addEventListener('message', e => {
   if (!/youtube/.test(e.origin)) return; let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch(_) { return; }
   const st = d && (d.info?.playerState ?? (d.event === 'onStateChange' ? d.info : undefined));
   const tf = $('tvscr').querySelector('iframe'); if (!tf || e.source !== tf.contentWindow) return;
+  if (d && d.event === 'onError' && !$('tvscr').querySelector('.tverr')){ const m = document.createElement('div'); m.className = 'tverr'; m.textContent = '這部影片不能在這裡播放，點 🔗 換一部。'; $('tvscr').append(m); return; }  // 規則第 83 條
   if (st !== undefined) TV.state = st;
   if (st === 1 && !TV.ccPlayed){ TV.ccPlayed = true; ccApply(); setTimeout(ccApply, 1500); }
 });
