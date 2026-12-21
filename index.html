@@ -613,7 +613,7 @@ function perspFit(img){
   const fig = $('fig'); perspOn = false;
   ['width', 'height', 'left', 'right', 'bottom'].forEach(k => fig.style[k] = '');
   const a = bgAssetNow ? bgAssetNow() : null, html = document.documentElement;
-  if (!a || !img || !img.naturalWidth || isLand() || !stage.classList.contains('cam-wide') || stage.classList.contains('cutimg') || stage.classList.contains('wideimg') || stage.classList.contains('kb') || html.classList.contains('tvon')) return;
+  if (!a || !img || !img.naturalWidth || isLand() || !stage.classList.contains('cam-wide') || stage.classList.contains('cutimg') || img.naturalWidth / img.naturalHeight > .9 || stage.classList.contains('kb') || html.classList.contains('tvon')) return;  // 躺、坐等很寬的圖維持原樣
   const P = Object.assign({}, PERSP, a.persp || {}), H = stage.clientHeight, W = stage.clientWidth;
   const footPx = 56, foot = 1 - footPx / H;
   const F = P.h || Math.min(P.max, Math.max(P.min, foot - (P.hz - P.lift)));  // 人物高度佔畫面的比例
