@@ -687,14 +687,14 @@ function avoidFace(img, f){
     const ql = Math.min(...pts.map(p => p[0])), qr = Math.max(...pts.map(p => p[0])), qb = Math.max(...pts.map(p => p[1]));
     const ir = img.getBoundingClientRect(), m = ir.width * .2;  // 圖片左右有透明邊，只算中間的人
     const flipP = stage.classList.contains('flip');
-    // 透視站位（第 85 條）：先往角落再靠一點，讓開會動的畫面；真的讓不開才縮小
+    // 透視站位（第 85 條）：先往角落再靠一點（最多畫面寬 22%），讓開會動的畫面；真的讓不開才縮小，而且是貼著角落縮、最多縮到 80%
     if (perspOn && ir.left + m < qr && ir.right - m > ql && ir.top < qb){
-      const need = flipP ? (qr - (ir.left + m)) : ((ir.right - m) - ql), room = sr.width * .12;
+      const need = flipP ? (qr - (ir.left + m)) : ((ir.right - m) - ql), room = sr.width * .22;
       if (need <= room){ slide = flipP ? need : -need; face.l += slide; face.r += slide; }
     }
     if (!slide && ir.left + m < qr && ir.right - m > ql && ir.top < qb){
-      shrink = Math.max(.5, Math.min(1, (ir.bottom - (qb + 8)) / ir.height));
-      const fr = fig.getBoundingClientRect(); sox = fr.left + fr.width / 2; soy = fr.bottom;
+      shrink = Math.max(perspOn ? .8 : .5, Math.min(1, (ir.bottom - (qb + 8)) / ir.height));
+      const fr = fig.getBoundingClientRect(); sox = perspOn ? (flipP ? fr.right : fr.left) : fr.left + fr.width / 2; soy = fr.bottom;
       const S = (v, o) => o + (v - o) * shrink;
       face.l = S(face.l, sox); face.r = S(face.r, sox); face.t = S(face.t, soy); face.b = S(face.b, soy);
     }
@@ -705,7 +705,7 @@ function avoidFace(img, f){
     const over = flip ? (c.right + 8 - face.l) : (face.r + 8 - c.left);
     if (over > 0) tx += flip ? over : -over;
   }
-  if (shrink !== 1){ fig.style.transformOrigin = '50% 100%'; fig.style.transform = `translate(${tx}px,${ty}px) scale(${shrink.toFixed(3)})`; }
+  if (shrink !== 1){ fig.style.transformOrigin = perspOn ? (stage.classList.contains('flip') ? '100% 100%' : '0 100%') : '50% 100%'; fig.style.transform = `translate(${tx}px,${ty}px) scale(${shrink.toFixed(3)})`; }
   else if (sc !== 1){ fig.style.transformOrigin = '0 0'; fig.style.transform = `translate(${tx0 + tx}px,${ty}px) scale(${sc.toFixed(3)})`; }
   else if (tx || ty) fig.style.transform = `translate(${tx}px,${ty}px)`;
   void fig.offsetWidth; fig.style.transition = '';
