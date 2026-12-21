@@ -430,7 +430,7 @@ var watchSt = null;
 function watchFocus(){
   const st = stage.getBoundingClientRect();
   if (document.documentElement.classList.contains('tvwall')){ const r = $('tv').getBoundingClientRect(); return {x:(r.left + r.right) / 2 - st.left, y:(r.top + r.bottom) / 2 - st.top}; }
-  const t = document.querySelector('#bg .bgl:last-child .live .tap'); if (t) return {x:parseFloat(t.style.left), y:parseFloat(t.style.top)};
+  const t = document.querySelector('#bg .bgl:last-child .live.playing .tap'); if (t) return {x:parseFloat(t.style.left), y:parseFloat(t.style.top)};  // 影片真的在播才一起看（規則第 54 條），沒播就不換成望向圖
   return null;
 }
 function watchOn(){
@@ -1151,7 +1151,8 @@ const SND = (() => {
     const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t);
     master.gain.linearRampToValueAtTime(h ? 0 : 1.6, t + (h ? .3 : 1));
   }
-  return {unlock, tick, chime, start, stop, toggle, label, duck, hush, get hushed(){ return hushed; }};
+  function on1(){ if (!on) toggle(); }  // 電燈開關：開燈就把導覽音效一起打開
+  return {unlock, tick, chime, start, stop, toggle, on1, label, duck, hush, get hushed(){ return hushed; }};
 })();
 let demoTimer = null;
 // 等頭旁邊的泡泡長出來、整句字都出現（最多等 15 秒）
@@ -1234,14 +1235,14 @@ function startDemo(full){
   next();
   return true;
 }
-$('demo').addEventListener('click', () => { if (demoTimer) stopDemo(true); else { SND.unlock(); tvTouched = true; startDemo(); } });
+$('demo').addEventListener('click', () => { if (demoTimer) stopDemo(true); else { SND.unlock(); SND.on1(); tvTouched = true; startDemo(); } });
 // 開場電燈開關：第一次來的人也知道怎麼開始；第一次還會順便看到使用說明（之後只剩開關），? 隨時再看
 function gateShow(){
   let seen = false; try { seen = localStorage.getItem('isHome.help') === '1'; localStorage.setItem('isHome.help', '1'); } catch(e) {}
   $('gatehow').hidden = seen; $('gate').classList.remove('off'); $('gate').setAttribute('aria-hidden', 'false');
 }
 function gateOff(){ $('gate').classList.add('off'); $('gate').setAttribute('aria-hidden', 'true'); }
-$('gatesw').addEventListener('click', () => { gateOff(); SND.unlock(); tvTouched = true; liveQuiet = false; startDemo(); });
+$('gatesw').addEventListener('click', () => { gateOff(); SND.unlock(); SND.on1(); tvTouched = true; liveQuiet = false; startDemo(); });
 $('gateskip').addEventListener('click', () => { gateOff(); tvTouched = true; liveQuiet = false; liveUnmute(); });
 $('help').addEventListener('click', e => { e.stopPropagation(); $('helpbox').classList.add('on'); });
 $('helpok').addEventListener('click', () => $('helpbox').classList.remove('on'));
