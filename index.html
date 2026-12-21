@@ -1118,7 +1118,7 @@ $('title').addEventListener('click', () => {
   if (demoTimer) stopDemo(true); else { SND.unlock(); startDemo(); }
 });
 
-// 滑動（規則第 73 條）：左右滑人物＝人物、服裝、房間整組換下一張（86 張輪一圈）；左右滑背景＝只換背景房間
+// 滑動（規則第 44 條）：下方左右滑＝只換人物（86 張輪一圈，背景不動）；上方左右滑＝只換背景房間
 function swipeTo(onFig, dir){
   if (!assets.characters.length) return;
   stopDemo(false); sayText = ''; sayGen++; $('say').classList.remove('on');
@@ -1128,7 +1128,9 @@ function swipeTo(onFig, dir){
     const list = assets.characters.map((c, i) => [c, i]).sort((x, y) => ri(x[0].room) - ri(y[0].room) || x[1] - y[1]).map(x => x[0]);
     const file = list.find(c => c.room === scene.room && c.pose === scene.pose && c.outfit === scene.outfit)?.file;
     const k = Math.max(0, list.findIndex(c => c.file === file)), a = list[(k + dir + list.length) % list.length];
-    bgRoom = null; scene = {room:a.room, camera:a.camera, pose:a.pose, outfit:a.outfit};
+    // 只換人物、背景不動（Tony 2026-12-21：滑到別的房間的人物時背景也跟著換，像是誤換場景）：人物來自別的房間就把背景留在原本那間
+    const shown = bgRoom || scene.room;
+    scene = {room:a.room, camera:a.camera, pose:a.pose, outfit:a.outfit}; bgRoom = a.room === shown ? null : shown;
   } else {
     const ids = assets.backgrounds.filter(b => !b.variant).map(b => b.room); if (!ids.length) return;
     const k = Math.max(0, ids.indexOf(bgRoom || scene.room));
@@ -1137,17 +1139,33 @@ function swipeTo(onFig, dir){
   }
   render();
 }
-// 點兩下人物＝換造型：同一個房間換下一套衣服（姿勢盡量不變），只有一套就換下一個姿勢（規則第 44 條）
+// 點兩下人物＝回到這個房間預設的人物（Tony 2026-12-21，規則第 44 條）：看的是畫面上的背景房間（滑過背景就用那間），
+// 預設＝那間 mainOutfit 第一套的第一張，沒有就那間的第一張；那間只有一張、或已經是預設那張時不變
+function roomDefault(room){
+  const list = assets.characters.filter(c => c.room === room && c.pose !== 'watch'); if (!list.length) return null;
+  const main = (home.rooms.find(x => x.id === room)?.mainOutfit || [])[0];
+  return list.find(c => c.outfit === main) || list[0];
+}
 function nextLook(){
-  const room = scene.room, list = assets.characters.filter(c => c.room === room && c.pose !== 'watch'); if (list.length < 2) return false;
-  const outfits = [...new Set(list.map(c => c.outfit))];
-  let a;
-  if (outfits.length > 1){
-    const o = outfits[(outfits.indexOf(scene.outfit) + 1) % outfits.length], g = list.filter(c => c.outfit === o);
-    a = g.find(c => c.pose === scene.pose) || g[0];
-  } else { const k = list.findIndex(c => c.pose === scene.pose); a = list[(k + 1) % list.length]; }
+  const room = bgRoom || scene.room, a = roomDefault(room); if (!a) return false;
+  const n = assets.characters.filter(c => c.room === room && c.pose !== 'watch').length;
+  if (!bgRoom && (n < 2 || (scene.pose === a.pose && scene.outfit === a.outfit))) return false;
   stopDemo(false); sayText = ''; sayGen++; $('say').classList.remove('on');
-  scene = {room:a.room, camera:a.camera, pose:a.pose, outfit:a.outfit}; render(); return true;
+  bgRoom = null; scene = {room:a.room, camera:a.camera, pose:a.pose, outfit:a.outfit}; render(); return true;
+}
+// 上下滑＝同一個房間換鏡頭（Tony 2026-12-21）：往上滑拉近（全景→中景→近景），往下滑拉遠，到底就停。
+// 這張圖支援下一個鏡頭就只換鏡頭；不支援就換同房間、同服裝（再不行同房間任何一張）有那個鏡頭的圖
+function camStep(dir){
+  const CAMS = ['wide', 'mid', 'close'], covers = c => c.covers || [c.camera];
+  const list = assets.characters.filter(c => c.room === scene.room && c.pose !== 'watch');
+  const curC = list.find(c => c.pose === scene.pose && c.outfit === scene.outfit);
+  for (let i = CAMS.indexOf(scene.camera) + dir; i >= 0 && i < CAMS.length; i += dir){
+    const cam = CAMS[i];
+    const a = (curC && covers(curC).includes(cam) && curC) || list.find(c => c.outfit === scene.outfit && covers(c).includes(cam)) || list.find(c => covers(c).includes(cam));
+    if (!a) continue;
+    stopDemo(false); sayText = ''; sayGen++; $('say').classList.remove('on');
+    scene = {room:a.room, camera:cam, pose:a.pose, outfit:a.outfit}; render(); return;
+  }
 }
 // 人物位置與大小：按住人物再拖＝移動，兩指＝放大縮小；換房間才歸位（規則第 44 條）
 var figUser = {x:0, y:0, s:1, room:null};
@@ -1194,6 +1212,8 @@ function figHit(x, y){
     if (!on) return; on = false;
     const dx = x - sx, dy = y - sy, dt = Date.now() - st;
     if (Math.hypot(dx, dy) < 12 && dt < 350){ tap(x, y); return; }
+    // 上下滑＝換鏡頭（對話紀錄上的上下滑留給捲動）
+    if (Math.abs(dy) >= 50 && Math.abs(dy) > Math.abs(dx) * 1.3 && dt <= 900 && !target?.closest?.('#log')){ camStep(dy < 0 ? 1 : -1); return; }
     if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3 || dt > 900) return;
     // 畫面下方 1/3 左右滑＝換人物；上方 2/3 左右滑＝換背景（規則第 44 條，用固定區域，不再看手指有沒有落在人物上）
     const sr = stage.getBoundingClientRect();
