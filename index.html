@@ -28,7 +28,7 @@ body{margin:0;background:#120d0b;color:var(--ink);font:16px/1.55 "Noto Sans TC",
 #bgdim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1s ease}
 #bgdim.on{opacity:.78;transition:opacity .6s ease}
 /* 分享版（公開網址，沒有 AI）：不放對話輸入框（Tony 2026-12-21）；在 claude.ai 打開的演示版照常可以對話 */
-.share #f{display:none!important}
+.share #f,.share #chat{display:none!important}  /* 分享版沒有對話：輸入框和對話紀錄都不放，iˢ 的話只在頭旁泡泡 */
 /* 第一次來的人也會用（Tony 2026-12-21）：開場整頁暗著，中間一個大電燈開關；? 隨時看使用說明；影片沒聲音時給明確提示 */
 #gate{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(6,4,3,.86);color:#f3e6da;text-align:center;transition:opacity .6s ease}
 #gate.off{opacity:0;pointer-events:none}
@@ -1205,6 +1205,7 @@ function startDemo(full){
   stopDemo(false);
   const steps = (full ? DEMO : DEMO_FX).map(([room, pose, outfit, text, go]) => {
     const a = assets.characters.find(c => c.room === room && c.pose === pose && c.outfit === outfit);
+    if (document.documentElement.classList.contains('share')) text = text.replace('想聊什麼，隨時找我。', '想再逛一次就按右下角的 💡。');  // 分享版沒有對話
     return a && {scene:{room, camera:a.camera, pose, outfit}, text: go ? text + '\n' + go : text, file:a.file};
   }).filter(Boolean);
   if (!steps.length) return false;
