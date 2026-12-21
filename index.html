@@ -129,6 +129,9 @@ header{transition:opacity .3s}
 #tv .body{position:relative;padding:7px 7px 28px;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06) 45%,rgba(255,255,255,.14));backdrop-filter:blur(3px) saturate(1.2);-webkit-backdrop-filter:blur(3px) saturate(1.2);box-shadow:0 0 0 1px rgba(235,238,244,.55),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.18),0 18px 40px rgba(0,0,0,.35)}  /* 規則第 67 條：外框約 80% 透明，看得清楚後面 */
 #tv .scr{position:relative;aspect-ratio:16/9;background:rgba(5,5,8,.55);border-radius:4px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 #tv .scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+/* 電視還是靜音時的提示：點一下（或點畫面任何地方）就開聲音（規則第 52 條） */
+#tvsnd{position:absolute;left:14px;top:14px;z-index:3;padding:5px 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(10,8,8,.62);color:#fff;font:600 12px/1.2 'Noto Sans TC',sans-serif;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
+.tvwall #tvsnd{left:8px;top:8px}
 #tv .scr::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.08),transparent 38%)}
 #tv .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#c9b8a8;font-size:14px;text-align:center;padding:12px}
 #tv .empty b{font-size:28px;color:#9ee6df;font-weight:400}
@@ -239,7 +242,7 @@ header{transition:opacity .3s}
   <button id="demo" type="button" aria-label="停止導覽">● Demo · Stop</button>
   <button id="snd" type="button" aria-label="音效開關">♪ Sound Off</button>
   <div id="tv" aria-hidden="true">
-    <div class="body"><div class="scr" id="tvscr"></div><span class="logo">iˢ</span>
+    <div class="body"><div class="scr" id="tvscr"></div><button type="button" id="tvsnd" hidden aria-label="開啟電視聲音">🔇 Tap for sound</button><span class="logo">iˢ</span>
       <div class="tvbar"><button type="button" id="tvfly" aria-label="電視飛出來／放回牆上" title="Pop out" hidden>⤢</button><button type="button" id="tvcc" aria-label="字幕開關" title="Captions">CC</button><button type="button" id="tvlink" aria-expanded="false" aria-label="換影片" title="換影片">🔗</button><button type="button" id="tvclose" aria-label="收起電視" title="收起電視">✕</button></div></div>
     <div class="grab" id="tvgrab" role="button" aria-label="拖曳移動電視（點兩下回原位）" title="Drag to move · double-tap to reset"></div>
     <form id="tvf" autocomplete="off" hidden><input id="tvurl" inputmode="url" placeholder="Paste YouTube link" aria-label="影片或音樂網址"><button type="submit" aria-label="播放">▶</button></form>
@@ -893,7 +896,7 @@ const DEMO = [
   ['master','goodnight','l01','這就是 iˢ Home，想聊什麼，隨時找我。晚安！']
 ];
 // 測試用：只讀狀態（自動化檢查泡泡有沒有遮臉）
-window.isState = () => ({fig:{...figUser}, scene:{...scene}, img:cur?.img, face:cur?.face, sayDone, liveBox, demo:!!demoTimer, n:DEMO.length, tv:{state:TV.state, ccPlayed:!!TV.ccPlayed}});  // 給自動測試讀狀態
+window.isState = () => ({fig:{...figUser}, scene:{...scene}, img:cur?.img, face:cur?.face, sayDone, liveBox, demo:!!demoTimer, n:DEMO.length, tv:{state:TV.state, ccPlayed:!!TV.ccPlayed, muted:!!TV.muted}});  // 給自動測試讀狀態
 const DEMO_STEP_MS = 1000;  // 引導句說完再停 1 秒就換（規則第 62 條）
 // 導覽音效（規則第 66、67 條）：全部用 Web Audio 即時合成，不用音檔；只在 Demo 導覽時發聲
 // 背景音樂是原創的溫馨溫柔小品（溫暖弦樂、豎琴、柔和鋼琴、音樂盒，加回聲與殘響），只學遊戲配樂的氛圍，不是任何現成遊戲的曲子
@@ -1171,8 +1174,9 @@ function figHit(x, y){
     const dx = x - sx, dy = y - sy, dt = Date.now() - st;
     if (Math.hypot(dx, dy) < 12 && dt < 350){ tap(x, y); return; }
     if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3 || dt > 900) return;
-    // 起點落在人物圖中間那一塊（去掉左右透明邊）算滑人物，其他地方算滑背景
-    swipeTo(figStart, dx < 0 ? 1 : -1);
+    // 畫面下方 1/3 左右滑＝換人物；上方 2/3 左右滑＝換背景（規則第 44 條，用固定區域，不再看手指有沒有落在人物上）
+    const sr = stage.getBoundingClientRect();
+    swipeTo(sy - sr.top > sr.height * 2 / 3, dx < 0 ? 1 : -1);
   };
   const dist = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY) || 1;
   stage.addEventListener('touchstart', e => {
@@ -1217,29 +1221,32 @@ const TV = {
   vid: (() => { try { return JSON.parse(localStorage.getItem('isHome.tv') || 'null'); } catch(e) {} return null; })() || {id:'bm58H0Rqt_s'},  // 預設影片（使用者指定）
   show(auto){
     const scr = $('tvscr'); scr.textContent = ''; this.ccPlayed = false; this.state = -1;
+    // 自動開也盡量有聲：使用者已經點過畫面（瀏覽器才肯有聲播）就直接有聲；還沒點過就先靜音播，第一次點畫面時開聲音（規則第 52 條）
+    const quiet = auto && !tvGest(); this.muted = quiet; tvSndUI();
     if (!this.vid){
       scr.innerHTML = '<div class="empty"><b>▶</b>Tap 🔗 to add a YouTube link</div>'; return;
     }
-    const q = 'autoplay=1' + (auto ? '&mute=1' : '') + '&playsinline=1&rel=0&fs=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1' + (/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '') + (this.vid.list ? '&list=' + this.vid.list : '');
+    const q = 'autoplay=1' + (quiet ? '&mute=1' : '') + '&playsinline=1&rel=0&fs=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1' + (/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '') + (this.vid.list ? '&list=' + this.vid.list : '');
     const f = document.createElement('iframe');
     f.src = 'https://www.youtube-nocookie.com/embed/' + (this.vid.id || 'videoseries') + '?' + q;
     f.title = 'YouTube 影片'; f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin';
     f.addEventListener('load', () => { ytCmd('listening'); [800, 2000, 4000, 8000].forEach(t => setTimeout(ccApply, t));
       // 自動播放：先照網址參數播；幾秒後還沒在播，就改成靜音再叫它播（App 只肯讓靜音影片自己播）
-      [1200, 3500].forEach(t => setTimeout(() => { if (f.isConnected && TV.state !== 1){ if (auto || t > 2000) ytCmd('mute'); ytCmd('playVideo'); } }, t)); });
+      [1200, 3500].forEach(t => setTimeout(() => { if (f.isConnected && TV.state !== 1){ if (quiet || t > 2000){ ytCmd('mute'); TV.muted = true; tvSndUI(); } ytCmd('playVideo'); } }, t)); });
     scr.append(f);
   },
-  open(auto){
+  open(auto, mode){
     if (stage.classList.contains('kb')) return;
     this.auto = !!auto; this.show(auto); $('tv').classList.add('on'); $('tv').setAttribute('aria-hidden', 'false');
     $('tvbtn').classList.add('on'); $('tvbtn').setAttribute('aria-expanded', 'true'); $('tvbtn').textContent = '📺 TV';
-    if (!auto) SND.hush(true);
-    this.mode = 'wall'; tvSetMode(); paintBg(); TVUI.show();
+    tvSndUI();
+    if (!this.muted) SND.hush(true);
+    this.mode = mode || 'wall'; tvSetMode(); paintBg(); TVUI.show();
   },
   close(){
     $('tv').classList.remove('on'); $('tv').setAttribute('aria-hidden', 'true');
     $('tvbtn').classList.remove('on'); $('tvbtn').setAttribute('aria-expanded', 'false'); $('tvbtn').textContent = '📺 TV';
-    tvLink(false); $('tvurl').blur();
+    tvLink(false); $('tvurl').blur(); TV.muted = false; tvSndUI();
     setTimeout(() => { if (!$('tv').classList.contains('on')) $('tvscr').textContent = ''; }, 450);  // 收起就停止播放
     SND.hush(false);
     tvSetMode(); paintBg(); TVUI.show();
@@ -1247,7 +1254,23 @@ const TV = {
   mode:'wall',
   set(v){ this.vid = v; try { localStorage.setItem('isHome.tv', JSON.stringify(v)); } catch(e) {} }
 };
-$('tvbtn').addEventListener('click', () => $('tv').classList.contains('on') ? TV.close() : TV.open());
+// 📺 是「電視浮上來」的開關（規則第 51 條）：沒開就直接浮上來；掛在牆上就飛出來變浮空；已經浮空才收起
+$('tvbtn').addEventListener('click', () => {
+  if (!$('tv').classList.contains('on')){ TV.open(false, 'float'); return; }
+  if (document.documentElement.classList.contains('tvwall')){ tvFly(); return; }
+  TV.close();
+});
+// 電視聲音：瀏覽器規定使用者點過畫面才能有聲播放。第一次點畫面（任何地方）就幫靜音中的電視開聲音
+let tvTouched = false;
+function tvGest(){ return tvTouched || !!navigator.userActivation?.hasBeenActive; }
+function tvSndUI(){ const b = $('tvsnd'); if (b) b.hidden = !(TV.muted && $('tv').classList.contains('on')); }
+function tvUnmute(){
+  if (!TV.muted || !$('tv').classList.contains('on')) return;
+  ytCmd('unMute'); ytCmd('setVolume', [100]); ytCmd('playVideo');
+  TV.muted = false; tvSndUI(); SND.hush(true);
+}
+['pointerdown', 'touchend', 'keydown'].forEach(t => document.addEventListener(t, () => { tvTouched = true; tvUnmute(); }, {capture:true, passive:true}));
+$('tvsnd').addEventListener('click', e => { e.stopPropagation(); tvUnmute(); });
 // 切到別的 App 或鎖螢幕：所有影片暫停；回來時會動的背景（和自動開的電視）再播
 document.addEventListener('visibilitychange', () => {
   const cmd = document.hidden ? 'pauseVideo' : 'playVideo';
@@ -1287,6 +1310,7 @@ addEventListener('message', function ytState(e){
   const tf = $('tvscr').querySelector('iframe');
   if (tf && e.source === tf.contentWindow){
     if (d && d.event === 'onError' && !$('tvscr').querySelector('.tverr')){ const m = document.createElement('div'); m.className = 'tverr'; m.textContent = '這部影片不能在這裡播放，點 🔗 換一部。'; $('tvscr').append(m); return; }  // 影片不能播（規則第 52 條）
+    if (d && d.info && typeof d.info.muted === 'boolean' && d.info.muted !== TV.muted){ TV.muted = d.info.muted; tvSndUI(); }  // 以播放器回報的靜音狀態為準
     if (st === undefined) return;
     TV.state = st;
     if (st === 1 && !TV.ccPlayed){ TV.ccPlayed = true; ccApply(); setTimeout(ccApply, 1500); }
@@ -1570,7 +1594,7 @@ async function boot(){
   // 指定了畫面或 Demo：照指定的演，不載入舊聊天紀錄
   const term = tp.demo === '1' ? (render(), startDemo(), true) : sceneCmd(tp);
   if (tp.tv){ const v = ytParse(tp.tv); if (v){ TV.set(v); setTimeout(() => TV.open(), 600); } }
-  if (!term){ render(); addMsg('is', '歡迎回家。我是 iˢ，今天想聊什麼？工作上的事，或只是陪你坐一下都可以。'); addMsg('sys', 'Tip · Swipe her to change look · Swipe background to change room · 📺 for videos'); }
+  if (!term){ render(); addMsg('is', '歡迎回家。我是 iˢ，今天想聊什麼？工作上的事，或只是陪你坐一下都可以。'); addMsg('sys', 'Tip · Swipe low to change look · Swipe high to change room · 📺 for videos'); }
   if (window.claude?.use){
     claude.use('sample').then(s => { sample = s; });
     Promise.all([claude.use('db'), claude.use('user')]).then(async ([db, user]) => {
