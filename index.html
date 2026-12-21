@@ -604,9 +604,29 @@ function liveFit(w, a){
 }
 
 // 臉部避讓：臉的範圍若跟對話框重疊，就把人物往外推（規則第 15 條）
+// 依背景透視決定全景人物的大小和站位（規則第 85 條）：
+// 每張背景有地平線 hz（tools/estimate_persp.py 自動推算，可人工覆寫），人站得越近越大，頭頂略高於地平線（相機約在胸口高度）；
+// 腳踩在輸入框上方，靠畫面角落站，把中間留給場景和會動的畫面。新背景只要跑一次推算就自動套用。
+const PERSP = {hz:.42, lift:.12, min:.62, max:.78};
+let perspOn = false;
+function perspFit(img){
+  const fig = $('fig'); perspOn = false;
+  ['width', 'height', 'left', 'right', 'bottom'].forEach(k => fig.style[k] = '');
+  const a = bgAssetNow ? bgAssetNow() : null, html = document.documentElement;
+  if (!a || !img || !img.naturalWidth || isLand() || !stage.classList.contains('cam-wide') || stage.classList.contains('cutimg') || stage.classList.contains('wideimg') || stage.classList.contains('kb') || html.classList.contains('tvon')) return;
+  const P = Object.assign({}, PERSP, a.persp || {}), H = stage.clientHeight, W = stage.clientWidth;
+  const footPx = 56, foot = 1 - footPx / H;
+  const F = P.h || Math.min(P.max, Math.max(P.min, foot - (P.hz - P.lift)));  // 人物高度佔畫面的比例
+  const ar = img.naturalWidth / img.naturalHeight, h = F * H, w = h * ar;
+  const edge = -w * (P.edge ?? .12);  // 圖片左右有透明邊，往外推一點才像靠角落
+  Object.assign(fig.style, {height: h.toFixed(1) + 'px', width: w.toFixed(1) + 'px', bottom: footPx + 'px'});
+  if (stage.classList.contains('flip')) fig.style.right = edge.toFixed(1) + 'px'; else fig.style.left = edge.toFixed(1) + 'px';
+  perspOn = true;
+}
 function avoidFace(img, f){
   if (!f) f = [.38, .04, .6, .13];
   const fig = $('fig'); fig.style.transition = 'none'; fig.style.transform = ''; fig.style.transformOrigin = ''; void fig.offsetWidth;
+  perspFit(img); void fig.offsetWidth;
   const r = img.getBoundingClientRect(), c = $('chat').getBoundingClientRect();
   const face = {l:r.left + f[0]*r.width, t:r.top + f[1]*r.height, r:r.left + f[2]*r.width, b:r.top + f[3]*r.height};
   // 打字模式：把臉移到畫面上方，只露上半身（規則第 47 條）
@@ -646,7 +666,7 @@ function avoidFace(img, f){
     if (tb > s.top && head < tb){ const d = Math.min(tb - head, s.height * .55); ty += d; face.t += d; face.b += d; }
   }
   // 會動的背景（魚缸、窗景）被人物擋住時：人物縮小、像站在走廊更裡面，頭頂在魚缸下緣下方（規則第 69 條）
-  let shrink = 1, sox = 0, soy = 0; liveBox = null;
+  let shrink = 1, sox = 0, soy = 0, slide = 0; liveBox = null;
   const la = bgAssetNow ? bgAssetNow() : null;
   // 泡泡一律避開會動的區域（橫式、各種鏡頭都算）；人物縮小只在直式全景做（規則第 69、75 條）
   if (la && la.variant === 'live' && la.quad && !document.documentElement.classList.contains('tvon')){
@@ -666,18 +686,24 @@ function avoidFace(img, f){
     const pts = la.quad.map(([fx, fy]) => [sr.left + ox + (x0 + fx * dw - ox) * k, sr.top + oy + (y0 + fy * dh - oy) * k]);
     const ql = Math.min(...pts.map(p => p[0])), qr = Math.max(...pts.map(p => p[0])), qb = Math.max(...pts.map(p => p[1]));
     const ir = img.getBoundingClientRect(), m = ir.width * .2;  // 圖片左右有透明邊，只算中間的人
-    if (ir.left + m < qr && ir.right - m > ql && ir.top < qb){
+    const flipP = stage.classList.contains('flip');
+    // 透視站位（第 85 條）：先往角落再靠一點，讓開會動的畫面；真的讓不開才縮小
+    if (perspOn && ir.left + m < qr && ir.right - m > ql && ir.top < qb){
+      const need = flipP ? (qr - (ir.left + m)) : ((ir.right - m) - ql), room = sr.width * .12;
+      if (need <= room){ slide = flipP ? need : -need; face.l += slide; face.r += slide; }
+    }
+    if (!slide && ir.left + m < qr && ir.right - m > ql && ir.top < qb){
       shrink = Math.max(.5, Math.min(1, (ir.bottom - (qb + 8)) / ir.height));
       const fr = fig.getBoundingClientRect(); sox = fr.left + fr.width / 2; soy = fr.bottom;
       const S = (v, o) => o + (v - o) * shrink;
       face.l = S(face.l, sox); face.r = S(face.r, sox); face.t = S(face.t, soy); face.b = S(face.b, soy);
     }
   }
-  let tx = 0;
+  let tx = slide;
   if (!document.documentElement.classList.contains('tvkb') && !(face.b < c.top || face.t > c.bottom)){  // 電視＋打字時人物淡在後面，不用閃開（規則第 76 條）
     const flip = stage.classList.contains('flip');
     const over = flip ? (c.right + 8 - face.l) : (face.r + 8 - c.left);
-    if (over > 0) tx = flip ? over : -over;
+    if (over > 0) tx += flip ? over : -over;
   }
   if (shrink !== 1){ fig.style.transformOrigin = '50% 100%'; fig.style.transform = `translate(${tx}px,${ty}px) scale(${shrink.toFixed(3)})`; }
   else if (sc !== 1){ fig.style.transformOrigin = '0 0'; fig.style.transform = `translate(${tx0 + tx}px,${ty}px) scale(${sc.toFixed(3)})`; }
