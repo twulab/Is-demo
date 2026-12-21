@@ -90,6 +90,9 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--me);outline-off
 .demoing #stage:not(.kb) #chat{opacity:0;pointer-events:none}
 /* 影片播不出來時不露出 YouTube 的英文錯誤畫面（規則第 83 條） */
 #bg .live.err iframe{visibility:hidden}
+/* 影片真的開始播（YouTube 回報 playerState 1）才淡入；之前先露出底圖（例如泳池原本的水面），不會出現黑塊或播放器畫面 */
+#bg .live iframe{opacity:0;transition:opacity .8s}
+#bg .live.playing iframe{opacity:1}
 #tv .scr .tverr{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;font-size:13px;line-height:1.5;color:#f3e6da;background:#0b0807}
 #say.on.hid{opacity:0;transform:scale(.96);transition:opacity .9s,transform .9s}
 /* 導覽時：字在跑的時候背後就有半透明的屏（底色＋模糊），只是沒有框線；整句跑完框線才出現（規則第 61–63 條） */
@@ -572,6 +575,7 @@ async function paintBg(){
 function liveLayer(a){
   const box = document.createElement('div'); box.className = 'live';
   const fill = document.createElement('div'); fill.className = 'fill';  // 影片還沒出來時先是深藍色水色
+  if (a.under) fill.style.background = 'url("' + a.under + '") center / cover no-repeat';  // 有原圖（例如泳池原本的水面）就先墊原圖，影片播起來再蓋上
   const f = document.createElement('iframe');
   f.src = 'https://www.youtube-nocookie.com/embed/' + a.video + '?autoplay=1&mute=1&loop=1&playlist=' + a.video + '&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&cc_load_policy=0&enablejsapi=1' + (/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '');
   f.referrerPolicy = 'strict-origin-when-cross-origin';  // 沒帶來源網址 YouTube 會顯示錯誤 153（跟電視一樣要帶）
@@ -1319,6 +1323,7 @@ addEventListener('message', function ytState(e){
   const lf = [...ytLive()].find(f => e.source === f.contentWindow), tap = lf?.parentNode.querySelector('.tap');
   if (!tap) return;
   if (d && d.event === 'onError'){ lf.parentNode.classList.add('err'); tap.classList.add('off'); return; }  // 影片不能播：藏起 YouTube 錯誤畫面，留水色底（規則第 52 條）
+  if (st === 1 || (d && d.info && d.info.currentTime > 0)) lf.parentNode.classList.add('playing');  // 開始播才把影片淡入
   if (st === 1) tap.classList.add('off'); else if (st === 2 || st === -1 || st === 5) tap.classList.remove('off');
 });
 // 電視三種狀態：收起／牆上（tvwall）／浮空（tvon）。有電視牆背景的空間預設上牆，打字時一律浮空（規則第 47、64 條）
