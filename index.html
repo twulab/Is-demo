@@ -80,7 +80,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--me);outline-off
 .m{transition:opacity .4s}
 #stage:not(.kb):not(.reading) #log>.m:not(.cur):not(.typing){opacity:.28}
 #stage:not(.kb):not(.reading) #more{display:none}
-#stage:not(.kb):not(.reading) #log>.m.latest{display:none}
+#stage:not(.kb):not(.reading):not(.sayhid) #log>.m.latest{display:none}
 #say{position:absolute;z-index:5;max-width:64%;padding:10px 13px;border-radius:16px;font-size:16px;line-height:1.55;background:var(--sayBg,rgba(24,18,16,.84));border:1.5px solid #d9dde1;box-shadow:0 0 0 1px rgba(140,146,152,.5),0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:pre-wrap;overflow-wrap:anywhere;opacity:0;transform:scale(.12);transform-origin:var(--ox,0) var(--ty,24px);transition:opacity .25s,transform .45s cubic-bezier(.2,.9,.3,1.12),left .5s,top .5s,background-color .45s,border-color .45s,box-shadow .45s;pointer-events:none}
 #say.on{opacity:1;transform:none}
 /* 電視在牆上時（直式也一樣）對話紀錄先藏起來，不疊在電視按鈕後面；iˢ 的話看泡泡就好，打字時才出現（規則第 80 條） */
@@ -306,7 +306,7 @@ let bulk = false, sayGen = 0;
 // 泡泡從嘴邊長出來，再一個字一個字出現（規則第 59 條）；整句出現完 sayDone 才變 true
 let sayDone = true, typeTimer = null;
 async function showSay(text, sys){
-  const g = ++sayGen, say = $('say'); say.classList.remove('on', 'hid'); clearTimeout(sayHideT); watchOff(); sayDone = false; clearInterval(typeTimer);
+  const g = ++sayGen, say = $('say'); say.classList.remove('on', 'hid'); stage.classList.remove('sayhid'); clearTimeout(sayHideT); watchOff(); sayDone = false; clearInterval(typeTimer);
   if (document.fonts?.ready) await document.fonts.ready;
   if (g !== sayGen || rendering) return;
   // 第一行是介紹；第二行（導覽時）是「接下來去哪裡」的引導句
@@ -343,14 +343,26 @@ async function showSay(text, sys){
   if (demo) SND.duck(false);
   sayDone = true; sayAutoHide();
 }
-// 泡泡講完、看完就慢慢淡掉；點畫面一下再浮現（導覽時不收，規則第 71 條）
+// 泡泡講完、看完就慢慢淡掉；點對話區再浮現（導覽時不收，規則第 41 條）
 var sayHideT = null;
 function sayAutoHide(){
-  clearTimeout(sayHideT); const say = $('say'); say.classList.remove('hid');
+  clearTimeout(sayHideT); const say = $('say'); say.classList.remove('hid'); stage.classList.remove('sayhid');
   if (document.documentElement.classList.contains('demoing')) return;
   const n = [...say.textContent].length, ms = Math.min(4500, Math.max(2500, 1500 + n * 40));  // 字是一個一個打出來的，邊打邊看；打完再留一下就收（規則第 78 條）
-  sayHideT = setTimeout(() => { if (sayDone && !document.documentElement.classList.contains('demoing')){ say.classList.add('hid'); watchOn(); } }, ms);
+  sayHideT = setTimeout(() => { if (sayDone && !document.documentElement.classList.contains('demoing')){ say.classList.add('hid'); stage.classList.add('sayhid'); log.scrollTop = log.scrollHeight; watchOn(); } }, ms);
 }
+// 點對話區（iˢ 說的話）才把泡泡叫回來；點舊的那句就換成那句（規則第 41 條）
+function sayShow(text){
+  const say = $('say');
+  if (text && text !== sayText){ sayText = text; showSay(text); return; }
+  if (!say.textContent || !sayDone) return;
+  watchOff(); say.classList.add('on'); sayAutoHide();
+}
+$('log').addEventListener('click', e => {
+  const m = e.target.closest('.m.is'); if (!m || document.documentElement.classList.contains('demoing')) return;
+  const t = [...m.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('');
+  sayShow(t || null);
+});
 // 一起看：泡泡淡掉後，若畫面上有在播的魚缸／窗景／牆上電視，人物走到角落、換成「望向那裡」的姿勢（有圖才換），像陪你一起看（規則第 73 條）
 var watchSt = null;
 function watchFocus(){
@@ -430,7 +442,7 @@ function placeSay(initial){
     if (c.k === 'r'){ l = f.r + gap; t = Math.min(mouth - 26, limB - h); }
     else if (c.k === 'l'){ l = f.l - gap - w; t = Math.min(mouth - 26, limB - h); }
     else if (c.k === 'a'){ l = cx - w / 2; t = f.t - 12 - h; if (t < top0) continue; }
-    else { l = cx - w / 2; t = f.b + 12; const lb = land ? H - 10 : H - 70; if (t + h > lb) t = lb - h; }  // 臉下方可以疊在對話紀錄上
+    else { l = cx - w / 2; t = f.b + 12; const lb = land ? H - 10 : H - 70; if (liveBox && box(Math.max(10, Math.min(l, edgeR - w)), t, w, h, liveBox) && liveBox.b + 8 + h <= lb) t = Math.max(t, liveBox.b + 8); if (t + h > lb) t = lb - h; }  // 臉下方可以疊在對話紀錄上；會蓋到會動區時往下移到它下面
     l = Math.max(10, Math.min(l, edgeR - w));
     t = Math.max(top0, Math.min(t, H - 10 - h));
     const o = ov(l, t, w, h);
@@ -547,9 +559,10 @@ async function paintBg(){
     bg.dataset.src = a.file;
     setTimeout(() => { [...bg.children].slice(0, -1).forEach(x => x.remove()); }, 700);
   }
+  if (a.size){ const im = bg.lastElementChild?.matches('img') ? bg.lastElementChild : bg.lastElementChild?.querySelector(':scope > img'); if (im) im.style.objectPosition = '50% ' + bgCover(a).py.toFixed(2) + '%'; }
   tvWallFit();
   const lw = bg.querySelector('.bgl:last-child'); if (lw && a.variant === 'live') liveFit(lw, a);
-  bg.querySelectorAll('.live iframe').forEach(f => { try { f.contentWindow.postMessage(JSON.stringify({event:'command', func:'playVideo', args:[]}), '*'); } catch(e) {} });
+  ytLive().forEach(f => ytPost(f, 'playVideo'));
   if (typeof autoTV === 'function') autoTV(shownRoom());
 }
 // 透視：把 640×360 的影片貼到背景圖上的四邊形（左上、右上、右下、左下），往外多貼一圈把 YouTube 的標題和標誌藏到圖後面
@@ -559,21 +572,11 @@ function liveLayer(a){
   const f = document.createElement('iframe');
   f.src = 'https://www.youtube-nocookie.com/embed/' + a.video + '?autoplay=1&mute=1&loop=1&playlist=' + a.video + '&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&cc_load_policy=0&enablejsapi=1' + (/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : '');
   f.referrerPolicy = 'strict-origin-when-cross-origin';  // 沒帶來源網址 YouTube 會顯示錯誤 153（跟電視一樣要帶）
-  // 有些 App 內瀏覽器不讓影片自己播：載入後再叫它播一次；還是不動的話，點一下魚缸就會播
-  f.addEventListener('load', () => [500, 1500, 3500].forEach(t => setTimeout(() => { try { f.contentWindow.postMessage(JSON.stringify({event:'command', func:'mute', args:[]}), '*'); f.contentWindow.postMessage(JSON.stringify({event:'command', func:'playVideo', args:[]}), '*'); } catch(e) {} }, t)));
+  // 有些 App 內瀏覽器不讓影片自己播：載入後要狀態回報，再固定送三次靜音＋播放；還是不動的話，點一下魚缸就會播
+  f.addEventListener('load', () => { ytPost(f, 'listening'); [500, 1500, 3500].forEach(t => setTimeout(() => { ytPost(f, 'mute'); ytPost(f, 'playVideo'); }, t)); });
   f.title = '動態背景'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.allow = 'autoplay; encrypted-media';
-  // 影片還沒開始時顯示 ▶ Tap to play，YouTube 回報開始播放（playerState 1）就淡掉
+  // 影片還沒開始時顯示 ▶ Tap to play，YouTube 回報開始播放（playerState 1）就淡掉（共用監聽器 ytState 處理）
   const tap = document.createElement('div'); tap.className = 'tap'; tap.textContent = '▶ Tap to play';
-  f.addEventListener('load', () => { try { f.contentWindow.postMessage(JSON.stringify({event:'listening', id:'live'}), '*'); } catch(e) {} });
-  const onMsg = e => {
-    if (!f.isConnected){ window.removeEventListener('message', onMsg); return; }
-    if (e.source !== f.contentWindow) return;
-    let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch(_) { return; }
-    const st = d && d.info && d.info.playerState !== undefined ? d.info.playerState : (d && d.event === 'onStateChange' ? d.info : undefined);
-    if (d && d.event === 'onError'){ box.classList.add('err'); tap.classList.add('off'); return; }  // 影片不能播：藏起 YouTube 錯誤畫面，留水色底（規則第 83 條）
-    if (st === 1) tap.classList.add('off'); else if (st === 2 || st === -1 || st === 5) tap.classList.remove('off');
-  };
-  window.addEventListener('message', onMsg);
   box.append(fill, f, tap); return box;
 }
 function homog(p){  // 單位正方形 → 四邊形
@@ -582,10 +585,18 @@ function homog(p){  // 單位正方形 → 四邊形
   let g = 0, h = 0; if (sx || sy){ const den = dx1 * dy2 - dx2 * dy1; g = (sx * dy2 - dx2 * sy) / den; h = (dx1 * sy - sx * dy1) / den; }
   return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h];
 }
+// 背景圖 cover 的位置（liveFit、avoidFace、tvWallFit 共用）：預設置中；上下被裁（橫屏）時往會動畫面或牆上螢幕移，讓它留在畫面裡；地面類（floor）不移
+function bgCover(a){
+  const W = stage.clientWidth, H = stage.clientHeight, nw = a.size[0], nh = a.size[1];
+  const s = Math.max(W / nw, H / nh), dw = nw * s, dh = nh * s, x0 = (W - dw) / 2;
+  let y0 = (H - dh) / 2;
+  const fy = a.floor ? null : a.quad ? (Math.min(...a.quad.map(p => p[1])) + Math.max(...a.quad.map(p => p[1]))) / 2 : a.screen ? (a.screen[1] + a.screen[3]) / 2 : null;
+  if (fy !== null && dh > H + 1 && isLand()) y0 = Math.min(0, Math.max(H - dh, H * .5 - fy * dh));
+  return {W, H, s, dw, dh, x0, y0, py: dh > H + 1 ? y0 / (H - dh) * 100 : 50};
+}
 function liveFit(w, a){
   const f = w.querySelector('.live iframe'); if (!f) return;
-  const W = stage.clientWidth, H = stage.clientHeight, nw = a.size[0], nh = a.size[1];
-  const s = Math.max(W / nw, H / nh), dw = nw * s, dh = nh * s, x0 = (W - dw) / 2, y0 = (H - dh) / 2;
+  const {W, H, dw, dh, x0, y0} = bgCover(a);
   const q = a.quad.map(([fx, fy]) => [x0 + fx * dw, y0 + fy * dh]);
   const [A,B,C,D,E,F,G,Hh] = homog(q), m = (u, v) => { const z = G * u + Hh * v + 1; return [(A * u + B * v + C) / z, (D * u + E * v + F) / z]; };
   // 每邊多 12%；挖空處比 16:9 窄就左右再多貼、比較扁就上下再多貼，影片維持原比例不變形
@@ -626,7 +637,7 @@ function perspFit(img){
 function avoidFace(img, f){
   if (!f) f = [.38, .04, .6, .13];
   const fig = $('fig'); fig.style.transition = 'none'; fig.style.transform = ''; fig.style.transformOrigin = ''; void fig.offsetWidth;
-  perspFit(img); void fig.offsetWidth;
+  perspFit(img); figApply(); void fig.offsetWidth;
   const r = img.getBoundingClientRect(), c = $('chat').getBoundingClientRect();
   const face = {l:r.left + f[0]*r.width, t:r.top + f[1]*r.height, r:r.left + f[2]*r.width, b:r.top + f[3]*r.height};
   // 打字模式：把臉移到畫面上方，只露上半身（規則第 47 條）
@@ -669,21 +680,17 @@ function avoidFace(img, f){
   let shrink = 1, sox = 0, soy = 0, slide = 0; liveBox = null;
   const la = bgAssetNow ? bgAssetNow() : null;
   // 泡泡一律避開會動的區域（橫式、各種鏡頭都算）；人物縮小只在直式全景做（規則第 69、75 條）
+  let pts = null;  // 會動區域四個角在舞台上的位置（含鏡頭縮放）
   if (la && la.variant === 'live' && la.quad && !document.documentElement.classList.contains('tvon')){
-    const sr = stage.getBoundingClientRect(), W = sr.width, H = sr.height, nw = la.size[0], nh = la.size[1];
-    const s0 = Math.max(W / nw, H / nh), dw = nw * s0, dh = nh * s0, x0 = (W - dw) / 2, y0 = (H - dh) / 2;
+    const {W, H, dw, dh, x0, y0} = bgCover(la);
     const k = stage.classList.contains('cam-close') ? 1.3 : stage.classList.contains('cam-mid') ? 1.12 : 1;
     const ox = W * (stage.classList.contains('flip') ? .7 : .3), oy = H * .4;
-    const pts = la.quad.map(([fx, fy]) => [ox + (x0 + fx * dw - ox) * k, oy + (y0 + fy * dh - oy) * k]);
+    pts = la.quad.map(([fx, fy]) => [ox + (x0 + fx * dw - ox) * k, oy + (y0 + fy * dh - oy) * k]);
     liveBox = {l:Math.max(0, Math.min(...pts.map(p => p[0]))), r:Math.min(W, Math.max(...pts.map(p => p[0]))), t:Math.max(0, Math.min(...pts.map(p => p[1]))), b:Math.min(H, Math.max(...pts.map(p => p[1])))};
     if (liveBox.r <= liveBox.l || liveBox.b <= liveBox.t) liveBox = null;
   }
-  if (la && la.variant === 'live' && !la.floor && !land && stage.classList.contains('cam-wide') && !stage.classList.contains('cutimg') && !stage.classList.contains('kb') && !document.documentElement.classList.contains('tvon')){
-    const sr = stage.getBoundingClientRect(), W = sr.width, H = sr.height, nw = la.size[0], nh = la.size[1];
-    const s0 = Math.max(W / nw, H / nh), dw = nw * s0, dh = nh * s0, x0 = (W - dw) / 2, y0 = (H - dh) / 2;
-    const k = stage.classList.contains('cam-close') ? 1.3 : stage.classList.contains('cam-mid') ? 1.12 : 1;
-    const ox = W * (stage.classList.contains('flip') ? .7 : .3), oy = H * .4;
-    const pts = la.quad.map(([fx, fy]) => [sr.left + ox + (x0 + fx * dw - ox) * k, sr.top + oy + (y0 + fy * dh - oy) * k]);
+  if (pts && !la.floor && !land && stage.classList.contains('cam-wide') && !stage.classList.contains('cutimg') && !stage.classList.contains('kb')){
+    const sr = stage.getBoundingClientRect(); pts = pts.map(([x, y]) => [sr.left + x, sr.top + y]);
     const ql = Math.min(...pts.map(p => p[0])), qr = Math.max(...pts.map(p => p[0])), qb = Math.max(...pts.map(p => p[1]));
     const ir = img.getBoundingClientRect(), m = ir.width * .2;  // 圖片左右有透明邊，只算中間的人
     const flipP = stage.classList.contains('flip');
@@ -886,7 +893,7 @@ const DEMO = [
   ['master','goodnight','l01','這就是 iˢ Home，想聊什麼，隨時找我。晚安！']
 ];
 // 測試用：只讀狀態（自動化檢查泡泡有沒有遮臉）
-window.isState = () => ({img:cur?.img, face:cur?.face, sayDone, liveBox, demo:!!demoTimer, n:DEMO.length});
+window.isState = () => ({fig:{...figUser}, scene:{...scene}, img:cur?.img, face:cur?.face, sayDone, liveBox, demo:!!demoTimer, n:DEMO.length, tv:{state:TV.state, ccPlayed:!!TV.ccPlayed}});  // 給自動測試讀狀態
 const DEMO_STEP_MS = 1000;  // 引導句說完再停 1 秒就換（規則第 62 條）
 // 導覽音效（規則第 66、67 條）：全部用 Web Audio 即時合成，不用音檔；只在 Demo 導覽時發聲
 // 背景音樂是原創的溫馨溫柔小品（溫暖弦樂、豎琴、柔和鋼琴、音樂盒，加回聲與殘響），只學遊戲配樂的氛圍，不是任何現成遊戲的曲子
@@ -1106,24 +1113,91 @@ function swipeTo(onFig, dir){
   }
   render();
 }
+// 點兩下人物＝換造型：同一個房間換下一套衣服（姿勢盡量不變），只有一套就換下一個姿勢（規則第 44 條）
+function nextLook(){
+  const room = scene.room, list = assets.characters.filter(c => c.room === room && c.pose !== 'watch'); if (list.length < 2) return false;
+  const outfits = [...new Set(list.map(c => c.outfit))];
+  let a;
+  if (outfits.length > 1){
+    const o = outfits[(outfits.indexOf(scene.outfit) + 1) % outfits.length], g = list.filter(c => c.outfit === o);
+    a = g.find(c => c.pose === scene.pose) || g[0];
+  } else { const k = list.findIndex(c => c.pose === scene.pose); a = list[(k + 1) % list.length]; }
+  stopDemo(false); sayText = ''; sayGen++; $('say').classList.remove('on');
+  scene = {room:a.room, camera:a.camera, pose:a.pose, outfit:a.outfit}; render(); return true;
+}
+// 人物位置與大小：按住人物再拖＝移動，兩指＝放大縮小；換房間才歸位（規則第 44 條）
+var figUser = {x:0, y:0, s:1, room:null};
+function figApply(){
+  const fig = $('fig');
+  if (figUser.room !== scene.room){ figUser.x = figUser.y = 0; figUser.s = 1; figUser.room = scene.room; }
+  fig.style.translate = figUser.x || figUser.y ? `${Math.round(figUser.x)}px ${Math.round(figUser.y)}px` : '';
+  fig.style.scale = figUser.s !== 1 ? figUser.s.toFixed(3) : '';
+}
+function figHit(x, y){
+  if (!cur?.img) return false;
+  const r = cur.img.getBoundingClientRect(), m = r.width * .18;
+  return x > r.left + m && x < r.right - m && y > r.top && y < r.bottom;
+}
 {
-  let sx = 0, sy = 0, st = 0, on = false, target = null;
+  let sx = 0, sy = 0, st = 0, on = false, target = null, figStart = false;
+  let lastTouch = 0, mode = null, lp = 0, bx = 0, by = 0, d0 = 1, s0 = 1, lastFigTap = 0, oneT = 0;
   const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m');
-  const begin = (x, y, t) => { on = !skip(t) && !stage.classList.contains('kb') && !document.documentElement.classList.contains('term'); sx = x; sy = y; st = Date.now(); target = t; };
-  const end = (x, y) => {
-    if (!on) return; on = false;
-    const dx = x - sx, dy = y - sy;
-    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3 || Date.now() - st > 900) return;
-    // 起點落在人物圖中間那一塊（去掉左右透明邊）算滑人物，其他地方算滑背景
-    let onFig = false;
-    if (cur?.img){ const r = cur.img.getBoundingClientRect(), m = r.width * .18; onFig = sx > r.left + m && sx < r.right - m && sy > r.top && sy < r.bottom; }
-    swipeTo(onFig, dx < 0 ? 1 : -1);
+  const free = () => !stage.classList.contains('kb') && !document.documentElement.classList.contains('term');
+  const W = () => stage.clientWidth, H = () => stage.clientHeight;
+  const clampU = () => { figUser.x = Math.max(-W() * .6, Math.min(W() * .6, figUser.x)); figUser.y = Math.max(-H() * .45, Math.min(H() * .45, figUser.y)); figUser.s = Math.max(.5, Math.min(2, figUser.s)); };
+  const startMode = m => { clearTimeout(lp); lp = 0; mode = m; on = false; $('fig').style.transition = 'none'; watchOff(); if (m === 'drag') navigator.vibrate?.(12); };
+  const stopMode = () => { if (!mode) return; mode = null; const fig = $('fig'); void fig.offsetWidth; fig.style.transition = ''; if (cur) avoidFace(cur.img, cur.face); };
+  const begin = (x, y, t) => {
+    on = !skip(t) && free(); sx = x; sy = y; st = Date.now(); target = t; figStart = on && figHit(x, y);
+    clearTimeout(lp); lp = 0;
+    if (figStart) lp = setTimeout(() => { if (on){ bx = figUser.x; by = figUser.y; startMode('drag'); } }, 450);
   };
-  stage.addEventListener('touchstart', e => { if (e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY, e.target); else on = false; }, {passive:true});
-  stage.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (t) end(t.clientX, t.clientY); }, {passive:true});
-  stage.addEventListener('touchcancel', () => { on = false; });
-  stage.addEventListener('mousedown', e => { if (e.button === 0) begin(e.clientX, e.clientY, e.target); });
-  addEventListener('mouseup', e => end(e.clientX, e.clientY));
+  const move = (x, y) => {
+    if (mode === 'drag'){ figUser.x = bx + x - sx; figUser.y = by + y - sy; clampU(); figApply(); return; }
+    if (lp && Math.hypot(x - sx, y - sy) > 10){ clearTimeout(lp); lp = 0; }
+  };
+  const tap = (x, y) => {
+    if (!figHit(x, y)) return;
+    const n = Date.now();
+    if (n - lastFigTap < 320){ clearTimeout(oneT); lastFigTap = 0; nextLook(); return; }
+    lastFigTap = n;
+    // 電視牆房間對話區是藏起來的：點人物一下也能叫出泡泡
+    clearTimeout(oneT); oneT = setTimeout(() => { if (document.documentElement.classList.contains('tvwall')) sayShow(); }, 330);
+  };
+  const end = (x, y) => {
+    clearTimeout(lp); lp = 0;
+    if (mode){ stopMode(); return; }
+    if (!on) return; on = false;
+    const dx = x - sx, dy = y - sy, dt = Date.now() - st;
+    if (Math.hypot(dx, dy) < 12 && dt < 350){ tap(x, y); return; }
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3 || dt > 900) return;
+    // 起點落在人物圖中間那一塊（去掉左右透明邊）算滑人物，其他地方算滑背景
+    swipeTo(figStart, dx < 0 ? 1 : -1);
+  };
+  const dist = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY) || 1;
+  stage.addEventListener('touchstart', e => {
+    lastTouch = Date.now();
+    if (e.touches.length === 1){ begin(e.touches[0].clientX, e.touches[0].clientY, e.target); return; }
+    on = false; clearTimeout(lp); lp = 0;
+    if (e.touches.length === 2 && free() && !skip(e.target) && (mode === 'drag' || figHit(e.touches[0].clientX, e.touches[0].clientY) || figHit(e.touches[1].clientX, e.touches[1].clientY))){
+      startMode('pinch'); d0 = dist(e.touches); s0 = figUser.s;
+    }
+  }, {passive:true});
+  stage.addEventListener('touchmove', e => {
+    if (mode === 'pinch'){ if (e.touches.length >= 2){ figUser.s = s0 * dist(e.touches) / d0; clampU(); figApply(); } return; }
+    const t = e.touches[0]; if (t) move(t.clientX, t.clientY);
+  }, {passive:true});
+  stage.addEventListener('touchend', e => {
+    lastTouch = Date.now();
+    if (mode === 'pinch'){ if (!e.touches.length) stopMode(); return; }
+    const t = e.changedTouches[0]; if (t) end(t.clientX, t.clientY);
+  }, {passive:true});
+  stage.addEventListener('touchcancel', () => { on = false; clearTimeout(lp); lp = 0; stopMode(); });
+  stage.addEventListener('mousedown', e => { if (e.button === 0 && Date.now() - lastTouch > 800) begin(e.clientX, e.clientY, e.target); });
+  addEventListener('mousemove', e => { if ((on || mode) && Date.now() - lastTouch > 800) move(e.clientX, e.clientY); });
+  addEventListener('mouseup', e => { if (Date.now() - lastTouch > 800) end(e.clientX, e.clientY); });
+  // 電腦觸控板捏合（ctrl＋滾輪）也能縮放人物
+  stage.addEventListener('wheel', e => { if (!e.ctrlKey || !free() || !figHit(e.clientX, e.clientY)) return; e.preventDefault(); figUser.s *= Math.exp(-e.deltaY / 200); clampU(); figApply(); clearTimeout(stage.wt); stage.wt = setTimeout(() => cur && avoidFace(cur.img, cur.face), 200); }, {passive:false});
 }
 
 // 電視（規則第 73 條）：打開／收起；影片用 YouTube 內嵌在電視框裡播，playsinline 不跳全螢幕，也不給全螢幕按鈕
@@ -1177,7 +1251,7 @@ $('tvbtn').addEventListener('click', () => $('tv').classList.contains('on') ? TV
 // 切到別的 App 或鎖螢幕：所有影片暫停；回來時會動的背景（和自動開的電視）再播
 document.addEventListener('visibilitychange', () => {
   const cmd = document.hidden ? 'pauseVideo' : 'playVideo';
-  document.querySelectorAll('#bg .live iframe').forEach(f => { try { f.contentWindow.postMessage(JSON.stringify({event:'command', func:cmd, args:[]}), '*'); } catch(e) {} });
+  ytLive().forEach(f => ytPost(f, cmd));
   if (document.hidden || TV.auto) ytCmd(cmd);
 });
 // 換到有電視牆的空間就自動開電視（靜音播）；在這個空間手動收起就不再自己開，換空間才再開（規則第 71 條）
@@ -1195,8 +1269,10 @@ $('tvclose').addEventListener('click', () => TV.close());
 const tvGap = () => stage.clientHeight > 760 ? 14 : 8;
 function tvDock(){ if (!document.documentElement.classList.contains('tvon')) return; stage.style.setProperty('--tvgap', tvGap() + 'px'); if (window.TVPOS) TVPOS.refresh(); const tv = $('tv'); stage.style.setProperty('--tvb', (tv.offsetTop + tv.offsetHeight + 8) + 'px'); }
 // 字幕（規則第 65 條）：預設關，CC 按鈕切換，記住選擇。用 YouTube 內嵌播放器的 postMessage 指令
-function ytCmd(func, args){ const f = $('tvscr').querySelector('iframe'); if (!f || !f.contentWindow) return;
-  f.contentWindow.postMessage(JSON.stringify(func === 'listening' ? {event:'listening', id:'tv'} : {event:'command', func, args:args || []}), '*'); }
+// YouTube 內嵌播放器共用（電視和會動的背景）：ytPost 送指令；ytState 收播放狀態；ytCmd 是送給電視
+function ytPost(f, func, args){ try { f?.contentWindow?.postMessage(JSON.stringify(func === 'listening' ? {event:'listening', id:'yt'} : {event:'command', func, args:args || []}), '*'); } catch(e) {} }
+function ytLive(){ return document.querySelectorAll('#bg .live iframe'); }
+function ytCmd(func, args){ ytPost($('tvscr').querySelector('iframe'), func, args); }
 TV.cc = (() => { try { return localStorage.getItem('isHome.cc') === '1'; } catch(e) { return false; } })();
 function ccApply(){
   if (TV.cc){ ytCmd('loadModule', ['captions']); ytCmd('setOption', ['captions', 'reload', true]); }
@@ -1204,14 +1280,22 @@ function ccApply(){
   $('tvcc').classList.toggle('on', TV.cc); $('tvcc').setAttribute('aria-pressed', String(TV.cc));
 }
 $('tvcc').addEventListener('click', () => { TV.cc = !TV.cc; try { localStorage.setItem('isHome.cc', TV.cc ? '1' : '0'); } catch(e) {} ccApply(); });
-// 影片開始播放時再關一次（有些影片播放時才載入字幕）
-addEventListener('message', e => {
+// 唯一的 YouTube 狀態監聽：電視記住狀態、開始播放時再關一次字幕（有些影片播放時才載入字幕）；會動的背景開始播放就收起 ▶ Tap to play
+addEventListener('message', function ytState(e){
   if (!/youtube/.test(e.origin)) return; let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch(_) { return; }
   const st = d && (d.info?.playerState ?? (d.event === 'onStateChange' ? d.info : undefined));
-  const tf = $('tvscr').querySelector('iframe'); if (!tf || e.source !== tf.contentWindow) return;
-  if (d && d.event === 'onError' && !$('tvscr').querySelector('.tverr')){ const m = document.createElement('div'); m.className = 'tverr'; m.textContent = '這部影片不能在這裡播放，點 🔗 換一部。'; $('tvscr').append(m); return; }  // 規則第 83 條
-  if (st !== undefined) TV.state = st;
-  if (st === 1 && !TV.ccPlayed){ TV.ccPlayed = true; ccApply(); setTimeout(ccApply, 1500); }
+  const tf = $('tvscr').querySelector('iframe');
+  if (tf && e.source === tf.contentWindow){
+    if (d && d.event === 'onError' && !$('tvscr').querySelector('.tverr')){ const m = document.createElement('div'); m.className = 'tverr'; m.textContent = '這部影片不能在這裡播放，點 🔗 換一部。'; $('tvscr').append(m); return; }  // 影片不能播（規則第 52 條）
+    if (st === undefined) return;
+    TV.state = st;
+    if (st === 1 && !TV.ccPlayed){ TV.ccPlayed = true; ccApply(); setTimeout(ccApply, 1500); }
+    return;
+  }
+  const lf = [...ytLive()].find(f => e.source === f.contentWindow), tap = lf?.parentNode.querySelector('.tap');
+  if (!tap) return;
+  if (d && d.event === 'onError'){ lf.parentNode.classList.add('err'); tap.classList.add('off'); return; }  // 影片不能播：藏起 YouTube 錯誤畫面，留水色底（規則第 52 條）
+  if (st === 1) tap.classList.add('off'); else if (st === 2 || st === -1 || st === 5) tap.classList.remove('off');
 });
 // 電視三種狀態：收起／牆上（tvwall）／浮空（tvon）。有電視牆背景的空間預設上牆，打字時一律浮空（規則第 47、64 條）
 function tvSetMode(){
@@ -1235,8 +1319,7 @@ function tvWallFit(){
   const a = bgAssetNow(), bg = $('bg');
   if (!a || !a.screen || bg.dataset.src !== a.file){ tv.style.opacity = '0'; return; }  // 牆還沒換好就先藏著
   tv.style.opacity = '';
-  const W = stage.clientWidth, H = stage.clientHeight, nw = a.size[0], nh = a.size[1];
-  const s = Math.max(W / nw, H / nh), dw = nw * s, dh = nh * s, x0 = (W - dw) / 2, y0 = (H - dh) / 2;
+  const {W, H, dw, dh, x0, y0} = bgCover(a);
   const k = 1;  // 電視在牆上時背景不跟鏡頭縮放，牆面固定
   const ox = W * (stage.classList.contains('flip') ? .7 : .3), oy = H * .4;
   const P = (fx, fy) => [ox + (x0 + fx * dw - ox) * k, oy + (y0 + fy * dh - oy) * k];
@@ -1278,16 +1361,6 @@ var TVUI = {
   bar.addEventListener('click', e => { if (Date.now() - TVUI.shown < 700){ e.stopPropagation(); e.preventDefault(); } }, true);
   $('tv').addEventListener('pointerdown', () => TVUI.show(), true);
   stage.addEventListener('pointerdown', e => { if (!e.target.closest('.tvbar')) TVUI.show(); }, true);
-  // 點畫面一下：泡泡在就收起、收起了就再出現（滑動不算，規則第 75 條）
-  let tapX = 0, tapY = 0, tapT = 0;
-  stage.addEventListener('pointerdown', e => { tapX = e.clientX; tapY = e.clientY; tapT = Date.now(); }, true);
-  stage.addEventListener('pointerup', e => {
-    if (e.target.closest('form,button,input,#tv,#tvwb,header,a')) return;
-    if (Math.hypot(e.clientX - tapX, e.clientY - tapY) > 12 || Date.now() - tapT > 600) return;
-    const say = $('say'); if (!say.classList.contains('on') || !sayDone || !say.textContent) return;
-    if (say.classList.contains('hid')){ watchOff(); sayAutoHide(); }
-    else { clearTimeout(sayHideT); say.classList.add('hid'); watchOn(); }
-  }, true);
   stage.addEventListener('mousemove', () => { if (TVUI.idle()) TVUI.show(); }, {passive:true});
 }
 $('tvfly').addEventListener('click', () => { if (Date.now() - (TV.dragged || 0) < 500) return; tvFly(); });  // 剛拖完不算點
