@@ -1782,6 +1782,7 @@ $('f').addEventListener('submit', e => { e.preventDefault(); const v = $('msg').
 // 內嵌（iframe）：postMessage({type:'is-scene', room, pose, outfit, say})、{type:'is-demo', on:true/false}
 function sceneCmd(c){
   if (!c || !assets.characters) return false;
+  if (!c.room && !c.pose && !c.outfit && !c.say) return false;  // 網址沒指定任何畫面＝一般開啟（之前會被當成有指定，開場歡迎詞、開場開關和聊天紀錄都沒出來）
   let room = c.room, pose = c.pose, outfit = c.outfit;
   if (room && !assets.characters.some(x => x.room === room)) room = null;
   const pool = assets.characters.filter(x => (!room || x.room === room) && (!pose || x.pose === pose) && (!outfit || x.outfit === outfit));
