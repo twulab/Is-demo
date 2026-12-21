@@ -610,7 +610,9 @@ function liveFit(w, a){
   const dist = (p, q2) => Math.hypot(p[0] - q2[0], p[1] - q2[1]);
   const asp = (dist(q[0], q[1]) + dist(q[3], q[2])) / (dist(q[0], q[3]) + dist(q[1], q[2])), V = 16 / 9;
   const ku = .12 + (asp < V ? (V / asp - 1) / 2 : 0), kv = .12 + (asp > V ? (asp / V - 1) / 2 : 0);
-  const [a2,b2,c2,d2,e2,f2,g2,h2] = homog([m(-ku, -kv), m(1 + ku, -kv), m(1 + ku, 1 + kv), m(-ku, 1 + kv)]);
+  // 側牆（例如健身房左邊落地玻璃）往畫面外延伸會跑到相機後面：assets.json 的 ext＝[左,上,右,下] 指定每邊多貼多少（比例）
+  const [kl, kt, kr, kb2] = a.ext || [ku, kv, ku, kv];
+  const [a2,b2,c2,d2,e2,f2,g2,h2] = homog([m(-kl, -kt), m(1 + kr, -kt), m(1 + kr, 1 + kb2), m(-kl, 1 + kb2)]);
   const fw = 640, fh = 360;
   // 提示放在「看得到的那一塊」會動區域中間（橫式時窗戶可能被裁掉一半）
   const tap = w.querySelector('.live .tap'); if (tap){
@@ -683,6 +685,21 @@ function avoidFace(img, f){
     const tb = below([$('tv'), $('f')]) + 8, head = face.t - (face.b - face.t) * .7;
     if (tb > s.top && head < tb){ const d = Math.min(tb - head, s.height * .55); ty += d; face.t += d; face.b += d; }
   }
+  // 電視在牆上時人物不擋螢幕（規則第 51 條）：頭和頭髮碰到螢幕就先往旁邊讓（最多畫面寬 24%），讓不開再往下移到螢幕下面（最多畫面高 40%）
+  let wallX = 0;
+  if (!land && !stage.classList.contains('kb') && document.documentElement.classList.contains('tvwall') && $('tv').classList.contains('on')){
+    const s = stage.getBoundingClientRect(), x = tvBox();
+    if (x.w){
+      const tl = s.left + x.l, tr = tl + x.w, tt = s.top + x.t, tb2 = tt + x.h + 30;  // 下面 30px 是電視按鈕列
+      const fw = face.r - face.l, fh = face.b - face.t, hl = face.l - fw * .35, hr = face.r + fw * .35, head = face.t - fh * .7;
+      if (hl < tr && hr > tl && head < tb2 && face.b + fh * .4 > tt){
+        const left = (hl + hr) / 2 < (tl + tr) / 2;  // 人在螢幕左邊就往左讓
+        const need = left ? hr - tl + 8 : tr - hl + 8, room = s.width * .24;
+        if (need <= room){ wallX = left ? -need : need; face.l += wallX; face.r += wallX; }
+        else { const d = Math.min(tb2 + 8 - head, s.height * .4); if (d > 0){ ty += d; face.t += d; face.b += d; } }
+      }
+    }
+  }
   // 會動的背景（魚缸、窗景）被人物擋住時：人物縮小、像站在走廊更裡面，頭頂在魚缸下緣下方（規則第 69 條）
   let shrink = 1, sox = 0, soy = 0, slide = 0; liveBox = null;
   const la = bgAssetNow ? bgAssetNow() : null;
@@ -696,7 +713,7 @@ function avoidFace(img, f){
     liveBox = {l:Math.max(0, Math.min(...pts.map(p => p[0]))), r:Math.min(W, Math.max(...pts.map(p => p[0]))), t:Math.max(0, Math.min(...pts.map(p => p[1]))), b:Math.min(H, Math.max(...pts.map(p => p[1])))};
     if (liveBox.r <= liveBox.l || liveBox.b <= liveBox.t) liveBox = null;
   }
-  if (pts && !la.floor && !land && stage.classList.contains('cam-wide') && !stage.classList.contains('cutimg') && !stage.classList.contains('kb')){
+  if (pts && !la.floor && !la.side && !land && stage.classList.contains('cam-wide') && !stage.classList.contains('cutimg') && !stage.classList.contains('kb')){
     const sr = stage.getBoundingClientRect(); pts = pts.map(([x, y]) => [sr.left + x, sr.top + y]);
     const ql = Math.min(...pts.map(p => p[0])), qr = Math.max(...pts.map(p => p[0])), qb = Math.max(...pts.map(p => p[1]));
     const ir = img.getBoundingClientRect(), m = ir.width * .2;  // 圖片左右有透明邊，只算中間的人
@@ -713,7 +730,7 @@ function avoidFace(img, f){
       face.l = S(face.l, sox); face.r = S(face.r, sox); face.t = S(face.t, soy); face.b = S(face.b, soy);
     }
   }
-  let tx = slide;
+  let tx = slide + wallX;
   if (!document.documentElement.classList.contains('tvkb') && !(face.b < c.top || face.t > c.bottom)){  // 電視＋打字時人物淡在後面，不用閃開（規則第 76 條）
     const flip = stage.classList.contains('flip');
     const over = flip ? (c.right + 8 - face.l) : (face.r + 8 - c.left);
@@ -723,7 +740,7 @@ function avoidFace(img, f){
   else if (sc !== 1){ fig.style.transformOrigin = '0 0'; fig.style.transform = `translate(${tx0 + tx}px,${ty}px) scale(${sc.toFixed(3)})`; }
   else if (tx || ty) fig.style.transform = `translate(${tx}px,${ty}px)`;
   void fig.offsetWidth; fig.style.transition = '';
-  if (!stage.classList.contains('kb')){ sayFace = {l:face.l + tx, r:face.r + tx, t:face.t, b:face.b}; placeSay(); }
+  if (!stage.classList.contains('kb')){ sayFace = {l:face.l + tx - slide - wallX, r:face.r + tx - slide - wallX, t:face.t, b:face.b}; placeSay(); }
 }
 
 // 打字模式（規則第 47、48 條）：手機上點輸入框就進入——輸入框移到最上面，
