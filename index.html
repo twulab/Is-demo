@@ -645,6 +645,50 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #bizlink svg{flex:0 0 auto;width:18px;height:18px;color:#e6cd94}
 #bizlink:active{filter:brightness(1.15)}
 .share #bizlink{display:none}
+/* iPad 和直向平板（Tony 2026-12-22「iPad 直向橫向會出現 bug」）：舞台用滿整個寬度，不再只佔中間一條；高度跟著可見高度，底部按鈕不被切掉 */
+#stage{height:var(--appH,100dvh)}
+@media (orientation: portrait) and (min-width: 600px){
+  #stage{max-width:none}
+  #fig{width:56%}
+  .cam-close #fig{width:80%}
+  .wideimg #fig{width:86%}
+  #say{max-width:52%}
+  #coach .tip{left:auto;right:auto;width:min(460px,calc(100% - 36px));margin-left:calc(50% - min(230px,calc(50% - 18px)))}
+}
+/* 直式：對話紀錄讓開 DEMO 和右側縮放鈕；縮放面板平常也看得清楚（Tony 2026-12-22 iPad 截圖：DEMO 壓在對話上、縮放面板幾乎透明） */
+@media not all and (orientation: landscape) and (min-aspect-ratio: 5/4){
+  #stage:not(.kb) #chat{bottom:calc(env(safe-area-inset-bottom) + 112px);right:62px}
+  #stage.flip:not(.kb) #chat{right:auto;left:62px}
+}
+#zoomctl.idle,.coaching #zoomctl.idle{opacity:.5}
+/* ===== 平板、電腦的橫向（Tony 2026-12-22）：畫面大，按鈕跟著大一號（40px）、間距一致；工具列位置照新尺寸重排 ===== */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4){
+  .dev-tablet header,.dev-desktop header{padding-right:calc(env(safe-area-inset-right) + 372px)}
+  .dev-tablet #tvbtn.chip,.dev-desktop #tvbtn.chip{height:40px;font-size:13.5px;padding:0 15px}
+  .dev-tablet #help.chip,.dev-desktop #help.chip,.dev-tablet #snd,.dev-desktop #snd{width:40px;height:40px}
+  .dev-tablet #demo.chip,.dev-desktop #demo.chip{width:152px;height:40px;line-height:38px;font-size:14px}
+  .dev-tablet #snd,.dev-desktop #snd{right:calc(env(safe-area-inset-right) + 172px)}
+  .dev-tablet header #help,.dev-desktop header #help{right:calc(env(safe-area-inset-right) + 172px)}
+  .dev-tablet.demoing header #help,.dev-desktop.demoing header #help{right:calc(env(safe-area-inset-right) + 220px)}
+  .dev-tablet header #tvbtn,.dev-desktop header #tvbtn{right:calc(env(safe-area-inset-right) + 220px)}
+  .dev-tablet.demoing header #tvbtn,.dev-desktop.demoing header #tvbtn{right:calc(env(safe-area-inset-right) + 268px)}
+  .dev-tablet #zoomctl,.dev-desktop #zoomctl{top:calc(env(safe-area-inset-top) + 72px)}
+  .dev-tablet #zoomctl button,.dev-desktop #zoomctl button{width:38px;height:38px}
+  .dev-tablet #bgslide,.dev-desktop #bgslide{height:110px}
+  .dev-tablet #nextstop,.dev-desktop #nextstop{height:46px;font-size:15px;padding:0 22px 0 26px}
+  .dev-tablet #navbar .seg,.dev-desktop #navbar .seg{height:44px}
+  .dev-tablet #navbar .seg button,.dev-desktop #navbar .seg button{width:44px;height:44px}
+  .dev-tablet #say,.dev-desktop #say{font-size:17px}
+}
+.dev-desktop #fig img{cursor:pointer}
+.dev-tablet #coach .tip,.dev-desktop #coach .tip{max-width:460px}
+/* 引導中：對話紀錄不吃手指（Tony 2026-12-22 iPad：引導要點的地方點了沒反應、卡住——iPad 直向對話區疊在魚缸上，透明的對話區把點擊吃掉了）；卡片按鈕在平板上大一點 */
+.coaching #chat,.coaching #log{pointer-events:none!important}
+.dev-tablet #coach button{height:40px;padding:0 18px;font-size:14.5px}
+#coach .tip{max-height:calc(100% - 24px);overflow:auto;pointer-events:auto}
+/* 要點影片的引導中（新手引導、DEMO 都是）：露出 YouTube 自己的播放畫面，手指直接點在影片上（Tony 2026-12-22 iPad App：點發光圈圈不播）；我們的「Tap to play」字先收起來 */
+.coaching #bg .live:not(.playing):not(.err) iframe{opacity:1}
+.coaching #bg .live:not(.playing) .tap{opacity:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#181210">
@@ -1497,7 +1541,7 @@ function avoidFace(img, f){
 // 不靠偵測鍵盤高度：內嵌在 App 裡時鍵盤是直接蓋上來的，量不到。
 const touch = matchMedia('(pointer: coarse)');
 const LAND = matchMedia('(orientation: landscape) and (min-aspect-ratio: 5/4)');  // 手機橫屏（規則第 60 條）
-LAND.addEventListener?.('change', () => { if (document.activeElement === $('msg')) $('msg').blur(); setTimeout(() => { kbFit(); if (typeof tvDock === 'function') tvDock(); render(); }, 300); });
+LAND.addEventListener?.('change', () => { if (document.activeElement === $('msg')) $('msg').blur(); setTimeout(() => { if (typeof appH === 'function') appH(); kbFit(); if (typeof tvDock === 'function') tvDock(); render(); setTimeout(() => typeof coachRelayout === 'function' && coachRelayout(), 450); }, 300); });
 let baseH = innerHeight, baseW = innerWidth;
 function tvKb(kb, h){
   const on = kb && document.documentElement.classList.contains('tvon');
@@ -1532,12 +1576,23 @@ $('msg').addEventListener('blur', () => setTimeout(kbFit, 120));
 // 鎖住畫面：只有對話區可以滑
 document.addEventListener('touchmove', e => { if (!e.target.closest('#log')) e.preventDefault(); }, {passive:false});
 let rsT = 0, rsW = innerWidth, rsH = innerHeight;
+// 三種裝置、各有直向橫向（Tony 2026-12-22「是不是要考慮手機版、平板版、電腦版」）：同一個網站、同一份程式，依螢幕自動切版面
+//   手機：短邊 < 600；平板：可觸控且短邊 ≥ 600（iPad）；電腦：滑鼠、不能觸控且短邊 ≥ 600
+const devFit = () => {
+  const w = innerWidth, h = innerHeight, sh = Math.min(w, h), touch = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+  const dev = sh < 600 ? 'phone' : touch ? 'tablet' : 'desktop', cl = document.documentElement.classList;
+  ['dev-phone', 'dev-tablet', 'dev-desktop'].forEach(c => cl.toggle(c, c === 'dev-' + dev));
+  cl.toggle('ori-landscape', w > h); cl.toggle('ori-portrait', w <= h);
+};
+const appH = () => { devFit(); if (!stage.classList.contains('kb')) document.documentElement.style.setProperty('--appH', innerHeight + 'px'); };  // 打字模式不動舞台高度（第 45 條）
+appH();
 addEventListener('resize', () => {
-  kbFit(); if (typeof tvDock === 'function') tvDock(); clearTimeout(rsT);
+  appH(); kbFit(); if (typeof tvDock === 'function') tvDock(); clearTimeout(rsT);
   rsT = setTimeout(() => {
     if (stage.classList.contains('kb')) return;
     if (Math.abs(innerWidth - rsW) < 2 && Math.abs(innerHeight - rsH) < 60) return;  // 網址列伸縮這種小變動不重畫
     rsW = innerWidth; rsH = innerHeight; render();
+    setTimeout(coachRelayout, 450); setTimeout(coachRelayout, 1100);
   }, 250);
 });
 
@@ -1911,7 +1966,7 @@ function figRect(){  // 聚光燈從頭頂框到腰（Tony 2026-12-22：之前�
   const top = Math.max(6, y0 + f[1] * r.h - fh * .9), bot = Math.min(H - 70, Math.max(top + 120, y0 + r.h * .6));
   const w = Math.min(W * .58, Math.max(r.w * .46, (f[2] - f[0]) * r.w * 3.4));
   const cx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, x0 + (f[0] + f[2]) / 2 * r.w));
-  return {x: cx, y: (top + bot) / 2, w, h: bot - top, rad: Math.min(w / 2, 70)};
+  return {x: cx, y: (top + bot) / 2, w, h: bot - top, rad: Math.min(w / 2, 70), keepT: top, keepB: Math.min(H, y0 + f[3] * r.h + fh * .5)};
 }
 function coachTip(o){
   const c = $('coach'), t = c.querySelector('.tip');
@@ -1925,18 +1980,52 @@ function coachTip(o){
   $('cend').hidden = !G.on;
 }
 function coachShow(p, o){
+  coachTip(o); coachShow.last = {o}; coachPlace(p, o);
+  document.documentElement.classList.add('coaching'); $('coach').classList.add('on');
+}
+// 聚光燈、手勢和說明卡的位置（Tony 2026-12-22：iPad 轉向後光圈沒框到人物、任務卡蓋住 iˢ 的頭；DEMO 要點的地方有時被卡片擋住）
+// 說明卡挑一個不蓋到聚光燈、也不蓋到臉的位置；橫屏時放在聚光燈的另一半邊
+function coachPlace(p, o, keepHand){
   const c = $('coach'), sp = c.querySelector('.spot'), h = c.querySelector('.hand'), tip = c.querySelector('.tip');
-  coachTip(o);
   if (p){
     const w = p.w || p.r * 2, hh = p.h || p.r * 2;
     Object.assign(sp.style, {left: p.x - w / 2 + 'px', top: p.y - hh / 2 + 'px', width: w + 'px', height: hh + 'px', borderRadius: (p.rad ?? Math.min(w, hh) / 2) + 'px'}); sp.hidden = false;
   } else sp.hidden = true;
-  h.className = 'hand ' + (o.hand || ''); h.hidden = !(p && o.hand);
+  if (!keepHand){ h.className = 'hand ' + (o.hand || ''); h.hidden = !(p && o.hand); }
   if (p){ h.style.left = (o.hx ?? p.x) + 'px'; h.style.top = (o.hy ?? p.y) + 'px'; }
-  // 說明卡放在聚光燈的另一邊，不擋住要點的地方
-  const H = stage.clientHeight, th = tip.offsetHeight, top = p ? p.y - (p.h || p.r * 2) / 2 : H * .4, bot = p ? p.y + (p.h || p.r * 2) / 2 : H * .4;
-  tip.style.top = (p && top - th - 20 < 80 ? Math.min(H - th - 84, bot + 20) : Math.max(80, top - th - 20)) + 'px';
-  document.documentElement.classList.add('coaching'); c.classList.add('on');
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const land = matchMedia('(orientation: landscape) and (min-aspect-ratio: 5/4)').matches;
+  const pw = p ? (p.w || p.r * 2) : 0, ph = p ? (p.h || p.r * 2) : 0;
+  const R = p ? {l: p.x - pw / 2 - 8, r: p.x + pw / 2 + 8, t: p.y - ph / 2 - 8, b: p.y + ph / 2 + 8} : null;
+  const hy = p ? (o.hy ?? p.y) : 0, hx = p ? (o.hx ?? p.x) : 0;
+  if (land && p && pw < W * .7){  // 橫屏：卡片放在聚光燈的另一半邊，上下置中；空間不到 300px 寬就改用上下擺放
+    const right = hx < W / 2, L = right ? Math.max(W * .5, R.r + 12) : 18, Rt = right ? 18 : Math.max(W * .5, W - R.l + 12);
+    if (W - L - Rt >= 300){
+      Object.assign(tip.style, {left: L + 'px', right: Rt + 'px'});
+      const th = tip.offsetHeight;
+      if (th <= H - 24){ tip.style.top = Math.max(12, Math.min(H - th - 12, hy - th / 2)) + 'px'; return; }
+    }
+  }
+  Object.assign(tip.style, {left: '', right: ''});
+  const th = tip.offsetHeight, lo = 64, hi = Math.max(lo, H - th - 70);
+  if (!p){ tip.style.top = Math.min(hi, Math.max(lo, H * .4)) + 'px'; return; }
+  // 候選位置：聚光燈上方、下方、臉的下方、畫面上緣、下緣；挑蓋到聚光燈（和臉、手勢）最少的
+  const cands = [R.t - th - 12, R.b + 12, p.keepB != null ? p.keepB + 14 : null, lo, hi].filter(v => v != null).map(v => Math.max(lo, Math.min(hi, v)));
+  const ov = (a1, a2, b1, b2) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
+  let best = cands[0], bs = 1e9;
+  cands.forEach((t, i) => {
+    let sc = ov(t, t + th, R.t, R.b) + ov(t, t + th, hy - 30, hy + 30) * 4 + i * .5;
+    if (p.keepT != null) sc += ov(t, t + th, p.keepT, p.keepB) * 6;
+    if (sc < bs){ bs = sc; best = t; }
+  });
+  tip.style.top = best + 'px';
+}
+// 轉向或視窗大小改變：重畫後把聚光燈和卡片重新對準
+function coachRelayout(){
+  const L = coachShow.last; if (!L || !$('coach').classList.contains('on')) return;
+  const o = L.o, p = o.at ? o.at() : null; if (!p) return;
+  const keep = $('coach').querySelector('.hand').hidden;
+  coachPlace(p, {...o, hx: o.hxf ? o.hxf() : o.hx, hy: o.hyf ? o.hyf() : o.hy}, keep);
 }
 function toast(text, ms){ const t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms || 2600); }
 function coachOff(){ $('coach').classList.remove('on'); $('coach').querySelector('.hand').className = 'hand'; document.documentElement.classList.remove('coaching'); $('cend').hidden = true; tapCall(null, false); }
@@ -1959,7 +2048,7 @@ async function guide(){
   const n = assets.characters.length;
   const a0 = roomDefault('entrance'); if (a0){ bgRoom = null; scene = {room: a0.room, camera: a0.camera, pose: a0.pose, outfit: a0.outfit}; await render(); }
   const steps = [
-    {title: '會動的畫面', en: 'Tap to play', hand: 'tap', at: () => coachAt(scene.room), delay: 1400,
+    {title: '會動的畫面', en: 'Tap to play', hand: 'tap', media: true, at: () => coachAt(scene.room), delay: 1400,
      body: '玄關的魚缸是真的影片。點一下發光的圈圈，讓它動起來。', done: () => fxPlaying(scene.room),
      already: '玄關的魚缸是真的影片，已經在動了。之後看到發光的圈圈，點一下就會播。', ok: '動起來了。之後看到發光的圈圈，點一下就會播。'},
     {title: '打開聲音', en: 'Tap for sound', hand: 'tap', at: () => elRect($('livesnd'), 6), delay: 900, when: () => $('livesnd').classList.contains('on'),
@@ -1974,11 +2063,11 @@ async function guide(){
      body: '右邊「人物」按 ＋ 放大、− 縮小；「背景」這條往上推拉近、往下拉遠。沒在按的時候它們會變透明。', done: () => G.ev === 'zoom' || G.ev === 'cam', ok: '這樣就能看清楚細節了。'},
     {title: '跳到會動的房間', en: 'Long-press the background', hand: 'press', at: () => zone(.18, .6), hx: () => stage.clientWidth * .78, hy: () => stage.clientHeight * .3,
      body: '在背景上長按不放，直接跳到下一個有影片的房間。', done: () => G.ev === 'anim', ok: '這間也有會動的畫面。'},
-    {title: '看窗外景色', en: 'Tap to play', hand: 'tap', at: () => coachAt(scene.room), delay: 2200, when: () => liveFx(scene.room) && !fxPlaying(scene.room),
+    {title: '看窗外景色', en: 'Tap to play', hand: 'tap', media: true, at: () => coachAt(scene.room), delay: 2200, when: () => liveFx(scene.room) && !fxPlaying(scene.room),
      body: '這裡也一樣，點一下發光的圈圈播放。', done: () => fxPlaying(scene.room), ok: '你已經會了。'},
     {title: '電視', en: 'Tap TV', hand: 'tap', at: () => elRect($('tvbtn'), 6), when: () => !tvOn(),
      body: '右上角的 TV 可以把電視叫出來。', done: tvOn},
-    {title: '播放影片', en: 'Tap the screen', hand: 'tap', at: () => elRect($('tvscr'), 4, 14), delay: 1800, when: tvOn,
+    {title: '播放影片', en: 'Tap the screen', hand: 'tap', media: true, at: () => elRect($('tvscr'), 4, 14), delay: 1800, when: tvOn,
      body: '點電視畫面就會播放。電視下方的連結鈕，可以換成你自己的 YouTube 影片。', done: () => TV.state === 1,
      already: '電視已經在播了。電視下方的連結鈕，可以換成你自己的 YouTube 影片。', ok: '播起來了。'},
     {title: '電視聲音', en: 'Tap for sound', hand: 'tap', at: () => elRect($('tvsnd'), 6), delay: 600, when: () => tvOn() && !$('tvsnd').hidden,
@@ -2004,15 +2093,21 @@ async function guide(){
     qn++; const base = {pg: (k + 1) / steps.length, title: (st.last ? '最終任務：' : st.done ? '任務：' : '') + st.title, en: st.en, quest: qn};
     const pre = st.done && st.done();
     if (!st.done || (pre && st.already)){
-      coachShow(p, {...base, body: pre ? st.already : st.body, next: '下一步'});
+      coachShow(p, {...base, body: pre ? st.already : st.body, next: '下一步', at: st.at});
       await waitFor(() => !alive() || G.next, 3600000); if (!alive()) return; continue;
     }
     if (pre) continue;
-    coachShow(p, {...base, body: st.body, hand: st.hand, hx: st.hx?.(), hy: st.hy?.(), skip: st.last ? false : true, next: st.last ? '完成' : null});
-    await waitFor(() => !alive() || G.skip || G.next || st.done(), 3600000); if (!alive()) return;
+    coachShow(p, {...base, body: st.body, hand: st.hand, hx: st.hx?.(), hy: st.hy?.(), hxf: st.hx, hyf: st.hy, at: st.at, skip: st.last ? false : true, next: st.last ? '完成' : null});
+    // 影片步驟不會卡住（Tony 2026-12-22 iPad：魚缸點了不播、引導停在任務 1）：點了 2.5 秒還沒播、或等了 15 秒，就說明一下、讓客人按下一個任務
+    const t0m = Date.now(), gaveUp = () => st.media && (liveTapped(t0m) || Date.now() - t0m > 15000);
+    await waitFor(() => !alive() || G.skip || G.next || st.done() || gaveUp(), 3600000); if (!alive()) return;
+    if (st.media && !G.skip && !G.next && !st.done()){
+      G.next = false; coachTip({...base, title: '沒關係，我們繼續', body: '這台裝置的 App 有時不讓影片在這裡自己播。用手機瀏覽器或電腦打開就會動。', en: 'Moving on', next: '下一個任務'}); $('coach').querySelector('.hand').hidden = true; coachRelayout();
+      await waitFor(() => !alive() || G.next || st.done(), 3600000); if (!alive()) return; continue;
+    }
     if (st.last){ won += G.ev === 'lights' ? 1 : 0; break; }
     if (!G.skip && st.ok){  // 做到了：打勾，等客人按「下一步」才往下（不自動跳）
-      won++; G.next = false; navigator.vibrate?.(15); coachTip({...base, title: '任務完成', body: st.ok, en: 'Quest clear', ok: true, next: '下一個任務'}); $('coach').querySelector('.hand').hidden = true;
+      won++; G.next = false; navigator.vibrate?.(15); coachTip({...base, title: '任務完成', body: st.ok, en: 'Quest clear', ok: true, next: '下一個任務'}); $('coach').querySelector('.hand').hidden = true; coachRelayout();
       await waitFor(() => !alive() || G.next, 3600000); if (!alive()) return;
     }
   }
@@ -2097,7 +2192,7 @@ function startDemo(full, here, dir){
         const live = liveFx(room), learned = coachLearned();
         if (!learned){
           const what = fxWhat(room), base = {title: '會動的' + what, en: 'Tap to play'}, t0 = Date.now();
-          coachShow(coachAt(room), {...base, body: '這裡的' + what + '要點一下才會播。看我示範一次。', hand: 'tap', skip: '跳過，繼續'}); tapCall(room, true);
+          coachShow(coachAt(room), {at: () => coachAt(room), ...base, body: '這裡的' + what + '要點一下才會播。看我示範一次。', hand: 'tap', skip: '跳過，繼續'}); tapCall(room, true);
           await sleep(2800); if (!alive()) return;
           if (!fxPlaying(room)){ coachTip({...base, body: '換你試試看：點' + (live ? what + '中間' : '電視畫面') + '。沒反應也沒關係，幾秒後我會繼續。', en: 'Your turn', skip: '跳過，繼續'}); await waitFor(() => !alive() || fxPlaying(room) || coachSkipped || liveTapped(t0), 15000); }
           if (!alive()) return;
@@ -2105,7 +2200,7 @@ function startDemo(full, here, dir){
           coachOff(); if (!alive()) return;
         } else {  // 學會了也每一站都引導（Tony 2026-12-22「每個畫面需要點 YouTube 的都引導點一下」）：聚光燈加光點直接指出要點的地方，點了就繼續，不再多問
           const what = fxWhat(room), t0 = Date.now();
-          coachShow(coachAt(room), {title: '點一下播放' + what, en: 'Tap to play', body: live ? '點一下' + what + '中間，' + what + '就會動起來。沒反應也沒關係，幾秒後我會繼續。' : '點一下電視畫面，影片就會播。', hand: 'tap', skip: '跳過，繼續'}); tapCall(room, true);
+          coachShow(coachAt(room), {at: () => coachAt(room), title: '點一下播放' + what, en: 'Tap to play', body: live ? '點一下' + what + '中間，' + what + '就會動起來。沒反應也沒關係，幾秒後我會繼續。' : '點一下電視畫面，影片就會播。', hand: 'tap', skip: '跳過，繼續'}); tapCall(room, true);
           coachSkipped = false; await waitFor(() => !alive() || fxPlaying(room) || coachSkipped || liveTapped(t0), 12000); coachOff(); if (!alive()) return;
         }
         if (fxPlaying(room)){ addMsg('is', st.text); await sayShown(); if (!alive()) return; }
@@ -2307,7 +2402,7 @@ function figHit(x, y, mm){
 {
   let sx = 0, sy = 0, st = 0, on = false, target = null, figStart = false;
   let lastTouch = 0, mode = null, lp = 0, bx = 0, by = 0, d0 = 1, s0 = 1, lastFigTap = 0, oneT = 0;
-  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m, #gate, #helpbox, #livesnd, #coach button, #nextstop, #demolook, #navbar, #zoomctl, #loginhint, #chatlink');
+  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m, #gate, #helpbox, #livesnd, #coach button, #coach .tip, #nextstop, #demolook, #navbar, #zoomctl, #loginhint, #chatlink');
   const free = () => !stage.classList.contains('kb') && !document.documentElement.classList.contains('term');
   const W = () => stage.clientWidth, H = () => stage.clientHeight;
   const clampU = () => { figUser.x = Math.max(-W() * .6, Math.min(W() * .6, figUser.x)); figUser.y = Math.max(-H() * .45, Math.min(H() * .45, figUser.y)); figUser.s = Math.max(.5, Math.min(2, figUser.s)); };
@@ -2727,6 +2822,7 @@ function flushLog(){  // 開場頁關掉後，再把舊對話放回對話紀錄�
   const keep = sayText; log.textContent = ''; bulk = true; items.forEach(h => addMsg(h.role === 'user' ? 'me' : 'is', h.text)); bulk = false; sayText = keep;
 }
 async function loadHistory(){
+  return;  // 每次打開都是乾淨的對話（Tony 2026-12-22「一開始的聊天應該清空」）：舊對話不顯示、也不帶進這次聊天；存著的紀錄不刪
   let items = null;
   if (store){
     try {
