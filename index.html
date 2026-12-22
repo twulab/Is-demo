@@ -558,6 +558,84 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
   .share #navbar,.share #nextstop{bottom:calc(env(safe-area-inset-bottom) + 10px)}
   .share #zoomctl{bottom:auto}
 }
+/* ===== v2.96 高級感升級（Tony 2026-12-22「大小 精密 玻璃 金屬 高級感升級視覺設計」）：真的毛玻璃（背後模糊）、頂部一道弧形反光、更細的香檳金邊、兩層陰影（貼地＋柔光）；縮放鈕改拋光金屬；滑桿是凹槽 ===== */
+:root{
+  --glass-spec:radial-gradient(120% 75% at 50% -12%,rgba(255,255,255,.40),rgba(255,255,255,.10) 42%,rgba(255,255,255,0) 62%);
+  --glass-tint2:linear-gradient(180deg,rgba(34,27,22,.36),rgba(10,8,6,.56));
+}
+.chip,#help,#tvbtn,#navbar .seg,#zoomctl .zg,#loginhint,#chatlink,#livesnd,#demolook{
+  background:var(--glass-spec) padding-box,var(--glass-tint2) padding-box,var(--rim-gold) border-box!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.44),inset 0 -1px 0 rgba(0,0,0,.36),0 1px 2px rgba(0,0,0,.38),0 8px 22px rgba(0,0,0,.26)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.45);letter-spacing:.04em;
+}
+#zoomctl button{color:#1d2024;background:radial-gradient(circle at 50% 26%,rgba(255,255,255,.75),rgba(255,255,255,0) 52%) padding-box,conic-gradient(from 210deg,#eef0f2,#a2a9b1,#f8f9fa,#858c94,#dfe3e6,#eef0f2) padding-box,var(--rim-silver) border-box!important;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.38)!important;text-shadow:none}
+#zoomctl button svg{stroke-width:2.6}
+#bgslide .vt{width:4px;margin-left:-2px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(255,255,255,.22));box-shadow:inset 0 1px 2px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.12)}
+#bgslide .vf{background:linear-gradient(0deg,#c9a35c,#fff3d2)}
+#bgslide .vk{box-shadow:0 0 0 1px rgba(255,255,255,.5),0 3px 8px rgba(0,0,0,.5)}
+#send{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* ===== 橫屏版面重排（Tony 2026-12-22 截圖：縮放面板蓋到 DEMO、Send 被壓住、下一站切到 iˢ 的話、Sound 和縮放擠在一起） =====
+   上排：標題、TV、? 在左，Sound 和 DEMO 收到右上角同一排。
+   人物在左時：右半邊由上而下＝縮放面板（靠右邊）→ 對話紀錄 → 下一站／房間造型 → 輸入框；人物在右時整組換到左半邊。 */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4){
+  header{padding-right:calc(env(safe-area-inset-right) + 214px)}
+  #demo.chip,.share #demo.chip{top:calc(env(safe-area-inset-top) + 10px);bottom:auto;right:calc(env(safe-area-inset-right) + 12px);height:36px;line-height:34px}
+  #snd,.flip #snd{top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 164px);left:auto;width:36px;height:36px;padding:0;display:none;align-items:center;justify-content:center}
+  .demoing #snd{display:flex}
+  #snd span{display:none}
+  #snd svg{margin:0}
+  #zoomctl,.share #zoomctl{top:calc(env(safe-area-inset-top) + 60px);bottom:auto;right:calc(env(safe-area-inset-right) + 10px);left:auto;flex-direction:row;align-items:flex-start;gap:8px}
+  #stage.flip #zoomctl{right:auto;left:calc(env(safe-area-inset-left) + 10px)}
+  #zoomctl .zg{padding:6px 4px;gap:4px}
+  #zoomctl button{width:34px;height:34px}
+  #zoomctl span{font-size:10px}
+  #bgslide{height:72px}
+  form{bottom:calc(env(safe-area-inset-bottom) + 18px)}
+  #nextstop{left:calc(46% + 10px);right:calc(env(safe-area-inset-right) + 10px);width:auto;min-width:0;bottom:calc(env(safe-area-inset-bottom) + 70px)}
+  .flip #nextstop{left:calc(env(safe-area-inset-left) + 10px);right:calc(46% + 10px)}
+  #navbar{left:calc(46% + 10px);right:auto;bottom:calc(env(safe-area-inset-bottom) + 72px)}
+  .flip #navbar{left:calc(env(safe-area-inset-left) + 10px)}
+  #demolook{left:calc(46% + 10px);right:auto;bottom:calc(env(safe-area-inset-bottom) + 126px)}
+  #stage.flip #demolook{left:calc(env(safe-area-inset-left) + 10px);right:auto}
+  .share #nextstop,.share #navbar{bottom:calc(env(safe-area-inset-bottom) + 90px)}
+  .share #demolook{bottom:calc(env(safe-area-inset-bottom) + 144px)}
+  .share #stage.flip #chatlink{left:calc(env(safe-area-inset-left) + 10px);right:calc(46% + 10px)}
+  #chat{left:calc(46% + 10px);right:calc(env(safe-area-inset-right) + 104px);width:auto;bottom:calc(env(safe-area-inset-bottom) + 124px)}
+  .flip #chat{left:calc(env(safe-area-inset-left) + 104px);right:calc(46% + 10px)}
+  #pwrs{bottom:calc(env(safe-area-inset-bottom) + 4px)}
+}
+/* ===== v2.97 橫屏商務版（Tony 2026-12-22「演示商務報價用，要更高級」）：按鈕收斂成一致的格線，不壓電視和人物的臉 =====
+   右上工具列：TV、?、♪、DEMO 靠右一排、同高 36px、間距 8px。
+   右下角：下一站改成精簡膠囊（不再橫跨電視）；不導覽時是房間／造型。電視牆房間放最下面那排，其他房間放輸入框上方。
+   縮放面板平常也看得清楚（60%），手指碰到才全亮。 */
+@media (orientation: landscape) and (min-aspect-ratio: 5/4){
+  header{padding-right:calc(env(safe-area-inset-right) + 340px)}
+  #demo.chip,.share #demo.chip{width:138px;min-width:0;padding:0;text-align:center}
+  #snd,.flip #snd{right:calc(env(safe-area-inset-right) + 158px)}
+  header #help{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 158px);margin:0}
+  .demoing header #help{right:calc(env(safe-area-inset-right) + 202px)}
+  header #tvbtn{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 202px);margin:0}
+  .demoing header #tvbtn{right:calc(env(safe-area-inset-right) + 246px)}
+  .tvwall #tvbtn{visibility:visible;display:none}
+  #zoomctl.idle,.coaching #zoomctl.idle{opacity:.6}
+  #zoomctl button{width:32px;height:32px}
+  #bgslide{height:64px}
+  #nextstop,.flip #nextstop{left:auto;right:calc(env(safe-area-inset-right) + 12px);width:auto;min-width:0;height:40px;padding:0 18px 0 22px;font-size:14px;letter-spacing:.06em;bottom:calc(env(safe-area-inset-bottom) + 70px)}
+  #stage.flip #nextstop{right:auto;left:calc(env(safe-area-inset-left) + 12px)}
+  #navbar,.flip #navbar{left:auto;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 72px)}
+  #stage.flip #navbar{right:auto;left:calc(env(safe-area-inset-left) + 12px)}
+  #demolook,#stage.flip #demolook{left:auto;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 120px)}
+  #stage.flip #demolook{right:auto;left:calc(env(safe-area-inset-left) + 12px)}
+  .share #nextstop,.share #navbar{bottom:calc(env(safe-area-inset-bottom) + 92px)}
+  .share #demolook{bottom:calc(env(safe-area-inset-bottom) + 140px)}
+  /* 電視牆房間：輸入框（分享版是聊天入口）在人物下方，右下角只放下一站，電視整面露出 */
+  .tvwall #nextstop,.tvwall #navbar,.share.tvwall #nextstop,.share.tvwall #navbar{bottom:calc(env(safe-area-inset-bottom) + 14px)}
+  .tvwall #demolook,.share.tvwall #demolook{bottom:calc(env(safe-area-inset-bottom) + 62px)}
+  .share.tvwall #chatlink{left:calc(env(safe-area-inset-left) + 10px);right:calc(56% + 10px);bottom:calc(env(safe-area-inset-bottom) + 12px)}
+}
+/* 對話框的工一工十工浮水印移到右上角名牌那一排，不再壓到最後一行字 */
+#say::after{top:12px;bottom:auto;right:14px;font-size:18px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#181210">
@@ -825,6 +903,7 @@ function placeSay(initial){
   const ch = $('chat'), chR = ch.getBoundingClientRect();
   const land = matchMedia('(orientation: landscape) and (min-aspect-ratio: 5/4)').matches;
   let limB = land ? H - 10 : H - 70;
+  if (land){ const fe = document.documentElement.classList.contains('share') ? $('chatlink') : $('f'); if (fe && fe.offsetHeight){ const fr = fe.getBoundingClientRect(); if (fr.left - s.left < W * .4) limB = Math.min(limB, fr.top - s.top - 8); } }  // 橫屏：泡泡停在輸入框上方（Tony 2026-12-22 截圖：泡泡和輸入框疊在一起）
   if (chR.height > 0 && getComputedStyle(ch).visibility !== 'hidden' && chR.left - s.left < f.r) limB = Math.min(limB, chR.top - s.top - 8);
   const maxW = Math.min(W * (land ? .46 : .64), edgeR - 10), minW2 = land ? 140 : minW;
   // 依序試：臉的右邊／左邊、臉的上方、臉的下方；挑第一個完全不蓋到臉的位置（第 3 版規則第 61 條）
