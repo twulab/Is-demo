@@ -68,7 +68,8 @@ body{margin:0;background:#120d0b;color:var(--ink);font:16px/1.55 "Noto Sans TC",
 .howto li{display:flex;gap:10px;padding:4px 0}.howto li b{flex:0 0 1.6em;text-align:center;font-weight:400}
 #helpbox{position:absolute;inset:0;z-index:19;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(6,4,3,.72)}
 #helpbox.on{display:flex}
-#helpbox .card{display:flex;flex-direction:column;align-items:center;gap:10px}
+#helpbox .card{display:flex;flex-direction:column;align-items:center;gap:10px;max-height:calc(100% - 8px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#helpbox .card>*{flex-shrink:0}
 /* 新手引導（Tony 2026-12-21）：演示時慢慢帶客人點哪裡——聚光燈圈住要點的地方、光點示範手勢、等客人自己做到才往下；每一步可跳過，? 裡可以重看 */
 #coach{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;transition:opacity .45s ease}
 #coach.on{opacity:1}
@@ -364,7 +365,7 @@ header .room{font:500 12.5px/1.6 "Noto Sans TC",sans-serif;letter-spacing:.05em;
 /* 導覽每一站不自動換（Tony 2026-12-21「別強制切換，點開該點的，要問下一步才換地方」）：這一站看完，按「下一站」才走 */
 #nextstop{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:8;transform:translateX(-50%);height:40px;padding:0 20px 0 22px;font:600 14px/1 "Noto Sans TC",sans-serif;letter-spacing:.06em;color:#2a1c08;background:linear-gradient(180deg,#f8e8c0,#dbb86f);border:1px solid rgba(255,240,200,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(240,206,130,.5);animation:nsglow 2.4s ease-in-out infinite}
 #nextstop[hidden]{display:none}
-#nextstop:active{transform:translateX(-50%) scale(.96)}
+#nextstop:active{transform:translateX(-50%)}
 #nextstop svg{width:16px;height:16px}
 .share #nextstop{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .kb #nextstop,.coaching #nextstop{display:none}
@@ -389,7 +390,9 @@ header .room{font:500 12.5px/1.6 "Noto Sans TC",sans-serif;letter-spacing:.05em;
 .share #demolook{bottom:calc(env(safe-area-inset-bottom) + 64px)}
 .kb #demolook,.coaching #demolook{display:none}
 #nextstop{left:auto;right:16px;transform:none}
-#nextstop:active{transform:scale(.96)}
+#nextstop:active{transform:none}
+#nextstop{touch-action:none}
+#nextstop::after{content:'';position:absolute;inset:-8px -6px;border-radius:999px}  /* 下一站整顆按鈕（再往外 6～8px）都點得到；按下不縮小，手指在邊緣也不會滑出按鈕（Tony 2026-12-22） */
 /* Tony 2026-12-21 午夜：DEMO ON 銀色、OFF 黑色；下一站紅底白字；按鈕不能擋臉——換造型按鈕出現一下就淡掉，直接點人物就換；下一站若碰到臉就變淡 */
 #demo.chip{background:linear-gradient(180deg,#1c1c1e,#050505);color:#f2f2f2;border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.45)}
 #demo.chip em{background:rgba(255,255,255,.14);color:#cfcfcf}
@@ -551,6 +554,18 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 }
 /* 分享版的聊天入口（Tony 2026-12-22「在聊天時客人要客製化聊天，出一個要登入claude的超連結按鈕」）：放在原本對話框的位置，點了開新分頁到 claude.ai 的「工一工十工｜iˢ Home」，客人登入自己的 Claude 就能聊；閒置淡出；claude.ai 版本不顯示 */
 #chatlink{display:none}
+#clsheet{position:absolute;inset:0;z-index:19;display:none;align-items:flex-end;justify-content:center;padding:14px;background:rgba(6,4,3,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#clsheet.on{display:flex}
+#clsheet .card{position:relative;width:min(420px,100%);max-height:calc(100% - 8px);overflow-y:auto;padding:18px 18px 14px;border-radius:20px;color:#efe4d8;background:linear-gradient(180deg,rgba(40,32,26,.94),rgba(16,12,9,.96));border:1px solid rgba(240,214,160,.38);box-shadow:0 14px 36px rgba(0,0,0,.5)}
+#clsheet .hh{font:600 16px/1.3 "Noto Sans TC",sans-serif;letter-spacing:.04em;margin-bottom:8px}
+#clsheet .hh sup{color:#E32629;font-size:.62em}
+#clsheet ol{margin:0;padding-left:20px;font:13.5px/1.65 "Noto Sans TC",sans-serif;color:#e4d7ca}
+#clsheet .nb{margin:8px 0 0;font:12.5px/1.6 "Noto Sans TC",sans-serif;color:#cdbfb1}
+#clsheet .hb{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#clsheet .hb .g,#clsheet .hb .p{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;font:600 13.5px/1 "Noto Sans TC",sans-serif;text-decoration:none}
+#clsheet .hb .g{background:transparent;color:#e6d9cb;border:1px solid rgba(255,255,255,.3)}
+#clsheet .hb .p{color:#2a1c08;background:linear-gradient(180deg,#f6e4b8,#d9b56c);border:none}
+#clsheet .x{position:absolute;right:10px;top:10px;width:30px;height:30px;min-width:0;padding:0;border-radius:50%;background:rgba(255,255,255,.08);color:#e6d9cb;border:1px solid rgba(255,255,255,.2);font-size:13px}
 .share #chatlink{display:flex;flex-direction:column;align-items:center;gap:4px;position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:5;min-height:44px;padding:9px 16px;border-radius:22px;color:#f4ebe1;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.32);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
 #chatlink b{display:inline-flex;align-items:center;gap:6px;font:600 14.5px/1.3 "Noto Sans TC",sans-serif;letter-spacing:.05em}
 #chatlink b sup{color:#E32629;font-size:.62em}
@@ -558,9 +573,9 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #chatlink span{font:400 11.5px/1.45 "Noto Sans TC",sans-serif;color:#d9ccbf}
 .share.tvon #chatlink,.share.term #chatlink,.share.kb #chatlink{display:none}
 /* 有了聊天入口，分享版的按鈕排回跟 claude.ai 版一樣的高度（入口佔原本對話框那一排） */
-.share #navbar,.share #demo,.share #nextstop{bottom:calc(env(safe-area-inset-bottom) + 74px)}
-.share #demolook{bottom:calc(env(safe-area-inset-bottom) + 122px)}
-.share #zoomctl{bottom:calc(env(safe-area-inset-bottom) + 122px)}
+.share #navbar,.share #demo,.share #nextstop{bottom:calc(env(safe-area-inset-bottom) + 34px + var(--clh,44px))}  /* 分享版直式：下一站、DEMO 永遠在聊天卡上方，卡片字多變高也不疊（Tony 2026-12-22 截圖） */
+.share #demolook{bottom:calc(env(safe-area-inset-bottom) + 82px + var(--clh,44px))}
+.share #zoomctl{bottom:calc(env(safe-area-inset-bottom) + 82px + var(--clh,44px))}
 @media (orientation: landscape) and (min-aspect-ratio: 5/4){
   .share #chatlink{left:calc(46% + 10px);right:calc(env(safe-area-inset-right) + 10px)}
   .share #navbar,.share #nextstop{bottom:calc(env(safe-area-inset-bottom) + 10px)}
@@ -606,8 +621,8 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
   .flip #navbar{left:calc(env(safe-area-inset-left) + 10px)}
   #demolook{left:calc(46% + 10px);right:auto;bottom:calc(env(safe-area-inset-bottom) + 126px)}
   #stage.flip #demolook{left:calc(env(safe-area-inset-left) + 10px);right:auto}
-  .share #nextstop,.share #navbar{bottom:calc(env(safe-area-inset-bottom) + 90px)}
-  .share #demolook{bottom:calc(env(safe-area-inset-bottom) + 144px)}
+  .share #nextstop,.share #navbar{bottom:calc(env(safe-area-inset-bottom) + 36px + var(--clh,44px))}
+  .share #demolook{bottom:calc(env(safe-area-inset-bottom) + 90px + var(--clh,44px))}
   .share #stage.flip #chatlink{left:calc(env(safe-area-inset-left) + 10px);right:calc(46% + 10px)}
   #chat{left:calc(46% + 10px);right:calc(env(safe-area-inset-right) + 104px);width:auto;bottom:calc(env(safe-area-inset-bottom) + 124px)}
   .flip #chat{left:calc(env(safe-area-inset-left) + 104px);right:calc(46% + 10px)}
@@ -634,8 +649,8 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
   #stage.flip #navbar{right:auto;left:calc(env(safe-area-inset-left) + 12px)}
   #demolook,#stage.flip #demolook{left:auto;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 120px)}
   #stage.flip #demolook{right:auto;left:calc(env(safe-area-inset-left) + 12px)}
-  .share #nextstop,.share #navbar{bottom:calc(env(safe-area-inset-bottom) + 92px)}
-  .share #demolook{bottom:calc(env(safe-area-inset-bottom) + 140px)}
+  .share #nextstop,.share #navbar{bottom:calc(env(safe-area-inset-bottom) + 36px + var(--clh,44px))}
+  .share #demolook{bottom:calc(env(safe-area-inset-bottom) + 84px + var(--clh,44px))}
   /* 電視牆房間：輸入框（分享版是聊天入口）在人物下方，右下角只放下一站，電視整面露出 */
   .tvwall #nextstop,.tvwall #navbar,.share.tvwall #nextstop,.share.tvwall #navbar{bottom:calc(env(safe-area-inset-bottom) + 14px)}
   .tvwall #demolook,.share.tvwall #demolook{bottom:calc(env(safe-area-inset-bottom) + 62px)}
@@ -757,7 +772,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
       <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-      <div class="ver">iˢ Home v3.05</div>
+      <div class="ver">iˢ Home v3.06</div>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -769,8 +784,9 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
   </div>
   <div id="tvwb"></div>
   <div id="chat"><div id="more">↑ Scroll for more</div><div id="log" aria-live="polite"></div></div>
-  <a id="chatlink" class="ctl" href="https://claude.ai/artifact/2ndCtskYbfWDzXgwngaY5j" target="_blank" rel="noopener"><b>登入 Claude 跟 i<sup>s</sup> 聊天<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><span>在 claude.ai 用你自己的 Claude 帳號打開，就能跟 iˢ 客製化聊天</span></a>
-  <button id="loginhint" class="ctl" type="button" hidden aria-expanded="false"><b>登入 Claude 就能跟 i<sup>s</sup> 聊天</b><span>用你自己的 Claude 帳號在 claude.ai 打開這一頁，下面就會出現對話框。第一次會先問你同不同意，聊天用的是你自己帳號的額度。</span></button>
+  <a id="chatlink" class="ctl" href="https://claude.ai/artifact/2ndCtskYbfWDzXgwngaY5j" target="_blank" rel="noopener"><b>到 Claude 跟 i<sup>s</sup> 聊天<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><span>會另外打開 Claude 的頁面，登入後就在那一頁跟 iˢ 聊天；這一頁不會變</span></a>
+  <div id="clsheet" role="dialog" aria-label="到 Claude 跟 iˢ 聊天"><div class="card"><div class="hh">到 Claude 跟 i<sup>s</sup> 聊天</div><ol><li>按「打開 Claude」。手機有裝 Claude App 會跳到 App，沒裝就用瀏覽器開 claude.ai。</li><li>沒登入的話先登入 Claude（沒有帳號可以免費註冊）。</li><li>第一次會問你同不同意讓這一頁用你的 Claude，按同意，下面就會出現對話框。</li></ol><p class="nb">如果一按就跳回這一頁、沒看到登入畫面：按「複製連結」，貼到 Safari 或 Chrome 打開。</p><div class="hb"><button type="button" class="g" id="clcopy">複製連結</button><a class="p" id="clgo" target="_blank" rel="noopener">打開 Claude ↗</a></div><button type="button" class="x" id="clclose" aria-label="關閉">✕</button></div></div>
+  <button id="loginhint" class="ctl" type="button" hidden aria-expanded="false"><b>登入 Claude 就能跟 i<sup>s</sup> 聊天</b><span>用你自己的 Claude 帳號在 claude.ai 打開這一頁，下面就會出現對話框。第一次會先問你同不同意，聊天用的是你自己帳號的額度。登入後回到這一頁，這顆還在的話，重新整理一次或重新打開這一頁。</span></button>
   <form id="f" autocomplete="off">
     <input id="msg" placeholder="Message iˢ…" aria-label="訊息">
     <button id="send" aria-label="傳送">Send</button>
@@ -1586,7 +1602,7 @@ if (window.visualViewport){ visualViewport.addEventListener('resize', kbFit); vi
 $('msg').addEventListener('focus', () => { kbFit(); setTimeout(kbFit, 350); });
 $('msg').addEventListener('blur', () => setTimeout(kbFit, 120));
 // 鎖住畫面：只有對話區可以滑
-document.addEventListener('touchmove', e => { if (!e.target.closest('#log')) e.preventDefault(); }, {passive:false});
+document.addEventListener('touchmove', e => { if (!e.target.closest('#log, #helpbox .card, #coach .tip, #clsheet .card')) e.preventDefault(); }, {passive:false});  // ? 說明卡和引導卡內容長時也能用手指捲（Tony 2026-12-22）
 let rsT = 0, rsW = innerWidth, rsH = innerHeight;
 // 三種裝置、各有直向橫向（Tony 2026-12-22「是不是要考慮手機版、平板版、電腦版」）：同一個網站、同一份程式，依螢幕自動切版面
 //   手機：短邊 < 600；平板：可觸控且短邊 ≥ 600（iPad）；電腦：滑鼠、不能觸控且短邊 ≥ 600
@@ -2258,7 +2274,14 @@ $('help').addEventListener('click', e => { e.stopPropagation(); $('helpbox').cla
 $('helpok').addEventListener('click', () => $('helpbox').classList.remove('on'));
 $('helpagain').addEventListener('click', () => { coachWin = 0; coachSkipped = false; guide(); });
 $('cskip').addEventListener('click', e => { e.stopPropagation(); if (G.on) G.skip = true; else { coachSkipped = true; localStorage.setItem('isHome.coach', 'done'); coachOff(); } });
-$('nextstop').addEventListener('click', e => { e.stopPropagation(); demoNext = true; });
+// 下一站：手指一按下就抓住，放開時只要是從這顆按下的就算數（不會因為按在邊緣、手指稍微滑動而沒反應）
+{
+  const ns = $('nextstop'); let pid = null;
+  ns.addEventListener('pointerdown', e => { pid = e.pointerId; try { ns.setPointerCapture(e.pointerId); } catch(_) {} e.stopPropagation(); });
+  ns.addEventListener('pointerup', e => { if (pid !== e.pointerId) return; pid = null; e.stopPropagation(); demoNext = true; });
+  ns.addEventListener('pointercancel', () => { pid = null; });
+  ns.addEventListener('click', e => { e.stopPropagation(); demoNext = true; });  // 鍵盤 Enter／空白鍵
+}
 // DEMO 中換造型：留在這一站，換同一間的下一套（不離開導覽）
 function demoLook(){  // DEMO 中換造型：留在這一站，換同一間的下一套（不離開導覽）；點人物或點按鈕都可以
   const list = assets.characters.filter(c => c.room === scene.room && c.pose !== 'watch'); if (list.length < 2) return;
@@ -2418,7 +2441,7 @@ function figHit(x, y, mm){
 {
   let sx = 0, sy = 0, st = 0, on = false, target = null, figStart = false;
   let lastTouch = 0, mode = null, lp = 0, bx = 0, by = 0, d0 = 1, s0 = 1, lastFigTap = 0, oneT = 0;
-  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m, #gate, #helpbox, #livesnd, #coach button, #coach .tip, #nextstop, #demolook, #navbar, #zoomctl, #loginhint, #chatlink');
+  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m, #gate, #helpbox, #clsheet, #livesnd, #coach button, #coach .tip, #nextstop, #demolook, #navbar, #zoomctl, #loginhint, #chatlink');
   const free = () => !stage.classList.contains('kb') && !document.documentElement.classList.contains('term');
   const W = () => stage.clientWidth, H = () => stage.clientHeight;
   const clampU = () => { figUser.x = Math.max(-W() * .6, Math.min(W() * .6, figUser.x)); figUser.y = Math.max(-H() * .45, Math.min(H() * .45, figUser.y)); figUser.s = Math.max(.5, Math.min(2, figUser.s)); };
@@ -2687,9 +2710,17 @@ function tvFallback(){
   const a = $('chatlink');
   if (a && inApp){
     if (line) a.href += (a.href.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
-    a.querySelector('span').textContent = line ? '會改用手機瀏覽器打開，在那裡登入 Claude 就能聊天' : '這個 App 裡登入不了：先點右上角 ⋯ 選「用瀏覽器開啟」，再按這顆';
+    a.querySelector('span').textContent = line ? '會改用手機瀏覽器打開 Claude，登入後就在那一頁跟 iˢ 聊天' : '這個 App 裡登入不了：先點右上角 ⋯ 選「用瀏覽器開啟」，再按這顆';
   }
 }
+// 分享版聊天卡的實際高度（字多時會變兩三行）：給下一站、DEMO、縮放鈕往上讓位用
+function clFit(){
+  const a = $('chatlink'); if (!a) return;
+  const h = document.documentElement.classList.contains('share') && getComputedStyle(a).display !== 'none' ? a.offsetHeight : 44;
+  stage.style.setProperty('--clh', Math.max(44, h) + 'px');
+}
+addEventListener('resize', () => requestAnimationFrame(clFit));
+if (document.fonts?.ready) document.fonts.ready.then(clFit);
 var TVUI = {
   t:0, shown:0,
   show(){
@@ -2925,8 +2956,23 @@ function noAI(){
   if (document.documentElement.classList.contains('share')) return;
   document.documentElement.classList.add('noai'); $('msg').blur(); $('loginhint').hidden = false; ctlWake();
 }
-$('chatlink').addEventListener('click', e => e.stopPropagation());
+$('chatlink').addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); $('clgo').href = $('chatlink').href; $('clsheet').classList.add('on'); });  // 先說清楚流程再打開 Claude（Tony 2026-12-22 團隊按了直接彈回、看不出有沒有登入）
+$('clsheet').addEventListener('click', e => { e.stopPropagation(); if (e.target.id === 'clsheet' || e.target.id === 'clclose') $('clsheet').classList.remove('on'); });
+$('clgo').addEventListener('click', () => setTimeout(() => $('clsheet').classList.remove('on'), 600));
+$('clcopy').addEventListener('click', async () => {
+  const u = $('chatlink').href.replace(/[?&]openExternalBrowser=1/, ''), b = $('clcopy');
+  try { await navigator.clipboard.writeText(u); b.textContent = '已複製'; } catch(_) { window.prompt('複製這個連結，貼到瀏覽器打開：', u); }
+  setTimeout(() => { b.textContent = '複製連結'; }, 1800);
+});
 document.querySelectorAll('#bizlink').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+// 登入或同意後回到這一頁：再問一次 Claude，接得上就收起提示、放回輸入框（接不上就維持原樣，不假裝登入了）
+function aiRecheck(){
+  if (!document.documentElement.classList.contains('noai') || !window.claude?.use || aiRecheck.busy) return;
+  aiRecheck.busy = true;
+  claude.use('sample').then(s => { if (s){ sample = s; document.documentElement.classList.remove('noai'); $('loginhint').hidden = true; $('loginhint').classList.remove('open'); ctlWake(); } }).catch(() => {}).finally(() => { aiRecheck.busy = false; });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) aiRecheck(); });
+addEventListener('focus', aiRecheck);
 $('loginhint').addEventListener('click', e => { e.stopPropagation(); const b = $('loginhint'), on = !b.classList.contains('open'); b.classList.toggle('open', on); b.setAttribute('aria-expanded', on); ctlWake(); });
 async function boot(){
   const rt = await getJSON('runtime.json');
@@ -2935,6 +2981,7 @@ async function boot(){
   const tp = termParams();
   if (tp.ui === '0') document.documentElement.classList.add('term');
   const share = !window.claude?.use || !!window.IS_FORCE_SHARE; if (share) document.documentElement.classList.add('share');
+  requestAnimationFrame(clFit); setTimeout(clFit, 800);
   try { if (parent !== window) parent.postMessage({type:'is-ready'}, '*'); } catch(e) {}
   // 指定了畫面或 Demo：照指定的演，不載入舊聊天紀錄
   const term = tp.demo === '1' ? (render(), startDemo(), true) : sceneCmd(tp);
