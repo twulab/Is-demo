@@ -636,6 +636,15 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 }
 /* 對話框的工一工十工浮水印移到右上角名牌那一排，不再壓到最後一行字 */
 #say::after{top:12px;bottom:auto;right:14px;font-size:18px}
+/* 商業與補助路線（Tony 2026-12-22「照新計畫做」「只放 ? 說明卡」）：claude.ai 演示頁的 ? 使用說明裡一排連結；分析網站只有 Tony 打得開，主畫面不放；分享版不放 */
+#bizlink{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:11px 14px 11px 16px;border-radius:16px;text-decoration:none;color:#f6ede2;
+  border:1px solid transparent;background:var(--glass-spec) padding-box,var(--glass-tint2) padding-box,var(--rim-gold) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.28)}
+#bizlink span{display:flex;flex-direction:column;gap:3px;text-align:left}
+#bizlink b{font:600 14.5px/1.3 "Noto Sans TC",sans-serif;letter-spacing:.06em;color:#f6e6c4}
+#bizlink em{font:normal 400 11.5px/1.4 "Noto Sans TC",sans-serif;color:#c9bcae}
+#bizlink svg{flex:0 0 auto;width:18px;height:18px;color:#e6cd94}
+#bizlink:active{filter:brightness(1.15)}
+.share #bizlink{display:none}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#181210">
@@ -692,6 +701,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg></i><div><b>會動的畫面</b><span>看到發光的圈圈點一下播放；左上的靜音鈕點一下開聲音</span></div></li>
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
+      <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -2780,6 +2790,7 @@ function noAI(){
   document.documentElement.classList.add('noai'); $('msg').blur(); $('loginhint').hidden = false; ctlWake();
 }
 $('chatlink').addEventListener('click', e => e.stopPropagation());
+document.querySelectorAll('#bizlink').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
 $('loginhint').addEventListener('click', e => { e.stopPropagation(); const b = $('loginhint'), on = !b.classList.contains('open'); b.classList.toggle('open', on); b.setAttribute('aria-expanded', on); ctlWake(); });
 async function boot(){
   const rt = await getJSON('runtime.json');
