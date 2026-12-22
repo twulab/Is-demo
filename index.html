@@ -273,7 +273,7 @@ header{transition:opacity .3s}
 .tvkb #fig{opacity:.28}
 /* 手機橫屏（規則第 60 條）：人物在左欄、對話在右欄；電視開著時電視在右欄、輸入框在左欄最上面、人物在它下面；
    打字時輸入框仍在可見區中間以上（iPhone 不推頁），電視縮到鍵盤上方完整看得到 */
-@media (orientation: landscape) and (max-height: 560px){
+@media (orientation: landscape) and (min-aspect-ratio: 5/4){
   #stage{max-width:none}
   #fig,.cam-close #fig,.cam-wide #fig,.wideimg #fig,.cutimg #fig,.cutimg.cam-close #fig{left:0;right:auto;width:44%;height:calc(100% - 46px);bottom:0}
   .flip #fig,.flip.cam-close #fig,.flip.cam-wide #fig{left:auto;right:0}
@@ -453,6 +453,68 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 .ctl{transition:opacity 1s ease}
 .ctl.idle{opacity:.14}
 .coaching .ctl.idle{opacity:1}
+@media (orientation: landscape) and (min-aspect-ratio: 5/4){
+  /* 橫屏版（Tony 2026-12-22「iˢ Home 也做橫屏」）：手機、平板、電腦橫放都用；按鈕避開瀏海和圓角（safe-area） */
+  header{padding-left:calc(env(safe-area-inset-left) + 16px);padding-right:calc(env(safe-area-inset-right) + 16px)}
+  form{right:calc(env(safe-area-inset-right) + 10px)}
+  #navbar{left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 10px)}
+  #nextstop{left:calc(env(safe-area-inset-left) + 12px);right:auto;width:calc(44% - 24px);min-width:200px;bottom:calc(env(safe-area-inset-bottom) + 10px)}  /* DEMO 中「房間／造型」按鈕藏起來，下一站放左下角 */
+  #demo{right:calc(env(safe-area-inset-right) + 12px)}
+  #zoomctl{flex-direction:row;align-items:flex-start;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 118px);bottom:auto}
+  #snd{right:calc(env(safe-area-inset-right) + 12px)}
+  #livesnd{left:calc(env(safe-area-inset-left) + 12px)}
+  #pwrs{left:46%;right:0}
+}
+/* 演示頁沒登入 Claude（或沒同意）時：輸入框換成一行登入引導（Tony 2026-12-22）；分享版沒有 Claude，不顯示 */
+#loginhint{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:40px;padding:9px 16px;border-radius:22px;color:#f4ebe1;text-align:center;background:linear-gradient(180deg,rgba(40,32,27,.62),rgba(14,10,8,.62));border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.32);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+#loginhint[hidden]{display:none}
+#loginhint b{font:600 14px/1.3 "Noto Sans TC",sans-serif;letter-spacing:.05em}
+#loginhint b sup{color:#E32629;font-size:.62em}
+#loginhint span{display:none;font:400 12.5px/1.6 "Noto Sans TC",sans-serif;color:#e4d7ca}
+#loginhint.open span{display:block}
+.noai #f{display:none!important}
+.noai #pwrs{display:flex}
+.share #loginhint{display:none!important}
+@media (orientation: landscape) and (min-aspect-ratio: 5/4){#loginhint{left:calc(46% + 10px);right:calc(env(safe-area-inset-right) + 10px)}}
+/* ===== 高級按鈕質感（Tony 2026-12-22「所有按鈕都加金屬感、高級或透明玻璃感」）=====
+   煙燻玻璃本體＋香檳金屬細邊；點亮狀態是拉絲銀／拋光香檳金；下一站是紅寶石玻璃。只用一層輕陰影，顧手機效能。 */
+:root{
+  --rim-gold:linear-gradient(135deg,#fff4d6 0%,#b8975a 22%,#fffaf0 44%,#8c7448 63%,#f1dfb0 82%,#a58a55 100%);
+  --rim-silver:linear-gradient(135deg,#ffffff 0%,#9aa1a9 24%,#f6f7f9 48%,#7d848c 70%,#e8ebee 100%);
+  --glass-hi:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05) 46%,rgba(0,0,0,.06) 54%,rgba(0,0,0,.20));
+  --glass-tint:linear-gradient(rgba(22,17,14,.46),rgba(22,17,14,.46));
+}
+.chip,#help,#tvbtn,#navbar .seg,#zoomctl .zg,#loginhint,#livesnd,#demolook,#helpbox .hb .g,#coach button.g,#coach button:not(.p),#tv .tvbar button{
+  border:1px solid transparent!important;
+  background:var(--glass-hi) padding-box,var(--glass-tint) padding-box,var(--rim-gold) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.28),0 4px 12px rgba(0,0,0,.26)!important;
+  color:#f6ede2;
+}
+#zoomctl button{border:1px solid transparent!important;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 50%,rgba(0,0,0,.14)) padding-box,linear-gradient(rgba(22,17,14,.3),rgba(22,17,14,.3)) padding-box,var(--rim-silver) border-box!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
+#bgslide .vk{background:radial-gradient(circle at 35% 30%,#fff 0%,#e6e9ec 35%,#9aa1a9 75%,#cfd3d8 100%);border:1px solid rgba(255,255,255,.9)}
+/* 點亮：拋光香檳金 */
+#tvbtn.chip.on,#helpbox .hb .p,#coach button.p{
+  color:#2a1c08!important;border:1px solid transparent!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 48%) padding-box,linear-gradient(180deg,#fbeccb,#e0bd74 52%,#caa155) padding-box,var(--rim-gold) border-box!important;
+  box-shadow:inset 0 1px 0 #fff8e6,inset 0 -1px 0 rgba(90,60,10,.35),0 4px 14px rgba(200,160,80,.32)!important;
+}
+/* DEMO：OFF 黑色玻璃＋銀邊，ON 拉絲銀 */
+#demo.chip{border:1px solid transparent!important;color:#f2f2f2;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.02) 46%,rgba(0,0,0,0) 54%) padding-box,linear-gradient(180deg,#1d1d20,#050506) padding-box,var(--rim-silver) border-box!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(0,0,0,.4)!important}
+#demo.chip.on{color:#16181b;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,rgba(0,0,0,.035) 1px 2px) padding-box,linear-gradient(180deg,#fdfdfe 0%,#dadee2 45%,#b0b6bd 70%,#eef1f3 100%) padding-box,var(--rim-silver) border-box!important;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.18),0 4px 14px rgba(200,206,214,.35)!important}
+/* 下一站：紅寶石玻璃＋金屬邊，白字；一道光慢慢掃過 */
+#nextstop{
+  color:#fff!important;border:1px solid transparent!important;text-shadow:0 1px 1px rgba(60,0,8,.55);
+  background:linear-gradient(110deg,transparent 38%,rgba(255,255,255,.38) 50%,transparent 62%) padding-box,linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.06) 46%,rgba(0,0,0,0) 54%) padding-box,linear-gradient(180deg,#ff4b5a,#d3152b 50%,#9c0c1d 51%,#c71a2e) padding-box,var(--rim-gold) border-box!important;
+  background-size:260% 100%,100% 100%,100% 100%,100% 100%!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(60,0,8,.4),0 6px 16px rgba(140,0,15,.32)!important;
+  animation:nssheen 3.2s ease-in-out infinite!important;
+}
+@keyframes nssheen{0%,55%{background-position:130% 0,0 0,0 0,0 0}100%{background-position:-130% 0,0 0,0 0,0 0}}
+/* 傳送：蒂芬妮藍玻璃＋銀邊 */
+#send{border:1px solid transparent!important;color:#062a28;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 50%) padding-box,linear-gradient(180deg,#a9ece5,#6fcfc5 55%,#53b9ae) padding-box,var(--rim-silver) border-box!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 12px rgba(0,0,0,.25)!important}
+/* 按下去：光澤變亮、像壓進去 */
+.chip:active,#help:active,#tvbtn:active,#navbar .seg button:active,#zoomctl button:active,#loginhint:active,#nextstop:active,#send:active,#helpbox .hb button:active,#coach button:active,#demo:active{filter:brightness(1.16) saturate(1.05)}
+@media (prefers-reduced-motion:reduce){#nextstop{animation:none!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#181210">
@@ -520,6 +582,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
   </div>
   <div id="tvwb"></div>
   <div id="chat"><div id="more">↑ Scroll for more</div><div id="log" aria-live="polite"></div></div>
+  <button id="loginhint" class="ctl" type="button" hidden aria-expanded="false"><b>登入 Claude 就能跟 i<sup>s</sup> 聊天</b><span>用你自己的 Claude 帳號在 claude.ai 打開這一頁，下面就會出現對話框。第一次會先問你同不同意，聊天用的是你自己帳號的額度。</span></button>
   <form id="f" autocomplete="off">
     <input id="msg" placeholder="Message iˢ…" aria-label="訊息">
     <button id="send" aria-label="傳送">Send</button>
@@ -716,7 +779,7 @@ function placeSay(initial){
   // 電視被拖走後不再假設它在哪：泡泡只要避開輸入框，候選位置再扣掉跟電視重疊的
   const top0 = (tvSide || tvMoved) ? fB + 8 : tvOn ? Math.max(tb.t + tb.h, fB) + 8 : $('scene').getBoundingClientRect().bottom - s.top + 10;
   const ch = $('chat'), chR = ch.getBoundingClientRect();
-  const land = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+  const land = matchMedia('(orientation: landscape) and (min-aspect-ratio: 5/4)').matches;
   let limB = land ? H - 10 : H - 70;
   if (chR.height > 0 && getComputedStyle(ch).visibility !== 'hidden' && chR.left - s.left < f.r) limB = Math.min(limB, chR.top - s.top - 8);
   const maxW = Math.min(W * (land ? .46 : .64), edgeR - 10), minW2 = land ? 140 : minW;
@@ -844,7 +907,7 @@ async function render(){
   tvSetMode(); paintBg();
 }
 // 背景：一般版，或電視開著且這個空間有電視牆版時用電視牆版（規則第 64 條）
-const isLand = () => matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+const isLand = () => matchMedia('(orientation: landscape) and (min-aspect-ratio: 5/4)').matches;
 function bgFor(room){ return assets.backgrounds.find(b => b.room === room && b.variant === 'live' && b.quad && (b.video || genOn(b))) || assets.backgrounds.find(b => b.room === room && !b.variant); }
 function wallFor(room){
   const L = assets.backgrounds.filter(b => b.room === room && b.variant === 'tv' && b.screen && b.size);
@@ -857,7 +920,7 @@ async function paintBg(){
   const t = ++bgToken, a = bgAssetNow(), bg = $('bg');
   if (!a){ if (bg.dataset.src !== 'none'){ bg.textContent = ''; bg.dataset.src = 'none'; } tvWallFit(); return; }  // 沒有背景圖：用舞台底色
   if (bg.dataset.src !== a.file){
-    const b = await loadImg(a.file); if (t !== bgToken) return;
+    const b = await loadImg(animOn(a) ? a.anim.src : a.file); if (t !== bgToken) return;  // 程式動畫的房間：底圖用完整原圖（窗戶不挖空），動畫還沒出來也不會破洞
     const i = b.cloneNode(); i.alt = home.rooms.find(x => x.id === a.room)?.name || '';
     if (a.variant === 'live' && animOn(a)){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(i, liveLayer(a)); bg.append(w); liveFit(w, a); }  // 程式動畫蓋在圖上面；第二個窗戶也在同一張動畫裡
     else if (a.variant === 'live'){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(liveLayer(a)); (a.extra || []).forEach(e => w.append(liveLayer({...a, ...e}, true))); w.append(i); bg.append(w); liveFit(w, a); }
@@ -907,10 +970,18 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform sampler2D img; uniform sampler2D msk; uniform vec2 res; uniform float t; uniform float hz; uniform float petals;
+uniform sampler2D img; uniform sampler2D msk; uniform vec2 res; uniform float t; uniform float hz; uniform float petals; uniform float motes; uniform vec4 st0; uniform vec4 st1;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h1(i), h1(i + vec2(1.0, 0.0)), f.x), mix(h1(i + vec2(0.0, 1.0)), h1(i + vec2(1.0, 1.0)), f.x), f.y); }
+// 蒸氣：從 s.xy 往上飄，s.z 是高度（畫面比例），s.w 開關
+float steam(vec2 uv, vec4 s, float asp){
+  if (s.w < 0.5) return 0.0;
+  vec2 q = uv - s.xy; q.x *= asp; float v = -q.y / s.z; if (v < 0.0 || v > 1.0) return 0.0;
+  float wob = sin(v * 6.0 - t * 1.5 + s.x * 20.0) * 0.15 * s.z * v; float wd = s.z * (0.10 + 0.35 * v);
+  float dx = abs(q.x - wob) / wd;
+  return (1.0 - smoothstep(0.3, 1.0, dx)) * smoothstep(0.0, 0.15, v) * (1.0 - smoothstep(0.55, 1.0, v)) * (0.45 + 0.55 * n2(vec2(q.x / s.z * 4.0, v * 3.0 - t * 0.9)));
+}
 void main(){
   vec2 uv = gl_FragCoord.xy / res; uv.y = 1.0 - uv.y;
   float w = texture2D(msk, uv).r;
@@ -936,8 +1007,34 @@ void main(){
     float s = n2(uv * vec2(5.0, 9.0) + vec2(t * 0.07, t * 0.03)) * 0.65 + n2(uv * vec2(13.0, 22.0) - vec2(t * 0.11, 0.0)) * 0.35;
     c *= 1.0 + fl * b * (s - 0.5) * 0.22;
   }
+  float asp = res.x / res.y;
+  // 燈光：暖色燈具和燈帶慢慢呼吸，旁邊帶一點柔光
+  float hl = smoothstep(0.84, 0.98, lum) * (1.0 - w) * step(c0.b, c0.r);
+  vec2 o = vec2(0.012 / asp, 0.012); float halo = 0.0;
+  halo += smoothstep(0.84, 1.0, dot(texture2D(img, uv + vec2(o.x, 0.0)).rgb, vec3(0.333)));
+  halo += smoothstep(0.84, 1.0, dot(texture2D(img, uv - vec2(o.x, 0.0)).rgb, vec3(0.333)));
+  halo += smoothstep(0.84, 1.0, dot(texture2D(img, uv + vec2(0.0, o.y)).rgb, vec3(0.333)));
+  halo += smoothstep(0.84, 1.0, dot(texture2D(img, uv - vec2(0.0, o.y)).rgb, vec3(0.333)));
+  float pulse = 0.5 + 0.5 * sin(t * 1.1 + n2(uv * 4.0) * 6.2831);
+  c += vec3(1.0, 0.82, 0.55) * (hl * 0.05 + halo * (1.0 - w) * 0.018) * pulse;
+  // 陽光裡的浮塵：亮的地方才看得到，慢慢飄
+  if (motes > 0.5){
+    for (int k = 0; k < 16; k++){
+      float fk = float(k);
+      float mx2 = fract(h1(vec2(fk, 5.0)) + sin(t * 0.2 + fk) * 0.015 + t * 0.003 * (h1(vec2(fk, 6.0)) - 0.5));
+      float my = 0.12 + fract(h1(vec2(fk, 7.0)) - t * 0.005 * (0.5 + h1(vec2(fk, 8.0)))) * 0.6;
+      vec2 dp = (uv - vec2(mx2, my)) * res; float rr = 1.2 + h1(vec2(fk, 9.0)) * 1.2;
+      float d2 = dot(dp, dp);
+      if (d2 < 36.0){  // 只算浮塵附近幾個像素，省電
+        float e = exp(-d2 / (rr * rr)); float tw = 0.6 + 0.4 * sin(t * 2.0 + fk * 3.0);
+        float lit = smoothstep(0.5, 0.9, dot(texture2D(img, vec2(mx2, my)).rgb, vec3(0.333)));
+        c += vec3(1.0, 0.93, 0.78) * e * 0.45 * tw * lit;
+      }
+    }
+  }
+  float sm = steam(uv, st0, asp) + steam(uv, st1, asp);
+  if (sm > 0.0) c = mix(c, vec3(1.0, 0.98, 0.95), clamp(sm, 0.0, 1.0) * 0.42);
   if (petals > 0.5){
-    float asp = res.x / res.y;
     for (int k = 0; k < 14; k++){
       float fk = float(k); float sp = 0.025 + h1(vec2(fk, 2.0)) * 0.03;
       float y = fract(h1(vec2(fk, 3.0)) + t * sp); float x = fract(h1(vec2(fk, 1.0)) + sin(t * 0.5 + fk) * 0.04 + y * 0.12);
@@ -958,7 +1055,8 @@ function animCanvas(a){
   gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
   const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(pr, n);
-  gl.uniform1i(U('img'), 0); gl.uniform1i(U('msk'), 1); gl.uniform1f(U('hz'), a.anim.hz ?? .4); gl.uniform1f(U('petals'), a.anim.petals ? 1 : 0);
+  gl.uniform1i(U('img'), 0); gl.uniform1i(U('msk'), 1); gl.uniform1f(U('hz'), a.anim.hz ?? .4); gl.uniform1f(U('petals'), a.anim.petals ? 1 : 0); gl.uniform1f(U('motes'), a.anim.motes ? 1 : 0);
+  const st = a.anim.steam || []; [U('st0'), U('st1')].forEach((u, i) => { const s = st[i]; gl.uniform4f(u, s ? s[0] : 0, s ? s[1] : 0, s ? s[2] : .05, s ? 1 : 0); });
   const uRes = U('res'), uT = U('t');
   const tex = (unit, src) => new Promise(res => { const im = new Image(); im.onload = () => { try {
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -1073,7 +1171,7 @@ function bgCover(a){
   const W = stage.clientWidth, H = stage.clientHeight, nw = a.size[0], nh = a.size[1];
   const s = Math.max(W / nw, H / nh), dw = nw * s, dh = nh * s, x0 = (W - dw) / 2;
   let y0 = (H - dh) / 2;
-  const fy = a.floor ? null : a.quad ? (Math.min(...a.quad.map(p => p[1])) + Math.max(...a.quad.map(p => p[1]))) / 2 : a.screen ? (a.screen[1] + a.screen[3]) / 2 : null;
+  const fy = a.floor ? null : a.quad ? (Math.min(...a.quad.map(p => p[1])) + Math.max(...a.quad.map(p => p[1]))) / 2 : a.screen ? (a.screen[1] + a.screen[3]) / 2 : (a.persp?.hz ?? null);  // 橫屏：沒有會動畫面的房間以地平線為中心，看得到房間而不是一大片地板
   if (fy !== null && dh > H + 1 && isLand()) y0 = Math.min(0, Math.max(H - dh, H * .5 - fy * dh));
   return {W, H, s, dw, dh, x0, y0, py: dh > H + 1 ? y0 / (H - dh) * 100 : 50};
 }
@@ -1140,7 +1238,7 @@ function avoidFace(img, f){
   // 打字模式：把臉移到畫面上方，只露上半身（規則第 47 條）
   let ty = 0, sc = 1, tx0 = 0;
   // 手機橫屏（第 3 版規則第 62 條）：人物放大成上半身，臉約佔畫面高度 15%，頭頂放在標題列（或輸入框）下方
-  const land = matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
+  const land = matchMedia('(orientation: landscape) and (min-aspect-ratio: 5/4)').matches;
   if (land){
     const sr = stage.getBoundingClientRect(), fr = fig.getBoundingClientRect(), fh = face.b - face.t;
     sc = Math.max(1, Math.min(2.2, sr.height * .15 / fh));
@@ -1218,11 +1316,19 @@ function avoidFace(img, f){
     }
   }
   let tx = slide + wallX;
-  if (!document.documentElement.classList.contains('tvkb') && !(face.b < c.top || face.t > c.bottom)){  // 電視＋打字時人物淡在後面，不用閃開（規則第 76 條）
+  const keepIn = () => {  // 臉（含頭髮）一定留在畫面裡（Tony 2026-12-22：和室 DEMO 人物被推到左邊、臉被切掉）
+    if (land || stage.classList.contains('kb')) return;
+    const sr = stage.getBoundingClientRect(), fw = face.r - face.l, ex = tx - slide - wallX;
+    const L = face.l + ex - fw * .6, R = face.r + ex + fw * .6;
+    if (L < sr.left + 4) tx += sr.left + 4 - L; else if (R > sr.right - 4) tx -= R - (sr.right - 4);
+  };
+  // 對話紀錄只在往上捲時看得到（Tony 2026-12-22），平常和 DEMO 中不用為了它把人物推開
+  if (stage.classList.contains('reading') && !document.documentElement.classList.contains('tvkb') && !(face.b < c.top || face.t > c.bottom)){  // 電視＋打字時人物淡在後面，不用閃開（規則第 76 條）
     const flip = stage.classList.contains('flip');
     const over = flip ? (c.right + 8 - face.l) : (face.r + 8 - c.left);
     if (over > 0) tx += flip ? over : -over;
   }
+  keepIn();
   if (shrink !== 1){ fig.style.transformOrigin = perspOn ? (stage.classList.contains('flip') ? '100% 100%' : '0 100%') : '50% 100%'; fig.style.transform = `translate(${tx}px,${ty}px) scale(${shrink.toFixed(3)})`; }
   else if (sc !== 1){ fig.style.transformOrigin = '0 0'; fig.style.transform = `translate(${tx0 + tx}px,${ty}px) scale(${sc.toFixed(3)})`; }
   else if (tx || ty) fig.style.transform = `translate(${tx}px,${ty}px)`;
@@ -1234,7 +1340,7 @@ function avoidFace(img, f){
 // 人物露出頭和上半身，右邊對話區自己捲動，整個畫面鎖住不跟著鍵盤跑。
 // 不靠偵測鍵盤高度：內嵌在 App 裡時鍵盤是直接蓋上來的，量不到。
 const touch = matchMedia('(pointer: coarse)');
-const LAND = matchMedia('(orientation: landscape) and (max-height: 560px)');  // 手機橫屏（規則第 60 條）
+const LAND = matchMedia('(orientation: landscape) and (min-aspect-ratio: 5/4)');  // 手機橫屏（規則第 60 條）
 LAND.addEventListener?.('change', () => { if (document.activeElement === $('msg')) $('msg').blur(); setTimeout(() => { kbFit(); if (typeof tvDock === 'function') tvDock(); render(); }, 300); });
 let baseH = innerHeight, baseW = innerWidth;
 function tvKb(kb, h){
@@ -1383,15 +1489,15 @@ const DEMO = [
   ['garden','water','s19','平常我也會幫花草澆水。','走，去車庫看看。'],
   ['garage','trip','s23','車庫停著電動車，週末想出去走走，我隨時出發。','平日上班的話……'],
   ['garage','keys','w01','鑰匙我已經拿好了，送你去開會。','我們從車庫下樓，去健身房。'],
-  ['gym','hip','l89','回到室內，這是健身房，左邊玻璃外是竹林。','先熱身，再拉筋。'],
+  ['gym','hip','l89','回到室內，這是健身房，器材都在這裡。','先熱身，再拉筋。'],
   ['gym','lunge','l89','弓箭步伸展，保持行動，思考更有能量。','熱身好了，跑一下。'],
   ['gym','jog','l82','跑幾公里、流點汗，最舒服。','運動完，去隔壁遊戲間放鬆。'],
   ['game','music','m01','遊戲間，戴上耳機聽音樂、打電動。','旁邊是我最常待的電腦室。'],
   ['computer','ok','tactical','地下室的電腦室，聊程式、系統和 AI 就來這裡。','想動手做東西，就去工具間。'],
-  ['workshop','drill','c05','工具間，窗外就是花園，動手做原型、修東西，我也很在行。','我們上二樓，去書房。'],
+  ['workshop','drill','c05','工具間，動手做原型、修東西，我也很在行。','我們上二樓，去書房。'],
   ['study','tablet','w01','二樓書房是我工作的地方。','來，一起看一下資料。'],
   ['study','folder','w01','討論工程、規劃專案，資料我都準備好了。','工作累了，去和室喝杯茶。'],
-  ['washitsu','pourtea','c17','和室，泡一壺茶，看著窗外的庭院，安靜下來聊聊心事。','換個心情，換件和服。'],
+  ['washitsu','pourtea','c17','和室，泡一壺茶，安靜下來聊聊心事。','換個心情，換件和服。'],
   ['washitsu','fan','c26','換上和服，陪你感受日式的優雅。','接下來，去看客房。'],
   ['guest','towels','h01','客房，朋友來訪前，我會先把房間準備好。','旁邊是洗衣房。'],
   ['laundry','basket','h01','洗衣房，家裡的大小事我也會幫忙打理。','接下來，去我的更衣間。'],
@@ -1399,7 +1505,7 @@ const DEMO = [
   ['closet','earring','w02','戴上耳環，晚宴就準備好了。','也去看看你的更衣間吧。'],
   ['his_closet','tie','n02','隔壁是你的更衣間，要出門赴約，我幫你挑領帶。','等我換件衣服。'],
   ['his_closet','wait','c08','換好晚禮服，等你一起出門。','一天結束，去主浴室放鬆。'],
-  ['master_bath','hairtwirl','l01','主浴室，窗外剛好是夕陽，泡個澡，把一天的疲勞洗掉。','最後，我們去主臥室。'],
+  ['master_bath','hairtwirl','l01','主浴室，熱水放好了，泡個澡，把一天的疲勞洗掉。','最後，我們去主臥室。'],
   ['master','pillow','l01','主臥室，換上睡衣，抱著枕頭聊到睡著。','今天的導覽，就到這裡囉。'],
   ['master','goodnight','l01','這就是 iˢ Home，想聊什麼，隨時找我。晚安！']
 ];
@@ -1571,12 +1677,12 @@ const DEMO_FX = [  // DEMO 從頭到尾同一個角色：黑色商務西裝 iˢ�
   ['living','ipadpresent','c02','挑高客廳，牆上的電視隨時陪你看影片。','走，到外面的泳池。'],
   ['pool','pointright','c02','戶外泳池，你看，水面跟著光一起晃動。','我在池邊多待一下。'],
   ['pool','hiphand','c02','傍晚的風很舒服，點一下水面會起漣漪。','回到室內，去健身房。'],
-  ['gym','presentleft','c02','健身房，左邊玻璃外就是竹林。','隔壁是遊戲間。'],
+  ['gym','presentleft','c02','健身房，器材和瑜伽墊都準備好了，想動一動隨時來。','隔壁是遊戲間。'],
   ['game','armjacket','c02','遊戲間，電視打電動、聽音樂都可以。','想動手做東西，就去工具間。'],
-  ['workshop','shoulderjacket','c02','工具間，落地窗外是竹林，高窗看得到天空。','我們上樓，去和室喝杯茶。'],
-  ['washitsu','skirtpresent','c02s','和室，泡一壺茶，看著窗外的庭院。','一天結束，去主浴室放鬆。'],
-  ['master_bath','robeclasp','robe2','主浴室，換上浴袍，左邊窗外剛好是夕陽。','最後，我們去主臥室。'],
-  ['master','robepresent','robe2','主臥室，窗外的景色陪你慢慢入睡。','今天的導覽，就到這裡囉。'],
+  ['workshop','shoulderjacket','c02','工具間，做原型、修東西都在這裡動手。','我們上樓，去和室喝杯茶。'],
+  ['washitsu','skirtpresent','c02s','和室，茶剛泡好，坐下來慢慢聊。','一天結束，去主浴室放鬆。'],
+  ['master_bath','robeclasp','robe2','主浴室，熱水放好了，換上浴袍泡個澡。','最後，我們去主臥室。'],
+  ['master','robepresent','robe2','主臥室，一天在這裡安靜結束。','今天的導覽，就到這裡囉。'],
   ['master','wave','c02','這就是 iˢ Home，想聊什麼，隨時找我。晚安！']
 ];
 // 每個房間 iˢ 會說的話（Tony 2026-12-22「換場景台詞要跟著換，點人物就像遊戲會說話」）：換房間時說第一句，點人物輪著說
@@ -1587,17 +1693,17 @@ const ROOM_TALK = {
   bar: ['吧台區，晚上來一杯剛剛好。', '想喝點什麼？我推薦一杯不含酒精的。', '這裡的燈光是我最喜歡的。'],
   closet: ['我的更衣間，衣服都在這裡。', '今天想看我穿哪一套？按「造型」試試看。', '每一套我都有搭配好的鞋子。'],
   his_closet: ['男主人的更衣間，西裝和領帶都在這裡。', '要開會的話，我幫你挑一條領帶。', '手錶放在中間的展示櫃。'],
-  master: ['主臥室，窗外的景色會慢慢變暗。', '累了就早點休息吧。', '明天的行程我已經幫你排好了。'],
-  master_bath: ['主浴室，窗外剛好是夕陽。', '泡個澡，把一天的疲勞洗掉。', '浴缸旁邊的窗戶看得到花園。'],
+  master: ['主臥室，一天在這裡安靜結束。', '累了就早點休息吧。', '明天的行程我已經幫你排好了。'],
+  master_bath: ['主浴室，熱水已經放好了。', '泡個澡，把一天的疲勞洗掉。', '毛巾和浴袍都幫你準備好了。'],
   study: ['書房，安靜做事的地方。', '要不要我幫你整理一下今天的筆記？', '這面書牆是我最常待的地方。'],
   computer: ['電腦室，工作都在這裡處理。', '螢幕上的報價系統隨時可以打開。', '要開視訊會議的話，這裡收音最好。'],
-  workshop: ['工具間，落地窗外是竹林。', '高窗看得到天空，雲一直在跑。', '想動手做東西，工具都在牆上。'],
-  washitsu: ['和室，泡一壺茶慢慢喝。', '窗外的庭院一年四季都不一樣。', '坐下來，我陪你聊一下。'],
+  workshop: ['工具間，做原型、修東西都在這裡動手。', '3D 印表機和電鑽都準備好了。', '想動手做東西，工具都在牆上。'],
+  washitsu: ['和室，泡一壺茶慢慢喝。', '進來記得脫鞋，榻榻米很舒服。', '坐下來，我陪你聊一下。'],
   guest: ['客房已經整理好了。', '朋友來住的話，毛巾在床尾。', '這間的晨光很溫柔。'],
   garage: ['車庫，準備出門了嗎？', '車鑰匙在我這裡。', '今天的路況我幫你看過了。'],
   laundry: ['洗衣房，衣服交給我。', '洗好的衣服我都摺好放在籃子裡。', '這裡乾淨得連自己都想住進來。'],
   game: ['遊戲間，電視打電動、聽音樂都可以。', '要不要來一場撞球？', '累了就窩在皮沙發上。'],
-  gym: ['健身房，左邊玻璃外就是竹林。', '今天想練哪裡？我陪你。', '流汗之後記得補充水分。'],
+  gym: ['健身房，器材和瑜伽墊都準備好了。', '今天想練哪裡？我陪你。', '流汗之後記得補充水分。'],
   garden: ['花園，櫻花開的時候最漂亮。', '沿著步道走一圈剛剛好。', '這裡的空氣特別好。'],
   pool: ['戶外泳池，點一下水面會起漣漪。', '傍晚的風很舒服。', '游完泳我們去喝點東西。']
 };
@@ -2033,7 +2139,7 @@ function figHit(x, y, mm){
 {
   let sx = 0, sy = 0, st = 0, on = false, target = null, figStart = false;
   let lastTouch = 0, mode = null, lp = 0, bx = 0, by = 0, d0 = 1, s0 = 1, lastFigTap = 0, oneT = 0;
-  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m, #gate, #helpbox, #livesnd, #coach button, #nextstop, #demolook, #navbar, #zoomctl');
+  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m, #gate, #helpbox, #livesnd, #coach button, #nextstop, #demolook, #navbar, #zoomctl, #loginhint');
   const free = () => !stage.classList.contains('kb') && !document.documentElement.classList.contains('term');
   const W = () => stage.clientWidth, H = () => stage.clientHeight;
   const clampU = () => { figUser.x = Math.max(-W() * .6, Math.min(W() * .6, figUser.x)); figUser.y = Math.max(-H() * .45, Math.min(H() * .45, figUser.y)); figUser.s = Math.max(.5, Math.min(2, figUser.s)); };
@@ -2435,7 +2541,7 @@ async function send(text){
   } catch(e){
     t.remove();
     const why = e?.code === 'rate_limited' ? '目前請求太頻繁，請稍等一下再傳。'
-      : e?.code === 'not_granted' ? '你還沒有同意讓這頁使用 Claude，所以 iˢ 不能回話。'
+      : e?.code === 'not_granted' ? (noAI(), '你還沒有同意讓這頁使用 Claude，所以 iˢ 不能回話。')
       : '連線失敗，iˢ 沒有收到這句話。';
     addMsg('sys', why);
   }
@@ -2510,6 +2616,12 @@ window.addEventListener('message', e => {
   else if (d.type === 'is-demo') d.on === false ? stopDemo(false) : startDemo();
 });
 
+// 沒有 Claude 可用（沒登入、沒同意或這個檢視不支援）：藏輸入框，顯示「登入 Claude 就能跟 iˢ 聊天」，點一下看說明
+function noAI(){
+  if (document.documentElement.classList.contains('share')) return;
+  document.documentElement.classList.add('noai'); $('msg').blur(); $('loginhint').hidden = false; ctlWake();
+}
+$('loginhint').addEventListener('click', e => { e.stopPropagation(); const b = $('loginhint'), on = !b.classList.contains('open'); b.classList.toggle('open', on); b.setAttribute('aria-expanded', on); ctlWake(); });
 async function boot(){
   const rt = await getJSON('runtime.json');
   const [h, a] = rt ? [rt.home, rt.assets] : await Promise.all([getJSON('home.json'), getJSON('assets.json')]);
@@ -2528,7 +2640,7 @@ async function boot(){
   }
   if (!term){ render(); addMsg('is', '歡迎來到 iˢ Home！我是 iˢ。\n按下中間的開關，我帶你參觀。'); addMsg('sys', 'Tip · Arrows change room & look · Tap iˢ to talk · TV for videos'); }  // 開場頁固定說歡迎、引導按開關（Tony 2026-12-22）
   if (window.claude?.use){
-    claude.use('sample').then(s => { sample = s; });
+    claude.use('sample').then(s => { sample = s; if (!s) noAI(); });
     Promise.all([claude.use('db'), claude.use('user')]).then(async ([db, user]) => {
       if (db && user){ try { const id = await user.id(); if (id) store = {db, path:'data/users/' + id}; } catch(e) {} }
       if (!term) loadHistory();
