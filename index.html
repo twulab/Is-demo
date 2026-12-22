@@ -495,7 +495,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
   --glass-hi:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05) 46%,rgba(0,0,0,.06) 54%,rgba(0,0,0,.20));
   --glass-tint:linear-gradient(rgba(22,17,14,.46),rgba(22,17,14,.46));
 }
-.chip,#help,#tvbtn,#navbar .seg,#zoomctl .zg,#loginhint,#livesnd,#demolook,#helpbox .hb .g,#coach button.g,#coach button:not(.p),#tv .tvbar button{
+.chip,#help,#tvbtn,#navbar .seg,#zoomctl .zg,#loginhint,#chatlink,#livesnd,#demolook,#helpbox .hb .g,#coach button.g,#coach button:not(.p),#tv .tvbar button{
   border:1px solid transparent!important;
   background:var(--glass-hi) padding-box,var(--glass-tint) padding-box,var(--rim-gold) border-box!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(0,0,0,.28),0 4px 12px rgba(0,0,0,.26)!important;
@@ -524,8 +524,25 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 /* 傳送：蒂芬妮藍玻璃＋銀邊 */
 #send{border:1px solid transparent!important;color:#062a28;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 50%) padding-box,linear-gradient(180deg,#a9ece5,#6fcfc5 55%,#53b9ae) padding-box,var(--rim-silver) border-box!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 12px rgba(0,0,0,.25)!important}
 /* 按下去：光澤變亮、像壓進去 */
-.chip:active,#help:active,#tvbtn:active,#navbar .seg button:active,#zoomctl button:active,#loginhint:active,#nextstop:active,#send:active,#helpbox .hb button:active,#coach button:active,#demo:active{filter:brightness(1.16) saturate(1.05)}
+.chip:active,#help:active,#tvbtn:active,#navbar .seg button:active,#zoomctl button:active,#loginhint:active,#chatlink:active,#nextstop:active,#send:active,#helpbox .hb button:active,#coach button:active,#demo:active{filter:brightness(1.16) saturate(1.05)}
 @media (prefers-reduced-motion:reduce){#nextstop{animation:none!important}}
+/* 分享版的聊天入口（Tony 2026-12-22「在聊天時客人要客製化聊天，出一個要登入claude的超連結按鈕」）：放在原本對話框的位置，點了開新分頁到 claude.ai 的「工一工十工｜iˢ Home」，客人登入自己的 Claude 就能聊；閒置淡出；claude.ai 版本不顯示 */
+#chatlink{display:none}
+.share #chatlink{display:flex;flex-direction:column;align-items:center;gap:4px;position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:5;min-height:44px;padding:9px 16px;border-radius:22px;color:#f4ebe1;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.32);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+#chatlink b{display:inline-flex;align-items:center;gap:6px;font:600 14.5px/1.3 "Noto Sans TC",sans-serif;letter-spacing:.05em}
+#chatlink b sup{color:#E32629;font-size:.62em}
+#chatlink b svg{width:15px;height:15px;opacity:.85}
+#chatlink span{font:400 11.5px/1.45 "Noto Sans TC",sans-serif;color:#d9ccbf}
+.share.tvon #chatlink,.share.term #chatlink,.share.kb #chatlink{display:none}
+/* 有了聊天入口，分享版的按鈕排回跟 claude.ai 版一樣的高度（入口佔原本對話框那一排） */
+.share #navbar,.share #demo,.share #nextstop{bottom:calc(env(safe-area-inset-bottom) + 74px)}
+.share #demolook{bottom:calc(env(safe-area-inset-bottom) + 122px)}
+.share #zoomctl{bottom:calc(env(safe-area-inset-bottom) + 122px)}
+@media (orientation: landscape) and (min-aspect-ratio: 5/4){
+  .share #chatlink{left:calc(46% + 10px);right:calc(env(safe-area-inset-right) + 10px)}
+  .share #navbar,.share #nextstop{bottom:calc(env(safe-area-inset-bottom) + 10px)}
+  .share #zoomctl{bottom:auto}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#181210">
@@ -593,6 +610,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
   </div>
   <div id="tvwb"></div>
   <div id="chat"><div id="more">↑ Scroll for more</div><div id="log" aria-live="polite"></div></div>
+  <a id="chatlink" class="ctl" href="https://claude.ai/artifact/2ndCtskYbfWDzXgwngaY5j" target="_blank" rel="noopener"><b>登入 Claude 跟 i<sup>s</sup> 聊天<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><span>在 claude.ai 用你自己的 Claude 帳號打開，就能跟 iˢ 客製化聊天</span></a>
   <button id="loginhint" class="ctl" type="button" hidden aria-expanded="false"><b>登入 Claude 就能跟 i<sup>s</sup> 聊天</b><span>用你自己的 Claude 帳號在 claude.ai 打開這一頁，下面就會出現對話框。第一次會先問你同不同意，聊天用的是你自己帳號的額度。</span></button>
   <form id="f" autocomplete="off">
     <input id="msg" placeholder="Message iˢ…" aria-label="訊息">
@@ -1729,6 +1747,10 @@ function figTalk(){
   addMsg('is', t);
 }
 const liveFx = room => bgFor(room)?.variant === 'live' && !wallFor(room);  // 有電視牆的房間（客廳）主角是電視，窗外微動畫只是點綴
+const fxWhat = room => bgFor(room)?.what || (liveFx(room) ? '窗景' : '電視');  // 引導卡說的東西要對：玄關是魚缸
+let liveTapAt = 0;
+const liveTapped = t0 => liveTapAt > t0 && Date.now() - liveTapAt > 2500;  // 點了影片 2.5 秒還沒播（App 裡的 YouTube 有時不理），就先繼續導覽，不卡住
+addEventListener('blur', () => { setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME') liveTapAt = Date.now(); }, 0); });
 const fxRoom = room => !!(bgFor(room)?.variant === 'live' || wallFor(room));
 const fxPlaying = room => { const a = bgFor(room); return liveFx(room) ? ($('bg').dataset.src === a.file && !!document.querySelector('#bg .bgl:last-child .live.playing')) : ($('tv').classList.contains('on') && TV.state === 1); };  // 要是這一站自己的影片在播，不算上一站留下來的
 const waitFor = (ok, ms) => new Promise(res => { const t0 = Date.now(); (function chk(){ if (ok() || Date.now() - t0 > ms) res(); else setTimeout(chk, 150); })(); });
@@ -1940,17 +1962,17 @@ function startDemo(full, here, dir){
         needTap = true; $('bgdim').classList.remove('on');
         const live = liveFx(room), learned = coachLearned();
         if (!learned){
-          const what = live ? '窗景' : '電視', base = {title: '會動的' + what, en: 'Tap to play'};
-          coachShow(coachAt(room), {...base, body: '這裡的' + what + '要點一下才會播。看我示範一次。', hand: 'tap', skip: '我知道了'}); tapCall(room, true);
+          const what = fxWhat(room), base = {title: '會動的' + what, en: 'Tap to play'}, t0 = Date.now();
+          coachShow(coachAt(room), {...base, body: '這裡的' + what + '要點一下才會播。看我示範一次。', hand: 'tap', skip: '跳過，繼續'}); tapCall(room, true);
           await sleep(2800); if (!alive()) return;
-          if (!fxPlaying(room)){ coachTip({...base, body: '換你試試看：點' + (live ? '發光的圈圈' : '電視畫面') + '。', en: 'Your turn', skip: '我知道了'}); await waitFor(() => !alive() || fxPlaying(room) || coachSkipped, 90000); }
+          if (!fxPlaying(room)){ coachTip({...base, body: '換你試試看：點' + (live ? what + '中間' : '電視畫面') + '。沒反應也沒關係，幾秒後我會繼續。', en: 'Your turn', skip: '跳過，繼續'}); await waitFor(() => !alive() || fxPlaying(room) || coachSkipped || liveTapped(t0), 15000); }
           if (!alive()) return;
           if (fxPlaying(room)){ coachWin++; coachTip({title: '很好', ok: true, en: 'Nice', body: coachWin >= 2 ? '你已經會了。想自己逛就按右下角 DEMO 關掉，忘了怎麼用就按右上角 ?。' : '之後看到發光的圈圈，點一下就會播。', next: '好'}); G.next = false; await waitFor(() => !alive() || G.next, 3600000); if (!alive()) return; if (coachWin >= 2) localStorage.setItem('isHome.coach', 'done'); }
           coachOff(); if (!alive()) return;
         } else {  // 學會了也每一站都引導（Tony 2026-12-22「每個畫面需要點 YouTube 的都引導點一下」）：聚光燈加光點直接指出要點的地方，點了就繼續，不再多問
-          const what = live ? '窗景' : '電視';
-          coachShow(coachAt(room), {title: '點一下播放' + what, en: 'Tap to play', body: live ? '點一下發光的圈圈，' + what + '就會動起來。' : '點一下電視畫面，影片就會播。', hand: 'tap', skip: '我知道了'}); tapCall(room, true);
-          coachSkipped = false; await waitFor(() => !alive() || fxPlaying(room) || coachSkipped, 90000); coachOff(); if (!alive()) return;
+          const what = fxWhat(room), t0 = Date.now();
+          coachShow(coachAt(room), {title: '點一下播放' + what, en: 'Tap to play', body: live ? '點一下' + what + '中間，' + what + '就會動起來。沒反應也沒關係，幾秒後我會繼續。' : '點一下電視畫面，影片就會播。', hand: 'tap', skip: '跳過，繼續'}); tapCall(room, true);
+          coachSkipped = false; await waitFor(() => !alive() || fxPlaying(room) || coachSkipped || liveTapped(t0), 12000); coachOff(); if (!alive()) return;
         }
         if (fxPlaying(room)){ addMsg('is', st.text); await sayShown(); if (!alive()) return; }
       } else { $('bgdim').classList.remove('on'); await sleep(1200); }  // 進場：影片播了才由暗慢慢亮
@@ -2150,7 +2172,7 @@ function figHit(x, y, mm){
 {
   let sx = 0, sy = 0, st = 0, on = false, target = null, figStart = false;
   let lastTouch = 0, mode = null, lp = 0, bx = 0, by = 0, d0 = 1, s0 = 1, lastFigTap = 0, oneT = 0;
-  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m, #gate, #helpbox, #livesnd, #coach button, #nextstop, #demolook, #navbar, #zoomctl, #loginhint');
+  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m, #gate, #helpbox, #livesnd, #coach button, #nextstop, #demolook, #navbar, #zoomctl, #loginhint, #chatlink');
   const free = () => !stage.classList.contains('kb') && !document.documentElement.classList.contains('term');
   const W = () => stage.clientWidth, H = () => stage.clientHeight;
   const clampU = () => { figUser.x = Math.max(-W() * .6, Math.min(W() * .6, figUser.x)); figUser.y = Math.max(-H() * .45, Math.min(H() * .45, figUser.y)); figUser.s = Math.max(.5, Math.min(2, figUser.s)); };
@@ -2167,7 +2189,7 @@ function figHit(x, y, mm){
     if (lp && Math.hypot(x - sx, y - sy) > 10){ clearTimeout(lp); lp = 0; }
   };
   const tap = (x, y) => {
-    ytLive().forEach(f => { if (!f.parentNode.classList.contains('playing')) ytPost(f, 'playVideo'); });
+    ytLive().forEach(f => { if (!f.parentNode.classList.contains('playing')) ytPost(f, 'playVideo'); }); liveTapAt = Date.now();
     if (!figHit(x, y, .08) && waterTap(x, y)){ guideEv('water'); return; }  // 點水面起漣漪
     if (!figHit(x, y, .08)) return;  // 點兩下的範圍比拖曳寬一點
     const n = Date.now();
@@ -2632,6 +2654,7 @@ function noAI(){
   if (document.documentElement.classList.contains('share')) return;
   document.documentElement.classList.add('noai'); $('msg').blur(); $('loginhint').hidden = false; ctlWake();
 }
+$('chatlink').addEventListener('click', e => e.stopPropagation());
 $('loginhint').addEventListener('click', e => { e.stopPropagation(); const b = $('loginhint'), on = !b.classList.contains('open'); b.classList.toggle('open', on); b.setAttribute('aria-expanded', on); ctlWake(); });
 async function boot(){
   const rt = await getJSON('runtime.json');
@@ -2639,7 +2662,7 @@ async function boot(){
   if (h) home = h; if (a) assets = a;
   const tp = termParams();
   if (tp.ui === '0') document.documentElement.classList.add('term');
-  const share = !window.claude?.use; if (share) document.documentElement.classList.add('share');
+  const share = !window.claude?.use || !!window.IS_FORCE_SHARE; if (share) document.documentElement.classList.add('share');
   try { if (parent !== window) parent.postMessage({type:'is-ready'}, '*'); } catch(e) {}
   // 指定了畫面或 Demo：照指定的演，不載入舊聊天紀錄
   const term = tp.demo === '1' ? (render(), startDemo(), true) : sceneCmd(tp);
@@ -2650,7 +2673,7 @@ async function boot(){
     gateShow();
   }
   if (!term){ render(); addMsg('is', '歡迎來到 iˢ Home！我是 iˢ。\n按下中間的開關，我帶你參觀。'); addMsg('sys', 'Tip · Arrows change room & look · Tap iˢ to talk · TV for videos'); }  // 開場頁固定說歡迎、引導按開關（Tony 2026-12-22）
-  if (window.claude?.use){
+  if (window.claude?.use && !share){
     claude.use('sample').then(s => { sample = s; if (!s) noAI(); });
     Promise.all([claude.use('db'), claude.use('user')]).then(async ([db, user]) => {
       if (db && user){ try { const id = await user.id(); if (id) store = {db, path:'data/users/' + id}; } catch(e) {} }
