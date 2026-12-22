@@ -345,6 +345,7 @@ header .room{font:500 12.5px/1.6 "Noto Sans TC",sans-serif;letter-spacing:.05em;
 #helpbox .howto li i svg{width:16px;height:16px}
 #helpbox .howto li b{display:block;font:600 14px/1.4 "Noto Sans TC",sans-serif;color:#f3e7d8;letter-spacing:.04em;text-align:left;flex:none}
 #helpbox .howto li span{display:block;font:12.5px/1.55 "Noto Sans TC",sans-serif;color:#c9bcae}
+#helpbox .ver{margin:10px 0 0;font:500 11px/1 "Noto Sans TC",sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.38);text-align:center}
 #helpbox .hb{display:flex;gap:10px;margin-top:14px}
 #helpbox .hb button{flex:1;height:40px;min-width:0;border-radius:999px;font:500 14px "Noto Sans TC",sans-serif;letter-spacing:.05em;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #helpbox .hb .g{background:transparent;color:#d8cbbd;border:1px solid rgba(255,255,255,.24)}
@@ -746,6 +747,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
       <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      <div class="ver">iˢ Home v3.02</div>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -2049,7 +2051,7 @@ async function guide(){
   const a0 = roomDefault('entrance'); if (a0){ bgRoom = null; scene = {room: a0.room, camera: a0.camera, pose: a0.pose, outfit: a0.outfit}; await render(); }
   const steps = [
     {title: '會動的畫面', en: 'Tap to play', hand: 'tap', media: true, at: () => coachAt(scene.room), delay: 1400,
-     body: '玄關的魚缸是真的影片。點一下發光的圈圈，讓它動起來。', done: () => fxPlaying(scene.room),
+     body: '玄關的魚缸是真的影片。可以點發光的圈圈讓它動起來，或直接按「下一步」。', done: () => fxPlaying(scene.room),
      already: '玄關的魚缸是真的影片，已經在動了。之後看到發光的圈圈，點一下就會播。', ok: '動起來了。之後看到發光的圈圈，點一下就會播。'},
     {title: '打開聲音', en: 'Tap for sound', hand: 'tap', at: () => elRect($('livesnd'), 6), delay: 900, when: () => $('livesnd').classList.contains('on'),
      body: '影片一開始是靜音的。點左上角這顆，就聽得到聲音。', done: () => !$('livesnd').classList.contains('on'), ok: '有聲音了。'},
@@ -2097,10 +2099,13 @@ async function guide(){
       await waitFor(() => !alive() || G.next, 3600000); if (!alive()) return; continue;
     }
     if (pre) continue;
-    coachShow(p, {...base, body: st.body, hand: st.hand, hx: st.hx?.(), hy: st.hy?.(), hxf: st.hx, hyf: st.hy, at: st.at, skip: st.last ? false : true, next: st.last ? '完成' : null});
+    coachShow(p, {...base, body: st.body, hand: st.hand, hx: st.hx?.(), hy: st.hy?.(), hxf: st.hx, hyf: st.hy, at: st.at, skip: false, next: st.last ? '完成' : '下一步'});  // Tony 2026-12-22：「跳過這步」改「下一步」，客人才不會覺得非點圈圈不可
     // 影片步驟不會卡住（Tony 2026-12-22 iPad：魚缸點了不播、引導停在任務 1）：點了 2.5 秒還沒播、或等了 15 秒，就說明一下、讓客人按下一個任務
-    const t0m = Date.now(), gaveUp = () => st.media && (liveTapped(t0m) || Date.now() - t0m > 15000);
+    const t0m = Date.now(), lfOf = () => liveFx(scene.room) ? liveMain() : null,
+      mute = () => { const f = lfOf(); return !!f && (f.parentNode.classList.contains('err') || (!f.dataset.heard && Date.now() - t0m > 5000)); },  // 影片整個沒載入或不能播：5 秒就說明
+      gaveUp = () => st.media && (liveTapped(t0m) || mute() || Date.now() - t0m > 15000);
     await waitFor(() => !alive() || G.skip || G.next || st.done() || gaveUp(), 3600000); if (!alive()) return;
+    if (!st.last && G.next && !st.done()) continue;  // 按了下一步：直接往下，不算失敗
     if (st.media && !G.skip && !G.next && !st.done()){
       G.next = false; coachTip({...base, title: '沒關係，我們繼續', body: '這台裝置的 App 有時不讓影片在這裡自己播。用手機瀏覽器或電腦打開就會動。', en: 'Moving on', next: '下一個任務'}); $('coach').querySelector('.hand').hidden = true; coachRelayout();
       await waitFor(() => !alive() || G.next || st.done(), 3600000); if (!alive()) return; continue;
@@ -2192,16 +2197,17 @@ function startDemo(full, here, dir){
         const live = liveFx(room), learned = coachLearned();
         if (!learned){
           const what = fxWhat(room), base = {title: '會動的' + what, en: 'Tap to play'}, t0 = Date.now();
-          coachShow(coachAt(room), {at: () => coachAt(room), ...base, body: '這裡的' + what + '要點一下才會播。看我示範一次。', hand: 'tap', skip: '跳過，繼續'}); tapCall(room, true);
-          await sleep(2800); if (!alive()) return;
-          if (!fxPlaying(room)){ coachTip({...base, body: '換你試試看：點' + (live ? what + '中間' : '電視畫面') + '。沒反應也沒關係，幾秒後我會繼續。', en: 'Your turn', skip: '跳過，繼續'}); await waitFor(() => !alive() || fxPlaying(room) || coachSkipped || liveTapped(t0), 15000); }
+          coachShow(coachAt(room), {at: () => coachAt(room), ...base, body: '這裡的' + what + '點一下就會播。看我示範一次。', hand: 'tap', next: '下一步'}); tapCall(room, true); G.next = false;
+          await waitFor(() => !alive() || G.next || fxPlaying(room), 2800); if (!alive()) return;
+          if (!fxPlaying(room) && !G.next){ coachTip({...base, body: '換你試試看：點' + (live ? what + '中間' : '電視畫面') + '。不想點就按「下一步」。', en: 'Your turn', next: '下一步'}); await waitFor(() => !alive() || fxPlaying(room) || G.next || coachSkipped || liveTapped(t0), 15000); }
+          if (G.next && !fxPlaying(room)) localStorage.setItem('isHome.coach', 'done');
           if (!alive()) return;
           if (fxPlaying(room)){ coachWin++; coachTip({title: '很好', ok: true, en: 'Nice', body: coachWin >= 2 ? '你已經會了。想自己逛就按右下角 DEMO 關掉，忘了怎麼用就按右上角 ?。' : '之後看到發光的圈圈，點一下就會播。', next: '好'}); G.next = false; await waitFor(() => !alive() || G.next, 3600000); if (!alive()) return; if (coachWin >= 2) localStorage.setItem('isHome.coach', 'done'); }
           coachOff(); if (!alive()) return;
         } else {  // 學會了也每一站都引導（Tony 2026-12-22「每個畫面需要點 YouTube 的都引導點一下」）：聚光燈加光點直接指出要點的地方，點了就繼續，不再多問
           const what = fxWhat(room), t0 = Date.now();
-          coachShow(coachAt(room), {at: () => coachAt(room), title: '點一下播放' + what, en: 'Tap to play', body: live ? '點一下' + what + '中間，' + what + '就會動起來。沒反應也沒關係，幾秒後我會繼續。' : '點一下電視畫面，影片就會播。', hand: 'tap', skip: '跳過，繼續'}); tapCall(room, true);
-          coachSkipped = false; await waitFor(() => !alive() || fxPlaying(room) || coachSkipped || liveTapped(t0), 12000); coachOff(); if (!alive()) return;
+          coachShow(coachAt(room), {at: () => coachAt(room), title: '點一下播放' + what, en: 'Tap to play', body: (live ? '點一下' + what + '中間，' + what + '就會動起來。' : '點一下電視畫面，影片就會播。') + '也可以直接按「下一步」。', hand: 'tap', next: '下一步'}); tapCall(room, true);
+          coachSkipped = false; G.next = false; await waitFor(() => !alive() || fxPlaying(room) || G.next || coachSkipped || liveTapped(t0), 12000); coachOff(); if (!alive()) return;
         }
         if (fxPlaying(room)){ addMsg('is', st.text); await sayShown(); if (!alive()) return; }
       } else { $('bgdim').classList.remove('on'); await sleep(1200); }  // 進場：影片播了才由暗慢慢亮
@@ -2603,6 +2609,7 @@ addEventListener('message', function ytState(e){
   if (warmF && e.source === warmF.contentWindow){ if (st === 1 || (d && d.info && d.info.currentTime > 0)) warmF.dataset.ok = '1'; return; }
   const lf = [...ytLive()].find(f => e.source === f.contentWindow), tap = lf?.parentNode.querySelector('.tap');
   if (!tap) return;
+  lf.dataset.heard = '1';  // 播放器有回話（App 裡的 YouTube 有時整個不載入，就永遠不會有這個）
   if (d && d.event === 'onError'){ lf.parentNode.classList.add('err'); tap.classList.add('off'); return; }  // 影片不能播：藏起 YouTube 錯誤畫面，留水色底（規則第 52 條）
   if (d && d.info && typeof d.info.muted === 'boolean' && !lf.dataset.quiet){ lf.dataset.muted = d.info.muted ? '1' : '0'; liveSndUI(); }  // 以播放器回報的靜音狀態為準
   if (st === 1 || (d && d.info && d.info.currentTime > 0)){ lf.parentNode.classList.add('playing'); if (!lf.dataset.snd) liveUnmute(); liveSndUI(); }  // 開始播才把影片淡入；播起來就開聲音（點過畫面才行）
