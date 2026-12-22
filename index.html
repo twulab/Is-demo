@@ -234,9 +234,9 @@ header{transition:opacity .3s}
 #tvf{position:static;display:flex;gap:6px;margin-top:8px}
 /* 電視可以拖著移動（規則第 62 條）：外框下緣和下方的小橫條都能拖，位置用 translate 疊在原本版面上 */
 #tv{translate:var(--tvdx,0px) var(--tvdy,0px)}
-#tv .grab{position:absolute;left:50%;top:100%;width:96px;height:22px;margin-left:-48px;cursor:grab;touch-action:none}
+#tv .grab{position:absolute;left:50%;top:100%;width:150px;height:30px;margin-left:-75px;cursor:grab;touch-action:none}
 #tv:has(#tvf:not([hidden])) .grab{display:none}
-#tv .grab::before{content:'';position:absolute;left:50%;top:7px;width:46px;height:5px;margin-left:-23px;border-radius:3px;background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.4);transition:background .2s,width .2s}
+#tv .grab::before{content:'';position:absolute;left:50%;top:9px;width:56px;height:6px;margin-left:-28px;border-radius:3px;background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.4);transition:background .2s,width .2s}
 #tv.drag .grab::before{background:#9ee6df}
 #tv .body{touch-action:none}
 #tv.drag{transition:none!important;cursor:grabbing}
@@ -254,7 +254,8 @@ header{transition:opacity .3s}
 /* 牆上模式的按鈕列搬到電視外面（#tvwb），疊在對話區上面才按得到 */
 /* 電視按鈕平常 3.5 秒後慢慢淡出，點一下畫面或按鈕的位置再浮現（規則第 66 條） */
 .tvbar,#tv .grab{transition:opacity .9s ease}
-.tvidle .tvbar,.tvidle #tv .grab{opacity:0}
+.tvidle .tvbar{opacity:0}
+.tvidle #tv .grab{opacity:.45}  /* 拖曳把手平常淡淡留著，客人知道電視可以移動 */
 #tvwb{position:absolute;z-index:7;display:none;transform:translateX(-100%);transition:left .9s ease,top .9s ease}
 .tvwall #tvwb{display:block}
 #tvwb .tvbar{display:flex;gap:5px}
@@ -310,7 +311,6 @@ header{transition:opacity .3s}
   #stage:not(.kb) #chat{opacity:.5}
   .tvwall #stage:not(.kb) form,.tvwall .flip form{left:10px;right:calc(56% + 10px);bottom:calc(env(safe-area-inset-bottom) + 6px)}
   .tvwall #stage:not(.kb) #chat{display:none}
-  .tvwall #tvbtn{visibility:hidden}
 }
 @keyframes figin{from{opacity:0}to{opacity:1}}
 @keyframes figpulse{0%{filter:brightness(1)}40%{filter:brightness(1.25)}100%{filter:brightness(1)}}
@@ -618,7 +618,6 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
   .demoing header #help{right:calc(env(safe-area-inset-right) + 202px)}
   header #tvbtn{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 202px);margin:0}
   .demoing header #tvbtn{right:calc(env(safe-area-inset-right) + 246px)}
-  .tvwall #tvbtn{visibility:visible;display:none}
   #zoomctl.idle,.coaching #zoomctl.idle{opacity:.6}
   #zoomctl button{width:32px;height:32px}
   #bgslide{height:64px}
@@ -687,6 +686,8 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 .coaching #chat,.coaching #log{pointer-events:none!important}
 .dev-tablet #coach button{height:40px;padding:0 18px;font-size:14.5px}
 #coach .tip{max-height:calc(100% - 24px);overflow:auto;pointer-events:auto}
+#coach:not(.on),#coach:not(.on) *{pointer-events:none!important}  /* 引導結束卡片淡掉後還會吃手指，蓋住 TV 等按鈕（Tony 2026-12-22 導覽結束後 TV 打不開） */
+#coach:not(.on){visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
 /* 要點影片的引導中（新手引導、DEMO 都是）：露出 YouTube 自己的播放畫面，手指直接點在影片上（Tony 2026-12-22 iPad App：點發光圈圈不播）；我們的「Tap to play」字先收起來 */
 .coaching #bg .live:not(.playing):not(.err) iframe{opacity:1}
 .coaching #bg .live:not(.playing) .tap{opacity:0}
@@ -747,7 +748,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
       <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-      <div class="ver">iˢ Home v3.02</div>
+      <div class="ver">iˢ Home v3.03</div>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -2514,7 +2515,7 @@ const TV = {
     scr.append(f);
   },
   open(auto, mode){
-    if (stage.classList.contains('kb')) return;
+    if (stage.classList.contains('kb')){ if (auto) return; $('msg').blur(); stage.classList.remove('kb'); tvKb(false); }  // 按 TV 時先收鍵盤再開，不靜默失敗
     this.auto = !!auto; this.show(auto); $('tv').classList.add('on'); $('tv').setAttribute('aria-hidden', 'false');
     $('tvbtn').classList.add('on'); $('tvbtn').setAttribute('aria-expanded', 'true'); 
     tvSndUI();
