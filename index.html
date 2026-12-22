@@ -112,7 +112,7 @@ body{margin:0;background:#120d0b;color:var(--ink);font:16px/1.55 "Noto Sans TC",
 .flip #livesnd{left:auto;right:12px}
 .kb #livesnd,.term #livesnd,.term #gate,.term #help{display:none!important}
 iframe.warm{position:fixed;left:-9999px;top:0;width:4px;height:4px;opacity:0;pointer-events:none;border:0}
-#bg .live iframe{position:absolute;left:0;top:0;width:640px;height:360px;border:0;transform-origin:0 0;pointer-events:auto}
+#bg .live iframe,#bg .live video.vid{position:absolute;left:0;top:0;width:640px;height:360px;border:0;transform-origin:0 0;pointer-events:auto;object-fit:cover}
 #bg .bgl img{pointer-events:none}
 #bg,#bg img,#fig img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}  /* 長按背景／人物不跳出 iPhone 的存圖選單 */
 .cam-wide #bg{transform:scale(1)}.cam-mid #bg{transform:scale(1.12)}.cam-close #bg{transform:scale(1.3)}
@@ -183,7 +183,9 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--me);outline-off
 /* 影片播不出來時不露出 YouTube 的英文錯誤畫面（規則第 83 條） */
 #bg .live.err iframe{visibility:hidden}
 /* 影片真的開始播（YouTube 回報 playerState 1）才淡入；之前先露出底圖（例如泳池原本的水面），不會出現黑塊或播放器畫面 */
-#bg .live iframe{opacity:0;transition:opacity .8s}
+#bg .live iframe,#bg .live video.vid{opacity:0;transition:opacity .8s}
+#bg .live.playing video.vid{opacity:1}
+#bg .live video.vid{pointer-events:none}  /* 影片檔不吃手指：點魚缸、滑動、長按都交給畫面，點一下會叫它播 */
 #bg .live.playing iframe{opacity:1;pointer-events:none}  /* 影片播起來後不吃手指，左右滑、上下滑、長按都交給畫面（Tony 2026-12-21：泳池下方很難滑） */
 #tv .scr .tvfb{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;color:#f3e6da;background:#0b0807;overflow:hidden}
 #tv .scr .tvfb i{position:absolute;inset:-6%;background:radial-gradient(120% 90% at 30% 20%,rgba(232,162,106,.35),transparent 60%),radial-gradient(100% 80% at 80% 90%,rgba(95,180,190,.3),transparent 60%),#120d0b center/cover no-repeat;filter:brightness(.55) saturate(1.1);animation:tvkb 18s ease-in-out infinite alternate}
@@ -772,7 +774,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
       <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-      <div class="ver">iˢ Home v3.06</div>
+      <div class="ver">iˢ Home v3.08</div>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -1095,7 +1097,7 @@ async function render(){
     if (a.size && a.size[0] / a.size[1] > 0.6) stage.classList.add('wideimg');
     if (a.cut) stage.classList.add('cutimg');  // 人物被圖片下緣切到的半身圖（規則第 51 條）
     fig.style.transform = '';
-    watchSt = null; cur = {img:i, face:a.face};
+    watchSt = null; cur = {img:i, face:a.face, fs:a.fs || 1};  // fs：這張圖預設的人物大小（Tony 2026-12-22 主浴室坐地托腮一開始小一點）
     avoidFace(i, a.face); setTimeout(() => { if (token === renderToken) avoidFace(i, a.face); }, 700);
   } else {
     cur = null; sayFace = null;
@@ -1367,6 +1369,16 @@ function liveLayer(a, quiet){
     const cv = waterCanvas(box);
     if (cv){ const tap = document.createElement('div'); tap.className = 'tap off quiet'; box.append(fill, cv, tap); return box; }
   }
+  if (!quiet && a.mp4){  // 網站自己的影片檔（Tony 2026-12-22「用影片檔」）：不經過 YouTube，App 裡也能靜音自動循環播
+    const box = document.createElement('div'); box.className = 'live vid';
+    const fill = document.createElement('div'); fill.className = 'fill'; if (a.under) fill.style.background = 'url("' + a.under + '") center / cover no-repeat';
+    const v = document.createElement('video'); v.className = 'vid'; v.src = a.mp4; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+    const tap = document.createElement('div'); tap.className = 'tap'; tap.textContent = '▶ Tap to play';
+    v.addEventListener('playing', () => { box.classList.add('playing'); tap.classList.add('off'); });
+    v.addEventListener('canplay', () => { v.play().catch(() => {}); });
+    box.append(fill, v, tap); return box;
+  }
   const box = document.createElement('div'); box.className = 'live';
   const fill = document.createElement('div'); fill.className = 'fill';  // 影片還沒出來時先是深藍色水色
   if (a.under) fill.style.background = 'url("' + a.under + '") center / cover no-repeat';  // 有原圖（例如泳池原本的水面）就先墊原圖，影片播起來再蓋上
@@ -1402,18 +1414,19 @@ function liveFit(w, a){
   [...w.querySelectorAll(':scope > .live')].forEach((box, k) => liveFit1(box, k ? {...a, ...a.extra[k - 1]} : a, cv));
 }
 function liveFit1(box, a, cv){
-  const f = box.querySelector('iframe, canvas.water, canvas.anim'); if (!f) return;
+  const f = box.querySelector('iframe, video.vid, canvas.water, canvas.anim'); if (!f) return;
   const {W, H, dw, dh, x0, y0} = cv;
   const q = a.quad.map(([fx, fy]) => [x0 + fx * dw, y0 + fy * dh]);
   const [A,B,C,D,E,F,G,Hh] = homog(q), m = (u, v) => { const z = G * u + Hh * v + 1; return [(A * u + B * v + C) / z, (D * u + E * v + F) / z]; };
   // 每邊多 12%；挖空處比 16:9 窄就左右再多貼、比較扁就上下再多貼，影片維持原比例不變形
   const dist = (p, q2) => Math.hypot(p[0] - q2[0], p[1] - q2[1]);
-  const asp = (dist(q[0], q[1]) + dist(q[3], q[2])) / (dist(q[0], q[3]) + dist(q[1], q[2])), V = 16 / 9;
+  const isV = f.tagName === 'VIDEO', asp = (dist(q[0], q[1]) + dist(q[3], q[2])) / (dist(q[0], q[3]) + dist(q[1], q[2])), V = isV ? (a.mp4ar || 16 / 9) : 16 / 9;  // 影片檔照它自己的長寬比（魚缸影片是直的）
   const ku = .12 + (asp < V ? (V / asp - 1) / 2 : 0), kv = .12 + (asp > V ? (asp / V - 1) / 2 : 0);
   // 側牆（例如健身房左邊落地玻璃）往畫面外延伸會跑到相機後面：assets.json 的 ext＝[左,上,右,下] 指定每邊多貼多少（比例）
   const [kl, kt, kr, kb2] = a.ext || [ku, kv, ku, kv];
   const [a2,b2,c2,d2,e2,f2,g2,h2] = homog([m(-kl, -kt), m(1 + kr, -kt), m(1 + kr, 1 + kb2), m(-kl, 1 + kb2)]);
-  const fw = 640, fh = 360;
+  const fw = isV ? (V >= 1 ? 640 : Math.round(640 * V)) : 640, fh = isV ? (V >= 1 ? Math.round(640 / V) : 640) : 360;
+  if (isV){ f.style.width = fw + 'px'; f.style.height = fh + 'px'; }
   // 提示放在「看得到的那一塊」會動區域中間（橫式時窗戶可能被裁掉一半）
   const tap = box.querySelector('.tap'); if (tap){
     const xs = q.map(p => p[0]), ys = q.map(p => p[1]);
@@ -2149,7 +2162,7 @@ let needTap = false;  // 這次發現影片要點才會播，後面幾站就不�
 function tapCall(room, on){ document.querySelectorAll('#bg .live .tap').forEach(t => t.classList.toggle('call', on && !t.classList.contains('quiet'))); $('tv').classList.toggle('call', on && !liveFx(room)); }
 function warmDrop(later){ const f = warmF; warmF = null; if (f) setTimeout(() => { ytPost(f, 'stopVideo'); f.remove(); }, later || 0); }
 function warm(room){
-  warmDrop(); const a = bgFor(room); if (!a || a.variant !== 'live' || genOn(a)) return;
+  warmDrop(); const a = bgFor(room); if (!a || a.variant !== 'live' || genOn(a) || a.mp4) return;
   const f = document.createElement('iframe'); f.className = 'warm'; f.src = liveSrc(a.video);
   f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
   f.addEventListener('load', () => { ytPost(f, 'listening'); ytPost(f, 'mute'); ytPost(f, 'playVideo'); });
@@ -2430,8 +2443,9 @@ function figApply(){
   const fig = $('fig');
   if (figUser.room !== scene.room){ figUser.x = figUser.y = 0; figUser.s = 1; figUser.room = scene.room; }
   fig.style.translate = figUser.x || figUser.y ? `${Math.round(figUser.x)}px ${Math.round(figUser.y)}px` : '';
-  fig.style.scale = figUser.s !== 1 ? figUser.s.toFixed(3) : '';
-  const f = cur?.face; fig.style.transformOrigin = figUser.s > 1 && f && !fig.style.transform ? `${((f[0] + f[2]) / 2 * 100).toFixed(1)}% ${(f[1] * 100).toFixed(1)}%` : (fig.style.transform ? fig.style.transformOrigin : '');
+  const k = figUser.s * (cur?.fs || 1);
+  fig.style.scale = k !== 1 ? k.toFixed(3) : '';
+  const f = cur?.face; fig.style.transformOrigin = fig.style.transform ? fig.style.transformOrigin : figUser.s > 1 && f ? `${((f[0] + f[2]) / 2 * 100).toFixed(1)}% ${(f[1] * 100).toFixed(1)}%` : k < 1 ? '50% 100%' : '';  // 預設縮小時腳踩在原地
 }
 function figHit(x, y, mm){
   if (!cur?.img) return false;
@@ -2458,7 +2472,7 @@ function figHit(x, y, mm){
     if (lp && Math.hypot(x - sx, y - sy) > 10){ clearTimeout(lp); lp = 0; }
   };
   const tap = (x, y) => {
-    ytLive().forEach(f => { if (!f.parentNode.classList.contains('playing')) ytPost(f, 'playVideo'); }); liveTapAt = Date.now();
+    ytLive().forEach(f => { if (!f.parentNode.classList.contains('playing')) ytPost(f, 'playVideo'); }); document.querySelectorAll('#bg .live video.vid').forEach(v => { if (v.paused) v.play().catch(() => {}); }); liveTapAt = Date.now();
     if (!figHit(x, y, .08) && waterTap(x, y)){ guideEv('water'); return; }  // 點水面起漣漪
     if (!figHit(x, y, .08)) return;  // 點兩下的範圍比拖曳寬一點
     const n = Date.now();
@@ -2721,6 +2735,23 @@ function clFit(){
 }
 addEventListener('resize', () => requestAnimationFrame(clFit));
 if (document.fonts?.ready) document.fonts.ready.then(clFit);
+// 自動更新（Tony 2026-12-22「加上自動更新」）：固定一個網址，打開或切回這一頁時看 version.json；有新版就自己重新載入。
+// 導覽、新手引導或打字中不打斷，等下次切回來再換；同一個新版只試一次，不會一直重整
+const APP_VER = (document.querySelector('#helpbox .ver')?.textContent.match(/v([\d.]+)/) || [])[1] || '';
+async function verCheck(boot){
+  if (!APP_VER || !/^https?:/.test(location.protocol)) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) return;
+    const v = String((await r.json()).v || ''); if (!v || v === APP_VER) return;
+    const n = x => x.split('.').map(Number), a = n(v), b = n(APP_VER);
+    const newer = a[0] > b[0] || (a[0] === b[0] && (a[1] || 0) > (b[1] || 0));
+    const ss = (() => { try { return window.sessionStorage; } catch(_) { return null; } })();
+    if (!newer || !ss || ss.getItem('isHome.upd') === v) return;  // 記不住試過哪一版就不自動重整，免得一直重整
+    if (!boot && (G.on || demoTimer || stage.classList.contains('kb'))) return;
+    ss.setItem('isHome.upd', v); location.reload();
+  } catch(_) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) verCheck(false); });
 var TVUI = {
   t:0, shown:0,
   show(){
@@ -2981,7 +3012,7 @@ async function boot(){
   const tp = termParams();
   if (tp.ui === '0') document.documentElement.classList.add('term');
   const share = !window.claude?.use || !!window.IS_FORCE_SHARE; if (share) document.documentElement.classList.add('share');
-  requestAnimationFrame(clFit); setTimeout(clFit, 800);
+  requestAnimationFrame(clFit); setTimeout(clFit, 800); verCheck(true);
   try { if (parent !== window) parent.postMessage({type:'is-ready'}, '*'); } catch(e) {}
   // 指定了畫面或 Demo：照指定的演，不載入舊聊天紀錄
   const term = tp.demo === '1' ? (render(), startDemo(), true) : sceneCmd(tp);
