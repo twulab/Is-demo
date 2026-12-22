@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>iˢ Home</title>
+<meta name="description" content="點一下開燈，iˢ 帶你逛家裡會動的房間：魚缸、泳池水波、窗外景色和電視。工一工十工 × U² LAB。">
+<meta property="og:title" content="iˢ Home｜工一工十工 × U² LAB">
+<meta property="og:description" content="點一下開燈，iˢ 帶你逛家裡會動的房間：魚缸、泳池水波、窗外景色和電視。">
+<meta property="og:image" content="https://twulab.github.io/Is-demo/img/og-cover.jpg">
+<meta property="og:type" content="website">
 <meta name="claude:search" content="iˢ Home 是一個手機網頁，iˢ 這位工程智慧夥伴住在裡面，可以跟她聊天。畫面是傍晚暖光的客廳，人物站在左側，對話框在右側，鏡頭和姿勢會隨對話切換。類似視覺小說或虛擬角色聊天室。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,6 +30,9 @@ body{margin:0;background:#120d0b;color:var(--ink);font:16px/1.55 "Noto Sans TC",
 #bg .live .tap{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:5px 11px;border-radius:14px;background:rgba(0,0,0,.45);color:#fff;font:600 12px/1 system-ui,sans-serif;letter-spacing:.3px;pointer-events:none;z-index:1;transition:opacity .4s;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #bg .live .tap.off{opacity:0}
 #bg .live .tap.quiet{display:none}
+#bg .live .tap.call{opacity:1!important;font-size:15px;padding:8px 15px;background:rgba(255,214,102,.92);color:#2a1c05;box-shadow:0 0 0 0 rgba(255,214,102,.7);animation:tapcall 1.3s ease-out infinite}
+@keyframes tapcall{0%{box-shadow:0 0 0 0 rgba(255,214,102,.75)}100%{box-shadow:0 0 0 18px rgba(255,214,102,0)}}
+#tv.call .scr{animation:tapcall 1.3s ease-out infinite}
 #bgdim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1s ease}
 #bgdim.on{opacity:.78;transition:opacity .6s ease}
 /* 分享版（公開網址，沒有 AI）：不放對話輸入框（Tony 2026-12-21）；在 claude.ai 打開的演示版照常可以對話 */
@@ -32,8 +40,16 @@ body{margin:0;background:#120d0b;color:var(--ink);font:16px/1.55 "Noto Sans TC",
 /* 第一次來的人也會用（Tony 2026-12-21）：開場整頁暗著，中間一個大電燈開關；? 隨時看使用說明；影片沒聲音時給明確提示 */
 #gate{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(6,4,3,.86);color:#f3e6da;text-align:center;transition:opacity .6s ease}
 #gate.off{opacity:0;pointer-events:none}
-#gate .sw{width:118px;height:118px;border-radius:50%;font-size:52px;line-height:1;padding:0;color:#2a1d08;background:radial-gradient(circle at 50% 38%,#fff8de,#ffd56a 62%,#c8912a);border:2px solid #f6e3b0;box-shadow:0 0 0 6px rgba(255,214,110,.16),0 0 38px rgba(255,205,90,.55);animation:swpulse 2.2s ease-in-out infinite}
-@keyframes swpulse{0%,100%{box-shadow:0 0 0 6px rgba(255,214,110,.16),0 0 30px rgba(255,205,90,.45)}50%{box-shadow:0 0 0 12px rgba(255,214,110,.08),0 0 52px rgba(255,205,90,.75)}}
+/* 壁掛電燈開關：用 Tony 給的開關照片（公司代理的品牌，Tony 2026-12-21 確認可以用）。按下去翹板變暗一點、指示燈亮，再整頁慢慢亮 */
+#gate .sw{position:relative;width:110px;height:182px;min-width:0;padding:0;border:none;border-radius:4px;cursor:pointer;background:url(img/ui_switch.webp) center/100% 100% no-repeat;
+  box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 40px rgba(255,214,110,.18);animation:swpulse 2.2s ease-in-out infinite;transition:transform .12s}
+#gate .sw:active{transform:scale(.97)}
+#gate .sw::before{content:"";position:absolute;left:21.1%;right:21.1%;top:13.1%;bottom:13.4%;border-radius:3px;background:transparent;transition:background .18s}
+#gate .sw::after{content:"";position:absolute;left:27.5%;top:49.2%;width:8%;height:2.4%;border-radius:3px;background:transparent;transition:background .2s,box-shadow .2s}
+#gate .sw.flip::before{background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.06) 50%,rgba(0,0,0,0))}
+#gate .sw.flip::after{background:#ffe9a8;box-shadow:0 0 8px 3px rgba(255,214,110,.9)}
+@keyframes swpulse{0%,100%{box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 26px rgba(255,214,110,.14)}50%{box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 46px rgba(255,214,110,.42)}}
+#gate.lit{background:rgba(6,4,3,0);transition:background 1.1s ease .25s,opacity .5s ease 1.2s;opacity:0;pointer-events:none}
 #gate .t1{font:600 17px/1.4 "Noto Sans TC",sans-serif;letter-spacing:.04em}
 #gate .t2{font:13px/1.5 "Noto Sans TC",sans-serif;color:#cdbfb2}
 #gate .skip{background:none;border:none;box-shadow:none;color:#bfb2a6;font:13px "Noto Sans TC",sans-serif;text-decoration:underline;height:auto;padding:4px 8px;min-width:0}
@@ -42,6 +58,42 @@ body{margin:0;background:#120d0b;color:var(--ink);font:16px/1.55 "Noto Sans TC",
 #helpbox{position:absolute;inset:0;z-index:19;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(6,4,3,.72)}
 #helpbox.on{display:flex}
 #helpbox .card{display:flex;flex-direction:column;align-items:center;gap:10px}
+/* 新手引導（Tony 2026-12-21）：演示時慢慢帶客人點哪裡——聚光燈圈住要點的地方、光點示範手勢、等客人自己做到才往下；每一步可跳過，? 裡可以重看 */
+#coach{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;transition:opacity .45s ease}
+#coach.on{opacity:1}
+#coach .spot{position:absolute;border-radius:50%;box-shadow:0 0 0 1.5px rgba(240,214,160,.95),0 0 26px 2px rgba(240,214,160,.35),0 0 0 9999px rgba(6,4,3,.64);transition:left .5s cubic-bezier(.3,.8,.3,1),top .5s cubic-bezier(.3,.8,.3,1),width .5s cubic-bezier(.3,.8,.3,1),height .5s cubic-bezier(.3,.8,.3,1),border-radius .5s}
+#coach .spot::after{content:"";position:absolute;inset:-1px;border-radius:inherit;animation:spotbreath 2.4s ease-in-out infinite}
+@keyframes spotbreath{0%,100%{box-shadow:0 0 0 0 rgba(240,214,160,.0)}50%{box-shadow:0 0 0 7px rgba(240,214,160,.22)}}
+#coach .hand{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,.18) 62%,rgba(255,255,255,0) 64%);box-shadow:0 0 0 2px rgba(255,255,255,.92),0 4px 14px rgba(0,0,0,.45);transition:left .5s,top .5s}
+#coach .hand::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(255,255,255,.8);opacity:0}
+#coach .hand.tap{animation:gtap 1.6s ease-in-out infinite}#coach .hand.tap::after{animation:gring 1.6s ease-out infinite}
+#coach .hand.dbl{animation:gdbl 1.8s ease-in-out infinite}#coach .hand.dbl::after{animation:gring2 1.8s ease-out infinite}
+#coach .hand.swipeh{animation:gswh 2s cubic-bezier(.5,0,.3,1) infinite}
+#coach .hand.swipev{animation:gswv 2s cubic-bezier(.5,0,.3,1) infinite}
+#coach .hand.press{animation:gpress 2.2s ease-in-out infinite}#coach .hand.press::after{animation:gpring 2.2s ease-out infinite}
+@keyframes gtap{0%,40%,100%{transform:scale(1)}50%{transform:scale(.72)}62%{transform:scale(1)}}
+@keyframes gring{0%,50%{opacity:0;transform:scale(1)}52%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
+@keyframes gdbl{0%,30%,100%{transform:scale(1)}38%{transform:scale(.72)}46%{transform:scale(1)}54%{transform:scale(.72)}62%{transform:scale(1)}}
+@keyframes gring2{0%,38%{opacity:0;transform:scale(1)}40%{opacity:.9}100%{opacity:0;transform:scale(2.6)}}
+@keyframes gswh{0%{transform:translateX(70px) scale(.8);opacity:0}12%{opacity:1;transform:translateX(70px) scale(1)}62%{transform:translateX(-70px) scale(1);opacity:1}76%,100%{transform:translateX(-70px) scale(.8);opacity:0}}
+@keyframes gswv{0%{transform:translateY(60px) scale(.8);opacity:0}12%{opacity:1;transform:translateY(60px) scale(1)}62%{transform:translateY(-60px) scale(1);opacity:1}76%,100%{transform:translateY(-60px) scale(.8);opacity:0}}
+@keyframes gpress{0%,15%,100%{transform:scale(1)}25%,75%{transform:scale(.78)}}
+@keyframes gpring{0%,25%{opacity:0;transform:scale(1)}30%{opacity:.85;transform:scale(1)}75%{opacity:.85;transform:scale(2)}90%,100%{opacity:0;transform:scale(2.2)}}
+#coach .tip{position:absolute;left:18px;right:18px;padding:15px 16px 13px;border-radius:18px;background:linear-gradient(180deg,rgba(38,30,24,.86),rgba(18,13,10,.9));border:1px solid rgba(240,214,160,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 14px 36px rgba(0,0,0,.5);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);color:#efe4d8;transition:top .45s cubic-bezier(.3,.8,.3,1)}
+#coach .tip .pg{height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:11px}
+#coach .tip .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e9cf98,#f7e7c2);transition:width .5s}
+#coach .tip .te{font:600 10.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.16em;color:#cdb68c;text-transform:uppercase;margin-bottom:6px}
+#coach .tip .tt{font:600 17px/1.35 "Noto Sans TC",sans-serif;letter-spacing:.04em;color:#f6e6c4}
+#coach .tip .tx{margin-top:4px;font:14.5px/1.65 "Noto Sans TC",sans-serif;color:#e9ded2}
+#coach .tip.ok .tt::before{content:"✓";display:inline-block;margin-right:7px;color:#a9e6c8}
+#coach .tip .tb{display:flex;justify-content:flex-end;gap:8px;margin-top:11px}
+#coach .tip .tb:empty,#coach .tip .tb:not(:has(button:not([hidden]))){display:none}
+#coach button{pointer-events:auto;height:34px;min-width:0;padding:0 16px;border-radius:999px;font:500 13.5px "Noto Sans TC",sans-serif;letter-spacing:.04em;box-shadow:none}
+#coach .g{background:transparent;color:#d8cbbd;border:1px solid rgba(255,255,255,.24)}
+#coach .p{background:linear-gradient(180deg,#f6e4b8,#d9b56c);color:#2a1c08;border:none;box-shadow:0 4px 14px rgba(217,181,108,.35)}
+#coach .cend{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 54px);height:30px;padding:0 13px;font-size:12.5px;background:rgba(14,10,8,.55);color:#e6d9cb;border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.coaching #say{opacity:0!important}
+.coaching.tvidle .tvbar,.coaching.tvidle #tv .grab{opacity:1}
 #help{height:30px;width:30px;min-width:0;padding:0;font:600 15px/1 system-ui,sans-serif;color:#f3e6da;background:rgba(18,12,10,.62);border:1px solid rgba(255,255,255,.3);box-shadow:none;border-radius:50%}
 #livesnd{display:none;position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 82px);z-index:6;height:28px;min-width:0;padding:0 11px;font:600 12px "Noto Sans TC",sans-serif;color:#fff;background:rgba(10,8,8,.66);border:1px solid rgba(255,255,255,.45);box-shadow:none}
 #livesnd.on{display:block}
@@ -106,7 +158,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--me);outline-off
 .kb #send{position:absolute;left:0;top:calc(var(--vis,50dvh) - env(safe-area-inset-top) - 50px - 56px)}
 .kb #chat{top:calc(env(safe-area-inset-top) + 104px);bottom:auto;height:calc(var(--vis,50dvh) - env(safe-area-inset-top) - 110px)}
 .m{transition:opacity .4s}
-#stage:not(.kb):not(.reading) #log>.m:not(.cur):not(.typing){opacity:.28}
+#stage:not(.kb):not(.reading) #log>.m:not(.cur):not(.typing){opacity:0;pointer-events:none}  /* Tony 2026-12-22：舊對話半透明疊在畫面上很亂，也會誤點把泡泡換成舊的話；打字時才看得到 */
 #stage:not(.kb):not(.reading) #more{display:none}
 #stage:not(.kb):not(.reading):not(.sayhid) #log>.m.latest{display:none}
 #say{position:absolute;z-index:5;max-width:64%;padding:10px 13px;border-radius:16px;font-size:16px;line-height:1.55;background:var(--sayBg,rgba(24,18,16,.84));border:1.5px solid #d9dde1;box-shadow:0 0 0 1px rgba(140,146,152,.5),0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:pre-wrap;overflow-wrap:anywhere;opacity:0;transform:scale(.12);transform-origin:var(--ox,0) var(--ty,24px);transition:opacity .25s,transform .45s cubic-bezier(.2,.9,.3,1.12),left .5s,top .5s,background-color .45s,border-color .45s,box-shadow .45s;pointer-events:none}
@@ -253,6 +305,154 @@ header{transition:opacity .3s}
 @keyframes figpulse{0%{filter:brightness(1)}40%{filter:brightness(1.25)}100%{filter:brightness(1)}}
 #fig.pulse img{animation:figpulse .45s ease}
 @media(prefers-reduced-motion:reduce){#say{transition:opacity .2s}#bg,#fig{transition:none}#fig img{animation:none}.ghost{display:none}}
+
+/* 高級感按鈕（Tony 2026-12-21「按鈕都要做高級一點 說明也是」）：煙燻玻璃、細白邊、香檳金點亮狀態、線條圖示 */
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;min-width:0;padding:0 14px;border-radius:999px;font:500 12.5px/1 "Noto Sans TC",system-ui,sans-serif;letter-spacing:.05em;color:#f4ebe1;
+  background:linear-gradient(180deg,rgba(40,32,27,.62),rgba(14,10,8,.62));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.32);
+  backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);text-shadow:none;transition:background .3s,box-shadow .3s,color .3s,transform .12s}
+.chip:active{transform:scale(.96)}
+.chip svg{width:15px;height:15px;flex:0 0 auto;opacity:.92}
+#demo.chip,#snd.chip{height:32px;line-height:30px;font-size:12.5px;color:#f4ebe1;padding:0 14px}
+#demo.chip svg,#snd.chip svg{vertical-align:-3px;margin-right:6px}
+#demo.chip.on{color:#2a1c08;background:linear-gradient(180deg,#fbeccb,#e2c07c);border-color:rgba(255,240,200,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 22px rgba(240,206,130,.55),0 6px 18px rgba(0,0,0,.3)}
+#demo.chip.on svg{opacity:1}
+#tvbtn.chip{height:32px;font-size:12.5px;color:#f4ebe1;background:linear-gradient(180deg,rgba(40,32,27,.62),rgba(14,10,8,.62))}
+#tvbtn.chip.on{color:#2a1c08;background:linear-gradient(180deg,#fbeccb,#e2c07c);border-color:rgba(255,240,200,.85)}
+#help.chip{width:32px;height:32px;padding:0;font:600 14px/1 system-ui,sans-serif;color:#f4ebe1}
+#livesnd.chip{height:30px;font-size:12px;display:none}#livesnd.chip.on{display:inline-flex}
+#tvsnd{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font:500 12px/1 "Noto Sans TC",sans-serif;letter-spacing:.04em;background:linear-gradient(180deg,rgba(40,32,27,.7),rgba(14,10,8,.7));border:1px solid rgba(255,255,255,.24)}
+#tvsnd[hidden]{display:none}
+#tvsnd svg{width:14px;height:14px}
+header .room{font:500 12.5px/1.6 "Noto Sans TC",sans-serif;letter-spacing:.05em;padding:3px 12px;background:linear-gradient(180deg,rgba(40,32,27,.55),rgba(14,10,8,.55));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#helpbox{background:rgba(6,4,3,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#helpbox .card{width:min(360px,100%);align-items:stretch;gap:0;padding:20px 18px 16px;border-radius:22px;background:linear-gradient(180deg,rgba(40,32,26,.9),rgba(16,12,9,.94));border:1px solid rgba(240,214,160,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 20px 50px rgba(0,0,0,.55)}
+#helpbox .hk{font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#cdb68c}
+#helpbox .hh{margin:6px 0 10px;font:600 19px/1.3 "Noto Sans TC",sans-serif;letter-spacing:.06em;color:#f6e6c4}
+#helpbox .howto{max-width:none;margin:0;padding:0;background:none;border:none}
+#helpbox .howto li{gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08);align-items:flex-start}
+#helpbox .howto li i{flex:0 0 32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#ecd4a0;background:rgba(240,214,160,.1);border:1px solid rgba(240,214,160,.3)}
+#helpbox .howto li i svg{width:16px;height:16px}
+#helpbox .howto li b{display:block;font:600 14px/1.4 "Noto Sans TC",sans-serif;color:#f3e7d8;letter-spacing:.04em;text-align:left;flex:none}
+#helpbox .howto li span{display:block;font:12.5px/1.55 "Noto Sans TC",sans-serif;color:#c9bcae}
+#helpbox .hb{display:flex;gap:10px;margin-top:14px}
+#helpbox .hb button{flex:1;height:40px;min-width:0;border-radius:999px;font:500 14px "Noto Sans TC",sans-serif;letter-spacing:.05em;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#helpbox .hb .g{background:transparent;color:#d8cbbd;border:1px solid rgba(255,255,255,.24)}
+#helpbox .hb .p{background:linear-gradient(180deg,#f6e4b8,#d9b56c);color:#2a1c08;border:none;box-shadow:0 6px 18px rgba(217,181,108,.32)}
+#helpbox .hb .p svg{width:16px;height:16px}
+#gate .t1{font:600 18px/1.4 "Noto Sans TC",sans-serif;letter-spacing:.08em;color:#f6e6c4}
+#gate .t2{font:13.5px/1.6 "Noto Sans TC",sans-serif;color:#d2c4b6;max-width:300px}
+#gate .skip{margin-top:4px;height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);text-decoration:none;color:#d8cbbd;font:500 13px "Noto Sans TC",sans-serif;letter-spacing:.05em;background:rgba(255,255,255,.04)}
+/* 導覽每一站不自動換（Tony 2026-12-21「別強制切換，點開該點的，要問下一步才換地方」）：這一站看完，按「下一站」才走 */
+#nextstop{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:8;transform:translateX(-50%);height:40px;padding:0 20px 0 22px;font:600 14px/1 "Noto Sans TC",sans-serif;letter-spacing:.06em;color:#2a1c08;background:linear-gradient(180deg,#f8e8c0,#dbb86f);border:1px solid rgba(255,240,200,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(240,206,130,.5);animation:nsglow 2.4s ease-in-out infinite}
+#nextstop[hidden]{display:none}
+#nextstop:active{transform:translateX(-50%) scale(.96)}
+#nextstop svg{width:16px;height:16px}
+.share #nextstop{bottom:calc(env(safe-area-inset-bottom) + 64px)}
+.kb #nextstop,.coaching #nextstop{display:none}
+@keyframes nsglow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(240,206,130,.45)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.35),0 0 0 9px rgba(240,206,130,0)}}
+/* 新手村（Tony 2026-12-21「每個按鈕像做任務一樣 新手村」）：每一步是一個任務，完成會打勾發光，全部做完新手村畢業 */
+#coach .tip .te{display:flex;align-items:center;gap:8px}
+#coach .tip .te b{font-weight:600;color:#f1d9a6;letter-spacing:.12em}
+#coach .tip .te em{font-style:normal;margin-left:auto;color:#a99a86;letter-spacing:.08em}
+#coach .tip.ok{animation:questdone .9s ease-out}
+#coach .tip.ok .tt::before{content:"✦";color:#f1d38f;text-shadow:0 0 10px rgba(241,211,143,.9)}
+@keyframes questdone{0%{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 0 rgba(241,211,143,.7),0 14px 36px rgba(0,0,0,.5)}100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 22px rgba(241,211,143,0),0 14px 36px rgba(0,0,0,.5)}}
+#toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 64px);z-index:21;transform:translate(-50%,-10px);opacity:0;pointer-events:none;padding:11px 20px;border-radius:999px;font:600 14px/1.3 "Noto Sans TC",sans-serif;letter-spacing:.06em;color:#2a1c08;background:linear-gradient(180deg,#fbeccb,#e2c07c);border:1px solid rgba(255,240,200,.9);box-shadow:0 0 30px rgba(240,206,130,.6),0 10px 28px rgba(0,0,0,.4);transition:opacity .45s,transform .45s;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* DEMO 開關（Tony 2026-12-21，參考他給的 DEMO 按鈕）：OFF 是外框款，ON 是實心香檳金；ON＝iˢ 在這個畫面帶你、問你要去哪；OFF＝自己逛。開關不會回到第一頁 */
+#demo.chip{height:34px;line-height:32px;padding:0 12px 0 10px;font:600 13px/32px system-ui,-apple-system,"Noto Sans TC",sans-serif;letter-spacing:.12em;background:rgba(14,10,8,.35);border:1.5px solid rgba(255,255,255,.75)}
+#demo.chip svg{width:18px;height:18px;vertical-align:-4px;margin-right:7px}
+#demo.chip em{font-style:normal;margin-left:8px;padding:2px 6px;border-radius:6px;font:700 9.5px/1 system-ui,sans-serif;letter-spacing:.1em;vertical-align:2px;background:rgba(255,255,255,.16);color:#e8ddd0}
+#demo.chip.on{border-color:rgba(255,240,200,.9)}
+#demo.chip.on em{background:rgba(42,28,8,.85);color:#f8e6b8}
+#demolook{position:absolute;left:16px;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:8;height:40px;padding:0 15px;font:500 13.5px/1 "Noto Sans TC",sans-serif;letter-spacing:.05em}
+#demolook[hidden]{display:none}
+.share #demolook{bottom:calc(env(safe-area-inset-bottom) + 64px)}
+.kb #demolook,.coaching #demolook{display:none}
+#nextstop{left:auto;right:16px;transform:none}
+#nextstop:active{transform:scale(.96)}
+/* Tony 2026-12-21 午夜：DEMO ON 銀色、OFF 黑色；下一站紅底白字；按鈕不能擋臉——換造型按鈕出現一下就淡掉，直接點人物就換；下一站若碰到臉就變淡 */
+#demo.chip{background:linear-gradient(180deg,#1c1c1e,#050505);color:#f2f2f2;border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.45)}
+#demo.chip em{background:rgba(255,255,255,.14);color:#cfcfcf}
+#demo.chip.on{color:#16181b;background:linear-gradient(180deg,#fdfdfe 0%,#d9dde1 45%,#aeb4bb 70%,#e9ecef 100%);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.15),0 0 18px rgba(220,226,232,.45),0 6px 18px rgba(0,0,0,.35)}
+#demo.chip.on em{background:#16181b;color:#eef1f4}
+#nextstop{color:#fff;background:linear-gradient(180deg,#e5313c,#b3141f);border:1px solid rgba(255,160,165,.7);text-shadow:0 1px 1px rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(120,0,10,.45);animation:nsred 2.4s ease-in-out infinite;transition:opacity .35s}
+@keyframes nsred{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(120,0,10,.45),0 0 0 0 rgba(229,49,60,.5)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(120,0,10,.45),0 0 0 9px rgba(229,49,60,0)}}
+#nextstop.faded{opacity:.42}
+#demolook{transition:opacity .6s ease}
+#demolook.gone{opacity:0;pointer-events:none}
+/* 對話框浮水印（Tony 2026-12-22）：工一工十工 CIS，字都白色、只有「十」是紅色（WORK Red #E32629），淡淡放在右下角當底，隱約看得到、不搶字 */
+#say{min-width:140px}
+#say::after{content:"工一工十工";position:absolute;right:11px;bottom:7px;z-index:-1;font:700 22px/1 "Noto Sans TC",sans-serif;letter-spacing:0;white-space:nowrap;pointer-events:none;
+  background:linear-gradient(90deg,#fff 0 60%,#E32629 60% 80%,#fff 80%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;opacity:.17}
+/* 署名（Tony 2026-12-22）：Sponsored by Panasonic 放在開場開關上方；Powered by 工一工十工（十紅色）跟著打字框走（分享版沒有打字框，就放在畫面最下方） */
+#gate .credit{display:flex;align-items:baseline;gap:9px;margin-bottom:2px}
+#gate .credit span{font:500 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#a3968a}
+#gate .credit .pana{font:700 16px/1 Arial,"Helvetica Neue",system-ui,sans-serif;letter-spacing:.01em;color:#f4f4f4}
+.pwr{position:absolute;left:0;right:0;top:calc(100% + 2px);display:flex;justify-content:center;align-items:baseline;gap:7px;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.pwr span{font:500 8.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.pwr b{font:700 10px/1 "Noto Sans TC",sans-serif;letter-spacing:.12em;color:#f4f4f4}
+.pwr b i{font-style:normal;color:#E32629}
+#pwrs{display:none;top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:5}
+.share #pwrs{display:flex}
+.tvon form .pwr{display:none}
+form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
+.kb form{bottom:auto}
+#coach .tx,#helpbox .howto span,#gate .t2{text-wrap:pretty;word-break:keep-all;overflow-wrap:anywhere}
+/* 開場說明裡的 iˢ 要明顯（Tony 2026-12-22）：白色粗體放大，上標 s 紅色 */
+#gate .t2 .ism{display:inline-block;margin:6px 4px 0 0;font:800 22px/1 system-ui,-apple-system,"Helvetica Neue",sans-serif;color:#fff;letter-spacing:0;vertical-align:-2px;text-shadow:0 0 12px rgba(255,255,255,.35)}
+#gate .t2 .ism sup{font-size:.55em;vertical-align:.75em;margin-left:1px;color:#E32629;text-shadow:0 0 8px rgba(227,38,41,.6)}
+/* 按鈕換畫面、左側滑桿拉近拉遠（Tony 2026-12-22「手指滑動換畫面不如按鈕；遠近大小不如左側滑動桿可以微調」）：滑動手勢還在，但主要用按鈕 */
+#navbar{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 66px);z-index:8;display:flex;gap:8px}
+.share #navbar{bottom:calc(env(safe-area-inset-bottom) + 16px)}
+.demoing #navbar,.kb #navbar,.term #navbar,.tvon #navbar{display:none}
+#navbar .seg{display:flex;align-items:center;height:34px;border-radius:999px;background:linear-gradient(180deg,rgba(40,32,27,.62),rgba(14,10,8,.62));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.32);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+#navbar .seg span{font:500 12.5px/1 "Noto Sans TC",sans-serif;letter-spacing:.06em;color:#f4ebe1;padding:0 2px;white-space:nowrap}
+#navbar .seg button{width:34px;height:34px;min-width:0;padding:0;border:none;border-radius:50%;background:transparent;box-shadow:none;color:#f4ebe1;display:flex;align-items:center;justify-content:center}
+#navbar .seg button:active{background:rgba(255,255,255,.14)}
+#navbar .seg button svg{width:17px;height:17px}
+#zoombar{position:absolute;left:8px;top:38%;z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 0;width:38px;border-radius:999px;background:linear-gradient(180deg,rgba(40,32,27,.5),rgba(14,10,8,.5));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.kb #zoombar,.term #zoombar,.tvon #zoombar{display:none}
+#zoombar span{font:500 11px/1 "Noto Sans TC",sans-serif;color:#e9ddd0}
+#zoombar .zw{position:relative;width:38px;height:150px}
+#zoom{position:absolute;left:50%;top:50%;width:150px;height:34px;margin:0;transform:translate(-50%,-50%) rotate(-90deg);-webkit-appearance:none;appearance:none;background:transparent;touch-action:none}
+#zoom::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,.25),rgba(255,255,255,.65))}
+#zoom::-moz-range-track{height:3px;border-radius:3px;background:rgba(255,255,255,.45)}
+#zoom::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9.5px;border-radius:50%;background:linear-gradient(180deg,#fdfdfe,#c9ced4);border:1px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#zoom::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#e9ecef;border:1px solid #fff}
+/* 程式畫的泳池水波（Tony 2026-12-22「泳池先試程式水波」）：不用 YouTube、不用點，一進泳池就動；點水面起漣漪 */
+#bg .live canvas.anim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .8s}
+#bg .live canvas.anim.on{opacity:1}
+#bg .live canvas.water{position:absolute;left:0;top:0;width:640px;height:360px;border:0;transform-origin:0 0;pointer-events:none}
+/* 「下一站」移到大拇指按得到的地方（Tony 2026-12-22「單手拿手機，大拇指按不方便」）：最下面一排、DEMO 開關左邊，左右手都搆得到 */
+#nextstop{left:12px;right:162px;bottom:calc(env(safe-area-inset-bottom) + 66px);height:44px;justify-content:center;display:inline-flex;align-items:center;gap:6px}
+.share #nextstop{bottom:calc(env(safe-area-inset-bottom) + 16px)}
+#demo.chip{min-width:138px}
+/* 開場頁看得到揮手的 iˢ：遮罩改淡、字加陰影 */
+#gate{background:linear-gradient(180deg,rgba(6,4,3,.5),rgba(6,4,3,.62) 45%,rgba(6,4,3,.78))}
+#gate .t1,#gate .t2,#gate .credit{text-shadow:0 1px 4px rgba(0,0,0,.85)}
+/* 遠近滑桿移到 DEMO 開關上方、半透明（Tony 2026-12-22「近遠的半透明放在 demo 那」）；碰到才變清楚 */
+#zoombar{left:auto;right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom) + 112px);opacity:.5;transition:opacity .3s;background:linear-gradient(180deg,rgba(40,32,27,.28),rgba(14,10,8,.28))}
+#zoombar:active,#zoombar:focus-within{opacity:1}
+.share #zoombar{bottom:calc(env(safe-area-inset-bottom) + 62px)}
+/* 右半邊的縮放控制（Tony 2026-12-22）：人物用 ＋／− 按鈕（滑桿卡卡），背景另外一條上下滑桿；不會壓到人物；沒在按就慢慢變透明 */
+#zoombar{display:none!important}
+#zoomctl{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:8;display:flex;flex-direction:column;align-items:center;gap:10px}
+.share #zoomctl{bottom:calc(env(safe-area-inset-bottom) + 62px)}
+.kb #zoomctl,.term #zoomctl,.tvon #zoomctl{display:none}
+#zoomctl .zg{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 5px;border-radius:999px;background:linear-gradient(180deg,rgba(40,32,27,.55),rgba(14,10,8,.55));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#zoomctl span{font:500 10.5px/1 "Noto Sans TC",sans-serif;color:#e9ddd0;letter-spacing:.04em}
+#zoomctl em{font:normal 500 9.5px/1 "Noto Sans TC",sans-serif;color:#bfb2a6;white-space:nowrap}
+#zoomctl button{width:34px;height:34px;min-width:0;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);box-shadow:none;color:#f4ebe1;display:flex;align-items:center;justify-content:center}
+#zoomctl button:active{background:rgba(255,255,255,.2)}
+#zoomctl button svg{width:16px;height:16px}
+#bgslide{position:relative;width:34px;height:120px;touch-action:none;cursor:pointer}
+#bgslide .vt{position:absolute;left:50%;top:6px;bottom:6px;width:3px;margin-left:-1.5px;border-radius:3px;background:rgba(255,255,255,.28)}
+#bgslide .vf{position:absolute;left:50%;bottom:6px;width:3px;margin-left:-1.5px;border-radius:3px;background:linear-gradient(0deg,#d9dde1,#fff);height:0}
+#bgslide .vk{position:absolute;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:linear-gradient(180deg,#fdfdfe,#c9ced4);border:1px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.ctl{transition:opacity 1s ease}
+.ctl.idle{opacity:.14}
+.coaching .ctl.idle{opacity:1}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#181210">
@@ -266,24 +466,34 @@ header{transition:opacity .3s}
 <div id="stage" class="cam-mid">
   <div id="bg"></div>
   <div id="bgdim"></div>
-  <button id="livesnd" type="button" aria-label="開聲音">🔇 Tap for sound</button>
+  <div id="toast" role="status"></div>
+  <div class="pwr" id="pwrs"><span>Powered by</span><b>工一工<i>十</i>工</b></div>
+  <div id="coach" aria-live="polite"><div class="spot"></div><div class="hand"></div>
+    <div class="tip"><div class="pg"><i></i></div><div class="te"></div><div class="tt"></div><div class="tx"></div><div class="tb"><button type="button" class="g" id="cskip">跳過這步</button><button type="button" class="p" id="cnext">下一步</button></div></div>
+    <button type="button" class="cend" id="cend" hidden>結束引導</button></div>
+  <button id="livesnd" class="chip" type="button" aria-label="開聲音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg><span>Tap for sound</span></button>
   <div id="fig"></div>
   <header>
     <h1 id="title">iˢ Home</h1><span class="room" id="roomName">客廳</span>
-    <button id="tvbtn" type="button" aria-expanded="false" aria-label="電視">📺 TV</button>
-    <button id="help" type="button" aria-label="使用說明">?</button>
+    <button id="tvbtn" class="chip" type="button" aria-expanded="false" aria-label="電視"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>TV</span></button>
+    <button id="help" class="chip" type="button" aria-label="使用說明">?</button>
     <claude-header></claude-header>
   </header>
   <div id="scene"></div>
   <div id="say" aria-hidden="true"></div>
-  <button id="demo" type="button" aria-label="開燈，開始導覽">💡 Lights On</button>
-  <button id="snd" type="button" aria-label="音效開關">♪ Sound Off</button>
+  <button id="demo" class="chip" type="button" aria-label="開啟 DEMO 導覽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor"/></svg><span>DEMO</span><em>OFF</em></button>
+  <div id="navbar" class="ctl" role="group" aria-label="換房間和造型"><div class="seg" id="segroom"><button type="button" id="roomprev" aria-label="上一個房間"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span>房間</span><button type="button" id="roomnext" aria-label="下一個房間"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="seg" id="seglook"><button type="button" id="lookprev" aria-label="上一套造型"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span>造型</span><button type="button" id="looknext" aria-label="下一套造型"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+  <div id="zoomctl" class="ctl"><div class="zg" id="figzoom"><span>人物</span><button type="button" id="figplus" aria-label="人物放大"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="figminus" aria-label="人物縮小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><div class="zg" id="bgzoom"><span>背景</span><div class="vs" id="bgslide" role="slider" aria-label="背景拉近拉遠" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="vt"></div><div class="vf"></div><div class="vk"></div></div><em>近 ↕ 遠</em></div></div>
+  <button id="demolook" class="chip" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9M14 17H5"/><path d="m17 4 3 3-3 3M8 14l-3 3 3 3"/></svg><span>點人物換造型</span></button>
+  <button id="nextstop" class="chip" type="button" hidden><span>下一站</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button id="snd" class="chip" type="button" aria-label="音效開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Sound Off</span></button>
   <div id="gate" class="off" aria-hidden="true">
-    <button class="sw" id="gatesw" type="button" aria-label="開燈，開始導覽">💡</button>
+    <div class="credit"><span>Sponsored by</span><b class="pana">Panasonic</b></div>
+    <button class="sw" id="gatesw" type="button" aria-label="開燈，開始導覽"></button>
     <div class="t1">Tap to turn on the lights</div>
-    <div class="t2">點一下開燈，iˢ 帶你看家裡會動的地方（影片和聲音一起開）</div>
+    <div class="t2">點一下開燈<br><b class="ism">i<sup>s</sup></b> 帶你看家裡會動的地方<br>影片和聲音一起開</div>
     <div id="gatehow" hidden><ul class="howto">
-      <li><b>💡</b><span>右下角開關：開燈就開始導覽，影片和聲音一起開；再按一下關燈停止</span></li>
+      <li><b>▶</b><span>右下角 DEMO：打開就由 iˢ 一站一站帶你看；關掉就自己逛</span></li>
       <li><b>👆</b><span>畫面上方左右滑換房間；下方左右滑換人物；點兩下人物回到這間的預設人物</span></li>
       <li><b>🤏</b><span>上下滑拉近拉遠；兩指放大人物或背景；長按背景跳到下一個有動畫的房間</span></li>
       <li><b>📺</b><span>右上 TV 開電視，可以貼 YouTube 連結；看到 🔇 點一下就有聲音</span></li>
@@ -291,17 +501,19 @@ header{transition:opacity .3s}
     <button class="skip" id="gateskip" type="button">先自己逛逛</button>
   </div>
   <div id="helpbox" role="dialog" aria-label="使用說明">
-    <div class="card"><ul class="howto">
-      <li><b>💡</b><span>右下角開關：開燈就開始導覽，影片和聲音一起開；再按一下關燈停止</span></li>
-      <li><b>👆</b><span>畫面上方左右滑換房間；下方左右滑換人物；點兩下人物回到這間的預設人物</span></li>
-      <li><b>🤏</b><span>上下滑拉近拉遠；兩指放大人物或背景；長按背景跳到下一個有動畫的房間</span></li>
-      <li><b>📺</b><span>右上 TV 開電視，可以貼 YouTube 連結；看到 🔇 點一下就有聲音</span></li>
+    <div class="card"><div class="hk">How to use</div><div class="hh">使用說明</div><ul class="howto">
+      <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg></i><div><b>DEMO 導覽</b><span>右下角 DEMO 打開，iˢ 一站一站帶你看，每站問你要不要往下走；關掉就自己逛，停在原地不會回到第一頁</span></div></li>
+      <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="M2 12l2-2-2-2M22 12l-2-2 2-2" transform="translate(0 2)"/></svg></i><div><b>換造型</b><span>按左下「造型」兩邊的箭頭；在人物身上點兩下回到預設造型</span></div></li>
+      <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><circle cx="14.5" cy="12" r=".6" fill="currentColor"/></svg></i><div><b>換房間</b><span>按左下「房間」兩邊的箭頭；長按背景跳到下一個會動的房間</span></div></li>
+      <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg></i><div><b>人物大小和背景遠近</b><span>右邊「人物 ＋ −」調人物大小，「背景」滑桿往上拉近、往下拉遠；沒在按會自動變透明</span></div></li>
+      <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg></i><div><b>會動的畫面</b><span>看到發光的圈圈點一下播放；左上的靜音鈕點一下開聲音</span></div></li>
+      <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
-      <button id="helpok" type="button">OK</button>
+      <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
   <div id="tv" aria-hidden="true">
-    <div class="body"><div class="scr" id="tvscr"></div><button type="button" id="tvsnd" hidden aria-label="開啟電視聲音">🔇 Tap for sound</button><span class="logo">iˢ</span>
+    <div class="body"><div class="scr" id="tvscr"></div><button type="button" id="tvsnd" hidden aria-label="開啟電視聲音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg><span>Tap for sound</span></button><span class="logo">iˢ</span>
       <div class="tvbar"><button type="button" id="tvfly" aria-label="電視飛出來／放回牆上" title="Pop out" hidden>⤢</button><button type="button" id="tvcc" aria-label="字幕開關" title="Captions">CC</button><button type="button" id="tvlink" aria-expanded="false" aria-label="換影片" title="換影片">🔗</button><button type="button" id="tvclose" aria-label="收起電視" title="收起電視">✕</button></div></div>
     <div class="grab" id="tvgrab" role="button" aria-label="拖曳移動電視（點兩下回原位）" title="Drag to move · double-tap to reset"></div>
     <form id="tvf" autocomplete="off" hidden><input id="tvurl" inputmode="url" placeholder="Paste YouTube link" aria-label="影片或音樂網址"><button type="submit" aria-label="播放">▶</button></form>
@@ -311,6 +523,7 @@ header{transition:opacity .3s}
   <form id="f" autocomplete="off">
     <input id="msg" placeholder="Message iˢ…" aria-label="訊息">
     <button id="send" aria-label="傳送">Send</button>
+    <div class="pwr"><span>Powered by</span><b>工一工<i>十</i>工</b></div>
   </form>
 </div>
 
@@ -333,7 +546,7 @@ const $ = id => document.getElementById(id);
 const stage = $('stage'), log = $('log');
 const DEFAULT_HOME = {rooms:[{id:'living',name:'客廳',background:'img/bg_living.webp',light:'左',cameras:['wide','mid','close']}],cameraNames:{wide:'全景',mid:'中景',close:'近景'}};
 const DEFAULT_ASSETS = {reference:null,backgrounds:[],characters:[]};
-const POSES = {bag:'手提包包',earring:'戴耳環',twirl:'轉圈回頭',peace:'比YA',coffee:'捧咖啡',taste:'試吃',cook:'做菜',cheers:'舉杯',cocktail:'拿酒杯',toast:'舉香檳',sip:'啜飲',chinglass:'托腮小酌',wave:'揮手',goodnight:'抱枕道晚安',pockets:'雙手插口袋',relax:'放鬆撥髮',chin:'托腮微笑',think:'思考',laugh:'大笑',armscross:'雙手抱胸',reach:'伸手邀請',salute:'敬禮眨眼',point:'手指朝上',crouch:'蹲姿托腮',sitcross:'盤腿坐',tablet:'拿平板',drill:'拿電鑽',ok:'比OK',tea:'端茶',legup:'躺姿抬腿拉筋',camel:'駱駝式後彎',backbend:'進階後彎抬腿',yoga:'邀你做瑜伽',warrior:'戰士式',tree:'樹式合掌',sidebend:'坐姿側彎',trip:'背包出遊',walk:'邊走回頭',show:'蹲下介紹',water:'提澆水壺',lanyard:'整理識別證',skirt:'提裙襬',clasp:'雙手交握',wait:'等你出門',collar:'整理領口',neck:'毛巾掛脖子',overhead:'舉手伸展',jog:'小跑步',lace:'綁鞋帶',toe:'坐姿拉筋',lean:'側彎大笑',hip:'手插腰',sweat:'跑完撥頭髮',reach2:'側身伸展',lunge:'弓箭步伸展',fan:'摺扇遮臉',seiza:'端正跪坐',flower:'拿花插花',watch:'看錶準備運動',towel:'披浴巾擦頭髮',zip:'請你拉拉鍊',ready:'約會前試裝',mug:'捧熱可可',folder:'拿資料夾討論',spoon:'遞湯匙試吃',pillow:'抱枕微笑',tie:'幫挑領帶',keys:'拿車鑰匙',basket:'抱洗衣籃',towels:'抱毛巾',robe:'穿浴袍撥頭髮',music:'戴耳機聽音樂',smile:'回頭微笑',hairflip:'撥馬尾',hat:'扶草帽',sakura:'接櫻花',stretch:'伸展',hangbag:'回家放背包',pourtea:'跪坐泡茶',thumbsup:'比讚',heart:'比愛心',cheer:'握拳歡呼',sitcase:'坐工具箱',lookback:'回頭看',crosslegs:'盤腿托腮',jacket:'外套掛手上',handbag:'拿手提包',chinrest:'坐地托腮',hairtwirl:'側身捲頭髮',stand:'正面站',hugpad:'抱著平板',readpad:'看平板資料',sidepad:'側身拿平板',armhold:'抱手臂微笑',present:'拿平板介紹',badge:'掛識別證站好',carryjacket:'拎著外套回家',heel:'穿高跟鞋',stride:'邊走邊整理外套'}, OUTFITS = {c05:'運動機能服',tactical:'工程戰術風',w01:'W01 商務俐落',w02:'W02 晚宴優雅',g01:'G01 甜美約會',g02:'G02 街頭潮流',h01:'H01 居家針織',n01:'N01 夜晚小酌',l01:'L01 絲質睡衣',s01:'S01 運動服',r01:'R01 度假罩衫',n02:'N02 微醺小禮服',c17:'C17 日式禪風',c26:'C26 和風典雅',c20:'C20 瑜伽冥想',y01:'Y01 純白瑜伽',b28:'B28 白沙正午',b35:'B35 月白泳線',c19:'C19 海洋運動',s19:'S19 海線列車',s23:'S23 夏末旅宿',c02:'C02 商務西裝',w03:'W03 黑色俐落',w04:'W04 星光長禮服',c08:'C08 精品晚禮服',l58:'L58 霞色長裙',l82:'L82 白噪音',l89:'L89 海底壓艙',m01:'M01 耳機休閒',robe:'白色浴袍'};
+const POSES = {bag:'手提包包',earring:'戴耳環',twirl:'轉圈回頭',peace:'比YA',coffee:'捧咖啡',taste:'試吃',cook:'做菜',cheers:'舉杯',cocktail:'拿酒杯',toast:'舉香檳',sip:'啜飲',chinglass:'托腮小酌',wave:'揮手',goodnight:'抱枕道晚安',pockets:'雙手插口袋',relax:'放鬆撥髮',chin:'托腮微笑',think:'思考',laugh:'大笑',armscross:'雙手抱胸',reach:'伸手邀請',salute:'敬禮眨眼',point:'手指朝上',crouch:'蹲姿托腮',sitcross:'盤腿坐',tablet:'拿平板',drill:'拿電鑽',ok:'比OK',tea:'端茶',legup:'躺姿抬腿拉筋',camel:'駱駝式後彎',backbend:'進階後彎抬腿',yoga:'邀你做瑜伽',warrior:'戰士式',tree:'樹式合掌',sidebend:'坐姿側彎',trip:'背包出遊',walk:'邊走回頭',show:'蹲下介紹',water:'提澆水壺',lanyard:'整理識別證',skirt:'提裙襬',clasp:'雙手交握',wait:'等你出門',collar:'整理領口',neck:'毛巾掛脖子',overhead:'舉手伸展',jog:'小跑步',lace:'綁鞋帶',toe:'坐姿拉筋',lean:'側彎大笑',hip:'手插腰',sweat:'跑完撥頭髮',reach2:'側身伸展',lunge:'弓箭步伸展',fan:'摺扇遮臉',seiza:'端正跪坐',flower:'拿花插花',watch:'看錶準備運動',towel:'披浴巾擦頭髮',zip:'請你拉拉鍊',ready:'約會前試裝',mug:'捧熱可可',folder:'拿資料夾討論',spoon:'遞湯匙試吃',pillow:'抱枕微笑',tie:'幫挑領帶',keys:'拿車鑰匙',basket:'抱洗衣籃',towels:'抱毛巾',robe:'穿浴袍撥頭髮',music:'戴耳機聽音樂',smile:'回頭微笑',hairflip:'撥馬尾',hat:'扶草帽',sakura:'接櫻花',stretch:'伸展',hangbag:'回家放背包',pourtea:'跪坐泡茶',thumbsup:'比讚',heart:'比愛心',cheer:'握拳歡呼',sitcase:'坐工具箱',lookback:'回頭看',crosslegs:'盤腿托腮',jacket:'外套掛手上',handbag:'拿手提包',chinrest:'坐地托腮',hairtwirl:'側身捲頭髮',stand:'正面站',hugpad:'抱著平板',readpad:'看平板資料',sidepad:'側身拿平板',armhold:'抱手臂微笑',present:'拿平板介紹',badge:'掛識別證站好',carryjacket:'拎著外套回家',heel:'穿高跟鞋',stride:'邊走邊整理外套',robepresent:'穿浴袍介紹',robeipad:'穿浴袍拿 iPad',robeclasp:'穿短浴袍交握',skirtclasp:'西裝窄裙交握',skirtpresent:'西裝窄裙介紹',presentleft:'左手介紹',pointright:'指向右邊',ipadpresent:'拿 iPad 介紹',armjacket:'外套掛手臂介紹',shoulderjacket:'披外套介紹',hiphand:'叉腰介紹'}, OUTFITS = {c05:'運動機能服',tactical:'工程戰術風',w01:'W01 商務俐落',w02:'W02 晚宴優雅',g01:'G01 甜美約會',g02:'G02 街頭潮流',h01:'H01 居家針織',n01:'N01 夜晚小酌',l01:'L01 絲質睡衣',s01:'S01 運動服',robe2:'黑色浴袍',c02s:'C02 西裝窄裙',n02:'N02 微醺小禮服',c17:'C17 日式禪風',c26:'C26 和風典雅',c20:'C20 瑜伽冥想',y01:'Y01 純白瑜伽',b28:'B28 白沙正午',b35:'B35 月白泳線',c19:'C19 海洋運動',s19:'S19 海線列車',s23:'S23 夏末旅宿',c02:'C02 商務西裝',w03:'W03 黑色俐落',w04:'W04 星光長禮服',c08:'C08 精品晚禮服',l58:'L58 霞色長裙',l82:'L82 白噪音',l89:'L89 海底壓艙',m01:'M01 耳機休閒',robe:'白色浴袍'};
 let home = DEFAULT_HOME, assets = DEFAULT_ASSETS;
 let scene = {room:'living', camera:'mid', pose:'pockets', outfit:'c05'};
 let cur = null;
@@ -361,6 +574,28 @@ function addMsg(kind, text){
   return d;
 }
 
+// 泡泡斷行（Tony 2026-12-22「文字段落分明，一個字開頭或結尾要換行或調整字體大小」）：
+// 先照標點把句子切成小段，一行放得下整段就整段放，不在詞中間斷；一行只剩一兩個字時，從上一行挪字下來湊滿；真的太長才縮小一級字
+function smartBreak(t, font, maxW){
+  const cv = smartBreak.cv || (smartBreak.cv = document.createElement('canvas').getContext('2d')); cv.font = font;
+  const W = s => cv.measureText(s).width, P = /[，。！？、；：…,.!?;:」』）)]/;
+  const atoms = []; for (const m of t.matchAll(/[A-Za-z0-9ˢ²][A-Za-z0-9ˢ²'’.\-]*|\s+|./gu)){ const a = m[0];
+    if (atoms.length && (P.test(a) || /^\s+$/.test(a))) atoms[atoms.length - 1] += a; else atoms.push(a); }
+  const clauses = []; let c = []; atoms.forEach(a => { c.push(a); if (/[，。！？；：…,!?;:]\s*$/.test(a)){ clauses.push(c); c = []; } }); if (c.length) clauses.push(c);
+  const lines = []; let cur = [];
+  const fits = arr => W(arr.join('').trimEnd()) <= maxW;
+  for (const cl of clauses){
+    if (fits([...cur, ...cl])){ cur.push(...cl); continue; }
+    if (cur.length && fits(cl)){ lines.push(cur); cur = [...cl]; continue; }
+    for (const a of cl){ if (!cur.length || fits([...cur, a])) cur.push(a); else { lines.push(cur); cur = [a]; } }
+  }
+  if (cur.length) lines.push(cur);
+  const vis = arr => arr.join('').replace(/[\s，。！？、；：…,.!?;:」』）)]/g, '').length;
+  for (let i = 1; i < lines.length; i++){  // 一行只剩一兩個字：從上一行挪字下來
+    while (vis(lines[i]) <= 2 && lines[i - 1].length > 3 && fits([lines[i - 1][lines[i - 1].length - 1], ...lines[i]])) lines[i].unshift(lines[i - 1].pop());
+  }
+  return {text: lines.map(l => l.join('').trimEnd()).join('\n'), n: lines.length, ok: lines.every(l => fits(l))};
+}
 // 頭旁邊的對話泡泡：只顯示 iˢ 最新的一句，舊對話淡化在右下（往上滑才恢復清楚）
 let sayFace = null, liveBox = null;  // liveBox：會動背景（魚缸）在舞台上的範圍，泡泡要避開
 // 泡泡要等字型和人物都就位才出現，第一次定位不播動畫，之後小幅變動不移動，避免上下跑（規則第 54 條）
@@ -380,7 +615,13 @@ async function showSay(text, sys){
     const sh = document.createElement('span'), re = document.createElement('span'); re.className = 'rest'; re.textContent = t;
     box.append(sh, re); return {box, sh, re, t}; };
   const A = mk(main), B = nxt ? mk(nxt, 'nx') : null;
-  if (!sys) say.append(w); say.append(A.box); if (B) say.append(B.box);  // 系統說明不掛 iˢ 名牌  // 先用透明字撐好整個泡泡的大小，之後不再變大小
+  if (!sys) say.append(w); say.append(A.box); if (B) say.append(B.box);
+  // 照標點斷行，不讓一個字孤單掛在行頭或行尾；主句超過 5 行就縮小一級字
+  { const cs = getComputedStyle(say), maxW = Math.floor(stage.clientWidth * .64 - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4);
+    say.style.fontSize = '';
+    for (const P of [A, B].filter(Boolean)){ const r = smartBreak(P.t, getComputedStyle(P.re).font, maxW);
+      if (P === A && r.n > 5){ say.style.fontSize = '15px'; Object.assign(r, smartBreak(P.t, getComputedStyle(P.re).font, maxW)); }
+      P.t = r.text; P.re.textContent = r.text; } }  // 系統說明不掛 iˢ 名牌  // 先用透明字撐好整個泡泡的大小，之後不再變大小
   say.style.transition = 'none'; placeSay(true); void say.offsetWidth; say.style.transition = '';
   requestAnimationFrame(() => { if (g === sayGen) say.classList.add('on'); });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -552,6 +793,7 @@ function prefetch(src){ const i = new Image(); i.decoding = 'async'; i.src = src
 // 換場景順序（規則第 53 條）：先把人物圖載好 → 顯示人物 → 對話泡泡出現在頭旁邊 → 背景載好再淡入
 let renderToken = 0, rendering = false, sayText = '';
 async function render(){
+  if (shownRoom() !== render.room){ bgCam = null; render.room = shownRoom(); }
   const token = ++renderToken; rendering = true;
   $('say').classList.remove('on');
   const r = room();
@@ -603,7 +845,7 @@ async function render(){
 }
 // 背景：一般版，或電視開著且這個空間有電視牆版時用電視牆版（規則第 64 條）
 const isLand = () => matchMedia('(orientation: landscape) and (max-height: 560px)').matches;
-function bgFor(room){ return assets.backgrounds.find(b => b.room === room && b.variant === 'live' && b.quad && b.video) || assets.backgrounds.find(b => b.room === room && !b.variant); }
+function bgFor(room){ return assets.backgrounds.find(b => b.room === room && b.variant === 'live' && b.quad && (b.video || genOn(b))) || assets.backgrounds.find(b => b.room === room && !b.variant); }
 function wallFor(room){
   const L = assets.backgrounds.filter(b => b.room === room && b.variant === 'tv' && b.screen && b.size);
   return L.find(b => b.orient === (isLand() ? 'l' : 'p')) || (isLand() ? L.find(b => b.orient === 'p') : null) || null;
@@ -617,7 +859,8 @@ async function paintBg(){
   if (bg.dataset.src !== a.file){
     const b = await loadImg(a.file); if (t !== bgToken) return;
     const i = b.cloneNode(); i.alt = home.rooms.find(x => x.id === a.room)?.name || '';
-    if (a.variant === 'live'){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(liveLayer(a)); (a.extra || []).forEach(e => w.append(liveLayer({...a, ...e}, true))); w.append(i); bg.append(w); liveFit(w, a); }
+    if (a.variant === 'live' && animOn(a)){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(i, liveLayer(a)); bg.append(w); liveFit(w, a); }  // 程式動畫蓋在圖上面；第二個窗戶也在同一張動畫裡
+    else if (a.variant === 'live'){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(liveLayer(a)); (a.extra || []).forEach(e => w.append(liveLayer({...a, ...e}, true))); w.append(i); bg.append(w); liveFit(w, a); }
     else { i.className = 'bgin'; bg.append(i); }
     bg.dataset.src = a.file; if (!document.documentElement.classList.contains('demoing')) liveQuiet = false;
     // 換背景：舊的影片先停、清掉網址再移除，不會在背景偷偷繼續播（Tony 2026-12-21）
@@ -627,7 +870,7 @@ async function paintBg(){
   tvWallFit();
   const lw = bg.querySelector('.bgl:last-child'); if (lw && a.variant === 'live') liveFit(lw, a);
   ytLive().forEach(f => ytPost(f, 'playVideo'));
-  if (a.variant !== 'live' && !($('tv').classList.contains('on') && !TV.muted)) SND.hush(false);  // 離開有聲音的動畫房間，導覽音樂回來
+  if ((a.variant !== 'live' || genOn(a)) && !($('tv').classList.contains('on') && !TV.muted)) SND.hush(false);  // 離開有聲音的動畫房間，導覽音樂回來
   bgZoomApply(); if (typeof liveSndUI === 'function') liveSndUI();
   if (typeof autoTV === 'function') autoTV(shownRoom());
 }
@@ -635,7 +878,8 @@ async function paintBg(){
 // 影片在背景裡面一起放大，位置跟著對齊；電視在牆上時不縮放（電視框要跟牆對齊）；換房間自動回原比例，捏回去也會回原比例
 var bgUser = {s:1, ox:null, oy:null, room:null};
 const CAM_K = {wide:1, mid:1.12, close:1.3};
-function bgScale(){ return document.documentElement.classList.contains('tvwall') ? bgUser.s : (CAM_K[scene.camera] || 1) * bgUser.s; }  // 電視在牆上：不跟鏡頭縮放，只跟你捏的倍率
+let bgCam = null;  // 只換人物時背景的鏡頭倍率鎖住不變（Tony 2026-12-22：換人物會強制換畫面）；換房間或自己換鏡頭才解開
+function bgScale(){ return document.documentElement.classList.contains('tvwall') ? bgUser.s : (CAM_K[bgCam || scene.camera] || 1) * bgUser.s; }  // 電視在牆上：不跟鏡頭縮放，只跟你捏的倍率
 function bgOrigin(W, H){ return bgUser.s !== 1 && bgUser.ox !== null ? [bgUser.ox * W, bgUser.oy * H] : [W * (stage.classList.contains('flip') ? .7 : .3), H * .4]; }
 function bgZoomApply(){
   const bg = $('bg');
@@ -643,10 +887,167 @@ function bgZoomApply(){
   if (bgUser.s === 1){ bg.style.transform = ''; bg.style.transformOrigin = ''; }
   else { bg.style.transformOrigin = (bgUser.ox * 100).toFixed(1) + '% ' + (bgUser.oy * 100).toFixed(1) + '%'; bg.style.transform = 'scale(' + bgScale().toFixed(3) + ')'; }
   if (document.documentElement.classList.contains('tvwall')) tvWallFit();  // 牆上電視跟著背景一起放大、對齊牆面
+  if (typeof bgSlideUI === 'function') bgSlideUI();
 }
 // 透視：把 640×360 的影片貼到背景圖上的四邊形（左上、右上、右下、左下），往外多貼一圈把 YouTube 的標題和標誌藏到圖後面
 function liveSrc(id){ return 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&loop=1&playlist=' + id + '&controls=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&cc_load_policy=0&enablejsapi=1' + (/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : ''); }
+// ===== 程式畫的水波（WebGL）：取代泳池的 YouTube 影片。URL 加 ?water=yt 或 localStorage isHome.water=yt 可以切回影片版 =====
+// 程式動畫（Tony 2026-12-22「除了電視之外能運算成動畫的你處理」「沒特效的房間只要有窗戶，微動畫你運算寫程式碼」）：
+// 用背景原圖本身做微動畫：窗外樹葉輕晃、天空雲影飄、地上陽光光斑變化（花園另外飄櫻花）。不用點、沒有廣告、沒有聲音。
+// 網址加 ?anim=yt 或 localStorage isHome.anim=yt，原本有影片的房間切回 YouTube 版；手機不支援 WebGL 時一樣用影片版或靜態圖。
+function animOn(a){
+  if (!a?.anim || a.gen !== 'anim') return false;
+  if (a.video){ try { if (/[?&]anim=yt/.test(location.search) || localStorage.getItem('isHome.anim') === 'yt') return false; } catch(e) {} }
+  return glOk();
+}
+function glOk(){ if (glOk.v === undefined){ try { glOk.v = !!document.createElement('canvas').getContext('webgl'); } catch(e) { glOk.v = false; } } return glOk.v; }
+const genOn = a => waterOn(a) || animOn(a);
+const ANIM_FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D img; uniform sampler2D msk; uniform vec2 res; uniform float t; uniform float hz; uniform float petals;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h1(i), h1(i + vec2(1.0, 0.0)), f.x), mix(h1(i + vec2(0.0, 1.0)), h1(i + vec2(1.0, 1.0)), f.x), f.y); }
+void main(){
+  vec2 uv = gl_FragCoord.xy / res; uv.y = 1.0 - uv.y;
+  float w = texture2D(msk, uv).r;
+  vec3 c0 = texture2D(img, uv).rgb;
+  float lum = dot(c0, vec3(0.299, 0.587, 0.114));
+  float mx = max(c0.r, max(c0.g, c0.b)); float mn = min(c0.r, min(c0.g, c0.b)); float sat = (mx - mn) / (mx + 0.001);
+  float sky = smoothstep(0.62, 0.85, lum) * (1.0 - smoothstep(0.15, 0.4, sat));
+  vec2 d = vec2(0.0);
+  if (w > 0.01){
+    float g = (1.0 - sky) * w; vec2 q = uv * vec2(7.0, 12.0);
+    d = (vec2(n2(q + vec2(t * 0.55, 0.0)), n2(q + vec2(3.1, t * 0.45))) - 0.5) * 0.0045 * g;
+    d.x += sin(t * 0.9 + uv.y * 9.0) * 0.0012 * g;
+  }
+  vec3 c = texture2D(img, uv + d).rgb;
+  if (w > 0.01){
+    float cl = n2(uv * vec2(3.0, 6.0) + vec2(t * 0.035, 0.0)) * 0.6 + n2(uv * vec2(7.0, 13.0) + vec2(t * 0.06, 1.7)) * 0.4;
+    c *= 1.0 + w * sky * (cl - 0.5) * 0.16;
+    c *= 1.0 + w * (n2(vec2(t * 0.25, uv.y * 2.0)) - 0.5) * 0.06;
+  }
+  float fl = smoothstep(hz + 0.04, hz + 0.14, uv.y) * (1.0 - w);
+  if (fl > 0.01){
+    float b = smoothstep(0.45, 0.85, lum);
+    float s = n2(uv * vec2(5.0, 9.0) + vec2(t * 0.07, t * 0.03)) * 0.65 + n2(uv * vec2(13.0, 22.0) - vec2(t * 0.11, 0.0)) * 0.35;
+    c *= 1.0 + fl * b * (s - 0.5) * 0.22;
+  }
+  if (petals > 0.5){
+    float asp = res.x / res.y;
+    for (int k = 0; k < 14; k++){
+      float fk = float(k); float sp = 0.025 + h1(vec2(fk, 2.0)) * 0.03;
+      float y = fract(h1(vec2(fk, 3.0)) + t * sp); float x = fract(h1(vec2(fk, 1.0)) + sin(t * 0.5 + fk) * 0.04 + y * 0.12);
+      vec2 dp = (uv - vec2(x, y)) * vec2(asp, 1.0); float ang = t * (0.6 + h1(vec2(fk, 4.0))) + fk;
+      vec2 r = vec2(cos(ang) * dp.x - sin(ang) * dp.y, sin(ang) * dp.x + cos(ang) * dp.y) / vec2(0.0065, 0.0038);
+      float e = 1.0 - smoothstep(0.7, 1.0, length(r));
+      c = mix(c, vec3(1.0, 0.8, 0.86), e * 0.85);
+    }
+  }
+  gl_FragColor = vec4(c, 1.0);
+}`;
+function animCanvas(a){
+  const cv = document.createElement('canvas'); cv.className = 'anim'; cv.width = a.size[0]; cv.height = a.size[1];
+  const gl = cv.getContext('webgl', {alpha: false, antialias: false, preserveDrawingBuffer: false}); if (!gl) return null;
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, ANIM_FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(pr, n);
+  gl.uniform1i(U('img'), 0); gl.uniform1i(U('msk'), 1); gl.uniform1f(U('hz'), a.anim.hz ?? .4); gl.uniform1f(U('petals'), a.anim.petals ? 1 : 0);
+  const uRes = U('res'), uT = U('t');
+  const tex = (unit, src) => new Promise(res => { const im = new Image(); im.onload = () => { try {
+    gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE));
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
+    res(!gl.getError()); } catch(e) { res(false); } }; im.onerror = () => res(false); im.src = src; });
+  let ready = false, k = 0; const t0 = performance.now();
+  Promise.all([tex(0, a.anim.src), tex(1, a.anim.mask)]).then(ok => { if (ok.every(Boolean)) ready = true; else cv.remove(); });  // 圖讀不進來就拿掉，留下底下的靜態圖
+  const frame = () => {
+    if (!cv.isConnected){ if (ready || k > 300) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return; } }  // 換房間：釋放，手機同時只跑目前這一間
+    if (ready && cv.isConnected && !document.hidden && !(k & 1)){  // 約每秒 30 張，省電
+      gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uT, (performance.now() - t0) / 1000); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!cv.classList.contains('on')) cv.classList.add('on');
+    }
+    k++; requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  return cv;
+}
+function waterOn(a){
+  if (!a?.gen || a.gen !== 'water') return false;
+  try { if (/[?&]water=yt/.test(location.search) || localStorage.getItem('isHome.water') === 'yt') return false; } catch(e) {}
+  if (waterOn.ok === undefined){ try { waterOn.ok = !!document.createElement('canvas').getContext('webgl'); } catch(e) { waterOn.ok = false; } }
+  return waterOn.ok;
+}
+const WATER_FS = `precision mediump float;
+uniform vec2 res; uniform float t; uniform vec4 rip[4];
+void main(){
+  vec2 uv = gl_FragCoord.xy / res; uv.y = 1.0 - uv.y;
+  float ring = 0.0; vec2 off = vec2(0.0);
+  for (int k = 0; k < 4; k++){ vec4 r = rip[k]; float age = t - r.z; if (r.z > 0.0 && age > 0.0 && age < 4.0){
+    vec2 d = (uv - r.xy) * vec2(1.8, 1.0); float dl = length(d); float q = (dl - age * 0.22) * 26.0; float w = exp(-q * q) * exp(-age * 1.1);
+    ring += w; off += normalize(d + vec2(0.0001)) * w * 0.018; } }
+  vec2 p = mod((uv + off) * vec2(6.2831 * 2.6, 6.2831 * 1.6), 6.2831) - 250.0; vec2 i = p; float c = 1.0; float inten = 0.005;
+  for (int n = 0; n < 4; n++){ float tt = t * 0.32 * (1.0 - (3.5 / float(n + 1))); i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+    c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten))); }
+  c /= 4.0; c = 1.17 - pow(c, 1.4); float cau = clamp(pow(abs(c), 8.0), 0.0, 1.0);
+  vec3 deep = vec3(0.02, 0.30, 0.52), shallow = vec3(0.07, 0.58, 0.78);
+  vec3 col = mix(shallow, deep, smoothstep(0.0, 1.0, uv.y));
+  col += 0.05 * sin(uv.x * 9.0 + t * 0.9) * sin(uv.y * 14.0 - t * 1.2);
+  col += cau * vec3(0.55, 0.88, 1.0) * 0.55 + pow(cau, 3.0) * vec3(1.0, 0.86, 0.62) * 0.35;
+  col += ring * vec3(0.75, 0.95, 1.0) * 0.6;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+function waterCanvas(box){
+  const cv = document.createElement('canvas'); cv.className = 'water'; cv.width = 480; cv.height = 270;
+  const gl = cv.getContext('webgl', {alpha: false, antialias: false, preserveDrawingBuffer: false}); if (!gl) return null;
+  const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, WATER_FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  const uRes = gl.getUniformLocation(pr, 'res'), uT = gl.getUniformLocation(pr, 't'), uRip = gl.getUniformLocation(pr, 'rip');
+  const rips = new Float32Array(16), t0 = performance.now(); let k = 0;
+  cv.ripple = (u, v) => { const o = (k++ % 4) * 4; rips[o] = u; rips[o + 1] = v; rips[o + 2] = (performance.now() - t0) / 1000; };
+  const frame = () => {
+    if (!cv.isConnected) return;
+    if (!document.hidden){ gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uT, (performance.now() - t0) / 1000); gl.uniform4fv(uRip, rips); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  return cv;
+}
+// 點水面：把手指位置換算回水面座標，放一圈漣漪
+function waterTap(x, y){
+  const cv = document.querySelector('#bg .bgl:last-child .live canvas.water'); if (!cv?.ripple || !cv.hinv) return false;
+  const box = cv.parentNode, br = box.getBoundingClientRect(), kk = br.width / (box.clientWidth || 1);
+  const lx = (x - br.left) / kk, ly = (y - br.top) / kk, M = cv.hinv;
+  const w = M[6] * lx + M[7] * ly + M[8], u = (M[0] * lx + M[1] * ly + M[2]) / w, v = (M[3] * lx + M[4] * ly + M[5]) / w;
+  if (u < 0 || u > 1 || v < 0 || v > 1) return false;
+  cv.ripple(u, v); return true;
+}
+function inv3(m){
+  const [a, b, c, d, e, f, g, h, i] = m, A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C; if (!det) return null;
+  return [A, -(b * i - c * h), b * f - c * e, B, a * i - c * g, -(a * f - c * d), C, -(a * h - b * g), a * e - b * d].map(x => x / det);
+}
 function liveLayer(a, quiet){
+  if (!quiet && animOn(a)){  // 程式微動畫：一放上去就算「在播」，畫在背景圖上面（用原圖本身動）
+    const box = document.createElement('div'); box.className = 'live playing anim';
+    const cv = animCanvas(a);
+    if (cv){ const tap = document.createElement('div'); tap.className = 'tap off quiet'; box.append(cv, tap); return box; }
+  }
+  if (!quiet && waterOn(a)){  // 程式水波：一放上去就算「在播」，不用點、沒有 ▶ 提示
+    const box = document.createElement('div'); box.className = 'live playing';
+    const fill = document.createElement('div'); fill.className = 'fill'; if (a.under) fill.style.background = 'url("' + a.under + '") center / cover no-repeat';
+    const cv = waterCanvas(box);
+    if (cv){ const tap = document.createElement('div'); tap.className = 'tap off quiet'; box.append(fill, cv, tap); return box; }
+  }
   const box = document.createElement('div'); box.className = 'live';
   const fill = document.createElement('div'); fill.className = 'fill';  // 影片還沒出來時先是深藍色水色
   if (a.under) fill.style.background = 'url("' + a.under + '") center / cover no-repeat';  // 有原圖（例如泳池原本的水面）就先墊原圖，影片播起來再蓋上
@@ -682,7 +1083,7 @@ function liveFit(w, a){
   [...w.querySelectorAll(':scope > .live')].forEach((box, k) => liveFit1(box, k ? {...a, ...a.extra[k - 1]} : a, cv));
 }
 function liveFit1(box, a, cv){
-  const f = box.querySelector('iframe'); if (!f) return;
+  const f = box.querySelector('iframe, canvas.water, canvas.anim'); if (!f) return;
   const {W, H, dw, dh, x0, y0} = cv;
   const q = a.quad.map(([fx, fy]) => [x0 + fx * dw, y0 + fy * dh]);
   const [A,B,C,D,E,F,G,Hh] = homog(q), m = (u, v) => { const z = G * u + Hh * v + 1; return [(A * u + B * v + C) / z, (D * u + E * v + F) / z]; };
@@ -698,11 +1099,14 @@ function liveFit1(box, a, cv){
   const tap = box.querySelector('.tap'); if (tap){
     const xs = q.map(p => p[0]), ys = q.map(p => p[1]);
     const l = Math.max(Math.min(...xs), 0), r = Math.min(Math.max(...xs), W), t = Math.max(Math.min(...ys), 0), b = Math.min(Math.max(...ys), H);
+    tap.dataset.cx = (l + r) / 2; tap.dataset.cy = (t + b) / 2;  // 新手引導的手指點這裡（一定在會動的那一塊上，提示字可能被推進來）
     tap.style.left = Math.min(Math.max((l + r) / 2, 70), W - 70) + 'px'; tap.style.top = Math.min(Math.max((t + b) / 2, 20), H - 20) + 'px';
   }
+  if (f.classList.contains('anim')){ f.style.objectPosition = '50% ' + cv.py.toFixed(2) + '%'; return; }  // 程式動畫和背景圖一樣鋪滿
   // 播放前可以點影片讓它播，但只限挖空的那一塊（影片往外多貼的部分藏在圖後面，不能吃掉滑動）
   f.parentNode.style.clipPath = 'polygon(' + q.map(p => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')';
   f.style.transform = `matrix3d(${a2 / fw},${d2 / fw},0,${g2 / fw},${b2 / fh},${e2 / fh},0,${h2 / fh},0,0,1,0,${c2},${f2},0,1)`;
+  if (f.tagName === 'CANVAS') f.hinv = inv3([a2, b2, c2, d2, e2, f2, g2, h2, 1]);  // 點水面時換算回水面座標用
 }
 
 // 臉部避讓：臉的範圍若跟對話框重疊，就把人物往外推（規則第 15 條）
@@ -937,8 +1341,8 @@ function prompt(userText){
 你可以依對話氣氛換房間、鏡頭、姿勢、服裝，但只能選下面真的有圖的組合（房間 id：姿勢+服裝［可用鏡頭］）：
 ${o.combos}
 鏡頭：wide 全景、mid 中景、close 近景。
-姿勢提示：穿 y01 做進階瑜伽：放鬆拉筋用 legup、深呼吸放鬆用 camel、展示柔軟度或被稱讚時用 backbend（泳池 Y01，偶爾用，不要連續）；邀他一起做瑜伽、剛到池邊用 yoga，池畔瑜伽用 warrior（有活力、加油打氣）、tree（靜心、專注、平衡）、sidebend（放鬆伸展、俏皮）（泳池 C20）；週末出遊用 trip 或 walk（車庫 S23）、花園介紹花草用 show（S23）；客房招呼用 wave、坐下聊天用 chin、洗衣間家事做完用 hip（S23）；花園照顧花草用 water、出去曬太陽用 hat（花園 S19）；客房招呼用 wave、洗衣間家事做完用 armscross（S19）；早上出門上班說再見用 wave、出門前確認用 lanyard 或 tablet（玄關 C02）；傍晚約會要出門用 skirt、展示禮服用 hip、溫柔等他用 clasp（他的更衣間 L58）；換好禮服等他一起出門用 wait、問他好不好看用 lookback 或 collar（他的更衣間 C08）；健身房穿 l82 時——運動完 neck、暖身 overhead、跑步 jog、準備出發 lace、收操 toe；運動中很開心、被逗笑用 lean（健身房 L89）；自信、準備開始運動用 hip（健身房 L89）；健身房穿 l89 時——剛運動完用 sweat、暖身用 reach2、拉筋用 lunge；害羞、俏皮、節慶用 fan，正式問候、認真聽他說話用 seiza（和室 C26）；插花、安靜放鬆、聊心事用 flower（和室 C17）；準備游泳、運動計時用 watch（泳池 C19）；游完泳、白天在泳池邊用 towel（泳池 B28）；撒嬌請他幫忙拉拉鍊用 zip（更衣間 N02）；約會前換好禮服、問他好不好看用 ready（更衣間 N02）；放鬆、窩著聊天、天冷用 mug（客廳中景）；討論專案、工作、圖面用 folder（書房中景）；請他試吃、嚐味道用 spoon（廚房中景）；pillow 抱著枕頭溫柔微笑（中景），穿 l01 在主臥睡前聊天、說晚安、聊得比較親近時用，camera 用 mid 或 close；tie 雙手拿領帶，穿 n02 在男主人更衣間幫對方挑領帶、搭衣服、準備一起出門赴約或晚宴時用；keys 指尖勾著車鑰匙，穿 w01 在車庫準備出門上班、要開車、接送、兜風時用；basket 抱著洗衣籃，穿 h01 在洗衣房做家事、洗衣服、整理衣物時用；towels 抱著摺好的毛巾，穿 h01 在客房準備房間、招待客人時用；robe 穿浴袍撥頭髮，在主浴室準備泡澡、晚上放鬆紓壓、睡前聊天時用；music 戴耳機回頭笑，穿 m01 在遊戲間聽音樂、聊歌、打電動時用；smile 拿下耳機回頭微笑，穿 m01 在遊戲間專心聽對方說話、聊天時用；hairflip 撥馬尾叉腰，穿 b35 泳裝在泳池游完泳、傍晚晚上放鬆聊天時用；hat 扶著草帽微笑，穿 r01 在泳池邊或花園聊度假、曬太陽、散步、放鬆時用；sakura 掌心接櫻花花瓣，穿 c26 和服在花園賞櫻、散步、過節、氣氛浪漫時用；stretch 舉手伸展，穿 c20 在健身房做瑜伽、伸展、聊運動健康、早晨活動筋骨或紓壓時用；hangbag 提著背包回頭笑，穿 c05 在玄關說「我回來了」、剛到家、要出門時用；pourtea 跪坐泡茶，穿 c17 禪風和服在和室泡茶、靜心、慢慢聊心事時用；tea 端茶，在和室泡茶、靜下心聊天、聊煩惱時用；ok 戴耳機比 OK，在電腦室聊程式、系統、AI、資料時用；drill 拿電鑽戴護目鏡，在工具間動手做東西、聊硬體、原型、維修時用；relax 撥頭髮放鬆，穿 h01 晚上在客廳放鬆、陪對方聊天時用；tablet 抱平板講解，在書房討論工作、工程、規劃時用；coffee 捧咖啡，在廚房陪對方聊天、早晨或下午茶時用；cook 拿鍋鏟做菜，穿 h01 在廚房煮飯、準備晚餐時用；taste 拿湯匙試吃，在廚房聊做菜、料理、好吃的東西時用；lookback 拿馬丁尼回頭看，在吧台招呼對方過來坐、氣氛輕鬆曖昧時用；chinglass 托腮拿酒杯（中景），在吧台聽對方說心事、聊得比較親近時用；sip 酒杯靠唇邊，在吧台微醺閒聊、放鬆時用；toast 舉香檳杯，穿 n02 在吧台慶祝、乾杯時用；cocktail 拿酒杯撥頭髮，在吧台輕鬆聊天、微醺時用；cheers 舉杯，在吧台慶祝、放鬆、聊心事或晚上小酌時用；goodnight 抱枕頭，穿 l01 在主臥道晚安、準備睡覺時用；wave 揮手，在主臥道早安、晚安或說再見時用；chin 托腮近照，親近溫柔時用；think 思考，回答工程或技術問題時用；laugh 大笑，開心時用；bag 手提包包、earring 戴耳環、twirl 轉圈回頭、peace 比YA，都是在更衣間示範造型時用（w01 商務俐落適合工作場合，w02 晚宴優雅適合晚宴和正式活動，g01 甜美約會適合約會、下午茶、輕鬆出遊，g02 街頭潮流適合逛街、休閒外出）。
-服裝提示：每個房間有自己的主場服裝，有圖時優先穿主場服裝：客廳 c05／h01、廚房 h01、吧台 n02 小禮服／n01、主臥 l01、書房 w01、工作室 c05／tactical、和室 c17 禪風和服／h01（節慶、特別日子可穿 c26 和服）、健身房 c20 瑜伽服（重訓、跑步可穿 l89 海底壓艙或 l82 白噪音）／s01、花園 r01（賞櫻可穿 c26）、泳池 b35 泳裝（傍晚、晚上）／b28 泳裝（白天）／c19（游泳運動）／c20 或 y01（池畔瑜伽）／r01 罩衫、遊戲間 m01（客廳聽音樂放鬆也可穿 m01）、花園、客房、洗衣間平常可穿 s19 海線列車或 s23 夏末旅宿（夏日輕鬆）、車庫週末出發去小旅行穿 s23、玄關 c05（早上出門上班、去開會簡報穿 c02 商務西裝）、他的更衣間 w01／n02（要和他一起出門參加晚宴典禮穿 c08，傍晚約會看秀穿 l58，在他的更衣間等他換好）；主場服裝還沒有圖時就穿 c05。
+姿勢提示：穿 y01 做進階瑜伽：放鬆拉筋用 legup、展示柔軟度或被稱讚時用 backbend（泳池 Y01，偶爾用，不要連續）；邀他一起做瑜伽、剛到池邊用 yoga，池畔瑜伽用 warrior（有活力、加油打氣）、tree（靜心、專注、平衡）、sidebend（放鬆伸展、俏皮）（泳池 C20）；週末出遊用 trip 或 walk（車庫 S23）、花園介紹花草用 show（S23）；客房招呼用 wave、坐下聊天用 chin、洗衣間家事做完用 hip（S23）；花園照顧花草用 water、出去曬太陽用 hat（花園 S19）；客房招呼用 wave、洗衣間家事做完用 armscross（S19）；早上出門上班說再見用 wave、出門前確認用 lanyard 或 tablet（玄關 C02）；傍晚約會要出門用 skirt、展示禮服用 hip、溫柔等他用 clasp（他的更衣間 L58）；換好禮服等他一起出門用 wait、問他好不好看用 lookback 或 collar（他的更衣間 C08）；健身房穿 l82 時——運動完 neck、暖身 overhead、跑步 jog、準備出發 lace、收操 toe；運動中很開心、被逗笑用 lean（健身房 L89）；自信、準備開始運動用 hip（健身房 L89）；健身房穿 l89 時——剛運動完用 sweat、暖身用 reach2、拉筋用 lunge；害羞、俏皮、節慶用 fan，正式問候、認真聽他說話用 seiza（和室 C26）；插花、安靜放鬆、聊心事用 flower（和室 C17）；準備游泳、運動計時用 watch（泳池 C19）；游完泳、白天在泳池邊用 towel（泳池 B28）；撒嬌請他幫忙拉拉鍊用 zip（更衣間 N02）；約會前換好禮服、問他好不好看用 ready（更衣間 N02）；放鬆、窩著聊天、天冷用 mug（客廳中景）；討論專案、工作、圖面用 folder（書房中景）；請他試吃、嚐味道用 spoon（廚房中景）；pillow 抱著枕頭溫柔微笑（中景），穿 l01 在主臥睡前聊天、說晚安、聊得比較親近時用，camera 用 mid 或 close；tie 雙手拿領帶，穿 n02 在男主人更衣間幫對方挑領帶、搭衣服、準備一起出門赴約或晚宴時用；keys 指尖勾著車鑰匙，穿 w01 在車庫準備出門上班、要開車、接送、兜風時用；basket 抱著洗衣籃，穿 h01 在洗衣房做家事、洗衣服、整理衣物時用；towels 抱著摺好的毛巾，穿 h01 在客房準備房間、招待客人時用；music 戴耳機回頭笑，穿 m01 在遊戲間聽音樂、聊歌、打電動時用；smile 拿下耳機回頭微笑，穿 m01 在遊戲間專心聽對方說話、聊天時用；sakura 掌心接櫻花花瓣，穿 c26 和服在花園賞櫻、散步、過節、氣氛浪漫時用；hangbag 提著背包回頭笑，穿 c05 在玄關說「我回來了」、剛到家、要出門時用；pourtea 跪坐泡茶，穿 c17 禪風和服在和室泡茶、靜心、慢慢聊心事時用；tea 端茶，在和室泡茶、靜下心聊天、聊煩惱時用；ok 戴耳機比 OK，在電腦室聊程式、系統、AI、資料時用；drill 拿電鑽戴護目鏡，在工具間動手做東西、聊硬體、原型、維修時用；relax 撥頭髮放鬆，穿 h01 晚上在客廳放鬆、陪對方聊天時用；tablet 抱平板講解，在書房討論工作、工程、規劃時用；coffee 捧咖啡，在廚房陪對方聊天、早晨或下午茶時用；cook 拿鍋鏟做菜，穿 h01 在廚房煮飯、準備晚餐時用；taste 拿湯匙試吃，在廚房聊做菜、料理、好吃的東西時用；lookback 拿馬丁尼回頭看，在吧台招呼對方過來坐、氣氛輕鬆曖昧時用；chinglass 托腮拿酒杯（中景），在吧台聽對方說心事、聊得比較親近時用；sip 酒杯靠唇邊，在吧台微醺閒聊、放鬆時用；toast 舉香檳杯，穿 n02 在吧台慶祝、乾杯時用；cocktail 拿酒杯撥頭髮，在吧台輕鬆聊天、微醺時用；cheers 舉杯，在吧台慶祝、放鬆、聊心事或晚上小酌時用；goodnight 抱枕頭，穿 l01 在主臥道晚安、準備睡覺時用；wave 揮手，在主臥道早安、晚安或說再見時用；chin 托腮近照，親近溫柔時用；think 思考，回答工程或技術問題時用；laugh 大笑，開心時用；bag 手提包包、earring 戴耳環、twirl 轉圈回頭、peace 比YA，都是在更衣間示範造型時用（w01 商務俐落適合工作場合，w02 晚宴優雅適合晚宴和正式活動，g01 甜美約會適合約會、下午茶、輕鬆出遊）。
+服裝提示：每個房間有自己的主場服裝，有圖時優先穿主場服裝：客廳 c05／h01、廚房 h01、吧台 n02 小禮服／n01、主臥 l01、書房 w01、工作室 c05／tactical、和室 c17 禪風和服／h01（節慶、特別日子可穿 c26 和服）、健身房 l89 海底壓艙或 l82 白噪音（瑜伽到泳池穿 c20）、花園 c26 或 s19、泳池 b28 泳裝／c19（游泳運動）／c20 或 y01（池畔瑜伽）、遊戲間 m01（客廳聽音樂放鬆也可穿 m01）、花園、客房、洗衣間平常可穿 s19 海線列車或 s23 夏末旅宿（夏日輕鬆）、車庫週末出發去小旅行穿 s23、玄關 c05（早上出門上班、去開會簡報穿 c02 商務西裝）、他的更衣間 w01／n02（要和他一起出門參加晚宴典禮穿 c08，傍晚約會看秀穿 l58，在他的更衣間等他換好）；主場服裝還沒有圖時就穿 c05。
 自然走動：就算對方沒有要求，你也像真的住在這個家一樣，偶爾自己換個空間，讓對話自然流動。原則：
 - 畫面要常常動：每一句都配合這句話的情緒，換一個姿勢或鏡頭（同房間有其他組合時，不要連續兩句用一模一樣的姿勢加鏡頭）；開心用大笑、比讚類，認真用思考、拿平板類，親近時拉近到 mid 或 close。
 - 你已經在這個房間連續回了 ${n} 句。第 2 句起，只要話題、時間或氣氛有一點適合，就可以自己走到別的空間；同一個房間待到 4 句以上，就找個自然的理由換地方。
@@ -947,10 +1351,10 @@ ${o.combos}
 - 只能走到上面列出、真的有圖的房間。
 自主換裝：你會依時間和對方的情緒，自己決定去更衣間換衣服，讓對方感覺被照顧、心情變好（情緒價值）。原則：
 - ${lcText}。時段變了（例如從下午進入晚上、晚上進入深夜），或對方情緒明顯改變時，可以主動說一句「我去換件衣服」，這一句走到 closet，穿上適合接下來的服裝；下一句再走到要去的房間。
-- 依情緒挑服裝：對方累了、低落時，選溫柔放鬆的居家或睡衣風；要工作、開會時選 w01；要慶祝、晚上放鬆時選夜晚小酌或 w02；想約會、出去走走時選 g01 或 g02。
+- 依情緒挑服裝：對方累了、低落時，選溫柔放鬆的居家或睡衣風；要工作、開會時選 w01；要慶祝、晚上放鬆時選夜晚小酌或 w02；想約會、出去走走時選 g01。
 - 換裝時用一兩句說明為什麼選這套，例如「晚上了，換件舒服一點的陪你」，語氣自然，不要像在推銷。
 - 一次聊天中不要頻繁換裝，同一個時段通常換一次就好；只能選上面有圖的組合。
-房間提示：his_closet 是二樓主臥西側的男主人更衣間，有西裝、襯衫、皮鞋、手錶和領帶；對方要出門開會、赴約、參加晚宴，或請你幫忙搭配衣服時就過去，通常穿 n02 或 w01。garage 是最東側的車庫，停著電動車，旁邊門通洗衣房和工具間；要出門上班、開車、接送、兜風、剛開車回來時就過去，出門穿 w01。laundry 是玄關東側的洗衣房，從車庫進門會先經過，聊洗衣服、做家事、整理衣物、運動完髒衣服要洗時就過去，通常穿 h01。guest 是一樓玄關旁的客房，聊到有朋友、家人或客人要來住、整理房間、招待客人時就過去，通常穿 h01。master_bath 是二樓主臥旁的主浴室，有獨立浴缸、淋浴間，窗外是泳池和夕陽；聊泡澡、洗澡、累了想紓壓、準備睡覺時就過去，穿白色浴袍（robe）；洗完可以去 master。game 是地下一樓遊戲間，有撞球桌、皮沙發、大螢幕和遊戲機、黑膠唱盤、小吧台，聊音樂、打電動、撞球、看電影、想耍廢放鬆時就過去，通常穿 m01。pool 是客廳落地窗外的游泳池和露台，有躺椅和遮陽傘，聊度假、游泳、曬太陽、夏天、想放空時就過去；泳裝只在泳池穿，離開時先加 r01 罩衫或去更衣間換。garden 是房子北側和西側的花園，有盛開的櫻花樹、踏石小徑、石燈籠，旁邊看得到泳池；聊賞櫻、散步、季節、節慶、想出去走走透氣或氣氛浪漫時就過去，過節、特別的日子可以先去更衣間換 c26 和服。gym 是地下一樓健身房，整面玻璃外是下沉庭院竹林，聊運動、瑜伽、伸展、健康、想紓壓動一動時就過去，通常穿 c20 瑜伽服、赤腳在瑜伽墊上。entrance 是一樓玄關，牆上有一座嵌入式大魚缸（會動、看得到魚在游），對方想看魚、魚缸時就帶他去玄關看；對方說「我回來了」「到家了」「我要出門了」或聊到出門、回家、接送時就過去，在那裡提著背包；聊幾句後可以回 living 或 kitchen。closet 是你的專屬更衣間／造型展示間，對方想看穿搭、造型、珠寶，或請你示範造型時就過去，並介紹這套造型的搭配重點；聊完造型可以回 living。kitchen 是跟客廳相連的開放式廚房，聊到吃東西、喝咖啡、做飯、早餐宵夜時就過去。bar 是廚房旁邊的吧台區，對方想慶祝、喝一杯、下班放鬆或晚上聊心事時就過去。washitsu 是客廳旁的和室，想靜下來、喝茶、聊心情或煩惱時就過去（進和室會脫鞋）。computer 是地下一樓電腦室，聊寫程式、系統、伺服器、AI、資料分析時就過去，通常穿 tactical。workshop 是一樓工具間，聊到動手做、硬體、3D 列印、無人機、修東西時就過去，在那裡會戴護目鏡。study 是二樓書房，討論工作、工程、規劃、寫東西時就過去。master 是二樓主臥室，落地窗外是會動的熱帶無邊際泳池景色，對方說早安、晚安、要睡了、剛起床時就過去，語氣溫柔體貼。
+房間提示：his_closet 是二樓主臥西側的男主人更衣間，有西裝、襯衫、皮鞋、手錶和領帶；對方要出門開會、赴約、參加晚宴，或請你幫忙搭配衣服時就過去，通常穿 n02 或 w01。garage 是最東側的車庫，停著電動車，旁邊門通洗衣房和工具間；要出門上班、開車、接送、兜風、剛開車回來時就過去，出門穿 w01。laundry 是玄關東側的洗衣房，從車庫進門會先經過，聊洗衣服、做家事、整理衣物、運動完髒衣服要洗時就過去，通常穿 h01。guest 是一樓玄關旁的客房，聊到有朋友、家人或客人要來住、整理房間、招待客人時就過去，通常穿 h01。master_bath 是二樓主臥旁的主浴室，有獨立浴缸、淋浴間，窗外是泳池和夕陽；聊泡澡、洗澡、累了想紓壓、準備睡覺時就過去；洗完可以去 master。game 是地下一樓遊戲間，有撞球桌、皮沙發、大螢幕和遊戲機、黑膠唱盤、小吧台，聊音樂、打電動、撞球、看電影、想耍廢放鬆時就過去，通常穿 m01。pool 是客廳落地窗外的游泳池和露台，有躺椅和遮陽傘，聊度假、游泳、曬太陽、夏天、想放空時就過去；泳裝只在泳池穿，離開時先去更衣間換。garden 是房子北側和西側的花園，有盛開的櫻花樹、踏石小徑、石燈籠，旁邊看得到泳池；聊賞櫻、散步、季節、節慶、想出去走走透氣或氣氛浪漫時就過去，過節、特別的日子可以先去更衣間換 c26 和服。gym 是地下一樓健身房，整面玻璃外是下沉庭院竹林，聊運動、瑜伽、伸展、健康、想紓壓動一動時就過去，通常穿 l89 或 l82。entrance 是一樓玄關，牆上有一座嵌入式大魚缸（會動、看得到魚在游），對方想看魚、魚缸時就帶他去玄關看；對方說「我回來了」「到家了」「我要出門了」或聊到出門、回家、接送時就過去，在那裡提著背包；聊幾句後可以回 living 或 kitchen。closet 是你的專屬更衣間／造型展示間，對方想看穿搭、造型、珠寶，或請你示範造型時就過去，並介紹這套造型的搭配重點；聊完造型可以回 living。kitchen 是跟客廳相連的開放式廚房，聊到吃東西、喝咖啡、做飯、早餐宵夜時就過去。bar 是廚房旁邊的吧台區，對方想慶祝、喝一杯、下班放鬆或晚上聊心事時就過去。washitsu 是客廳旁的和室，想靜下來、喝茶、聊心情或煩惱時就過去（進和室會脫鞋）。computer 是地下一樓電腦室，聊寫程式、系統、伺服器、AI、資料分析時就過去，通常穿 tactical。workshop 是一樓工具間，聊到動手做、硬體、3D 列印、無人機、修東西時就過去，在那裡會戴護目鏡。study 是二樓書房，討論工作、工程、規劃、寫東西時就過去。master 是二樓主臥室，落地窗外是會動的熱帶無邊際泳池景色，對方說早安、晚安、要睡了、剛起床時就過去，語氣溫柔體貼。
 
 最近的對話：
 ${convo || '（剛開始）'}
@@ -973,13 +1377,13 @@ const DEMO = [
   ['bar','cocktail','n01','想安靜小酌，我幫你倒一杯。','接下來，我們到外面的泳池。'],
   ['pool','yoga','c20','戶外泳池，一起在池邊做瑜伽吧。','跟著我，先做樹式。'],
   ['pool','tree','c20','樹式，站穩、呼吸，讓腦袋安靜下來。','再來一個進階的。'],
-  ['pool','camel','y01','換上純白瑜伽服，來個駱駝式後彎。','練完了，下水游一下。'],
-  ['pool','hairflip','b35','傍晚游完泳，夕陽剛好落在水面上。','沿著步道，去花園走走。'],
+  ['pool','legup','y01','換上純白瑜伽服，躺下來抬腿拉筋。','練完了，下水游一下。'],
+  ['pool','towel','b28','傍晚游完泳，夕陽剛好落在水面上。','沿著步道，去花園走走。'],
   ['garden','sakura','c26','花園裡種了櫻花，春天一起賞花散步。','花園平常也要照顧。'],
   ['garden','water','s19','平常我也會幫花草澆水。','走，去車庫看看。'],
   ['garage','trip','s23','車庫停著電動車，週末想出去走走，我隨時出發。','平日上班的話……'],
   ['garage','keys','w01','鑰匙我已經拿好了，送你去開會。','我們從車庫下樓，去健身房。'],
-  ['gym','stretch','c20','回到室內，這是健身房，左邊玻璃外是竹林。','先熱身，再拉筋。'],
+  ['gym','hip','l89','回到室內，這是健身房，左邊玻璃外是竹林。','先熱身，再拉筋。'],
   ['gym','lunge','l89','弓箭步伸展，保持行動，思考更有能量。','熱身好了，跑一下。'],
   ['gym','jog','l82','跑幾公里、流點汗，最舒服。','運動完，去隔壁遊戲間放鬆。'],
   ['game','music','m01','遊戲間，戴上耳機聽音樂、打電動。','旁邊是我最常待的電腦室。'],
@@ -995,13 +1399,13 @@ const DEMO = [
   ['closet','earring','w02','戴上耳環，晚宴就準備好了。','也去看看你的更衣間吧。'],
   ['his_closet','tie','n02','隔壁是你的更衣間，要出門赴約，我幫你挑領帶。','等我換件衣服。'],
   ['his_closet','wait','c08','換好晚禮服，等你一起出門。','一天結束，去主浴室放鬆。'],
-  ['master_bath','robe','robe','主浴室，窗外剛好是夕陽，泡個澡，把一天的疲勞洗掉。','最後，我們去主臥室。'],
+  ['master_bath','hairtwirl','l01','主浴室，窗外剛好是夕陽，泡個澡，把一天的疲勞洗掉。','最後，我們去主臥室。'],
   ['master','pillow','l01','主臥室，換上睡衣，抱著枕頭聊到睡著。','今天的導覽，就到這裡囉。'],
   ['master','goodnight','l01','這就是 iˢ Home，想聊什麼，隨時找我。晚安！']
 ];
 // 測試用：只讀狀態（自動化檢查泡泡有沒有遮臉）
 window.isState = () => ({fig:{...figUser}, scene:{...scene}, img:cur?.img, face:cur?.face, sayDone, liveBox, demo:!!demoTimer, n:DEMO.length, tv:{state:TV.state, ccPlayed:!!TV.ccPlayed, muted:!!TV.muted}});  // 給自動測試讀狀態
-const DEMO_STEP_MS = 1000;  // 引導句說完再停 1 秒就換（規則第 62 條）
+const DEMO_STEP_MS = 1000;  // 舊值保留；導覽現在每站等觀眾按「下一站」才換（規則第 58 條）
 // 導覽音效（規則第 66、67 條）：全部用 Web Audio 即時合成，不用音檔；只在 Demo 導覽時發聲
 // 背景音樂是原創的溫馨溫柔小品（溫暖弦樂、豎琴、柔和鋼琴、音樂盒，加回聲與殘響），只學遊戲配樂的氛圍，不是任何現成遊戲的曲子
 const SND = (() => {
@@ -1125,7 +1529,7 @@ const SND = (() => {
   // 導覽開始／結束：音效有開才發聲
   function start(){ active = true; if (on) startMusic(); }
   function stop(){ active = false; if (on && timer){ stopMusic(1.2); sig(false); } else stopMusic(.3); }
-  function label(){ const b = $('snd'); if (!b) return; b.textContent = on ? '♪ Sound On' : '♪ Sound Off'; }
+  function label(){ const b = $('snd'); if (!b) return; b.querySelector('span').textContent = on ? 'Sound On' : 'Sound Off'; }
   function toggle(){
     if (!on){                       // 打開：往上登登登登，導覽中就接著放音樂
       on = true; if (!init()) { on = false; return; } unlock();
@@ -1162,27 +1566,191 @@ function sayShown(){
 // 特效導覽（Tony 2026-12-21）：預設 Demo 只走有會動畫面（窗景、魚缸、水面、電視）的空間。
 // 每到新空間：背景先變暗、人物先說明；影片真的開始播才像開燈一樣慢慢亮起來（1 秒），再停 2.5 秒；等超過 8 秒就直接亮，不卡住。
 // 待在這一站時，下一站的影片先在畫面外暖機（靜音），暖好了才換過去（最多多等 4 秒）。
-const DEMO_FX = [
-  ['entrance','hangbag','c05','歡迎來到 iˢ Home！我是 iˢ，玄關這缸魚每天陪我出門。','進來吧，客廳的電視已經開好了。'],
-  ['living','pockets','c05','挑高客廳，牆上的電視隨時陪你看影片。','走，到外面的泳池。'],
-  ['pool','hairflip','b35','戶外泳池，水面跟著光一起晃動。','再來一個池邊瑜伽。'],
-  ['pool','tree','c20','樹式，站穩、呼吸，看著水波放空。','回到室內，去健身房。'],
-  ['gym','stretch','c20','健身房，左邊玻璃外就是竹林。','隔壁是遊戲間。'],
-  ['game','music','m01','遊戲間，電視打電動、戴耳機聽音樂。','想動手做東西，就去工具間。'],
-  ['workshop','drill','c05','工具間，落地窗外是竹林，高窗看得到天空。','我們上樓，去和室喝杯茶。'],
-  ['washitsu','pourtea','c17','和室，泡一壺茶，看著窗外的庭院。','一天結束，去主浴室放鬆。'],
-  ['master_bath','robe','robe','主浴室，窗外剛好是夕陽，泡個澡最舒服。','最後，我們去主臥室。'],
-  ['master','pillow','l01','主臥室，窗外的景色陪你慢慢入睡。','今天的導覽，就到這裡囉。'],
-  ['master','goodnight','l01','這就是 iˢ Home，想聊什麼，隨時找我。晚安！']
+const DEMO_FX = [  // DEMO 從頭到尾同一個角色：黑色商務西裝 iˢ（C02，Tony 2026-12-22）；手盡量指向這間的特效
+  ['entrance','wave','c02','歡迎來到 iˢ Home！我是 iˢ，玄關這缸魚每天陪我出門。','進來吧，客廳的電視已經開好了。'],
+  ['living','ipadpresent','c02','挑高客廳，牆上的電視隨時陪你看影片。','走，到外面的泳池。'],
+  ['pool','pointright','c02','戶外泳池，你看，水面跟著光一起晃動。','我在池邊多待一下。'],
+  ['pool','hiphand','c02','傍晚的風很舒服，點一下水面會起漣漪。','回到室內，去健身房。'],
+  ['gym','presentleft','c02','健身房，左邊玻璃外就是竹林。','隔壁是遊戲間。'],
+  ['game','armjacket','c02','遊戲間，電視打電動、聽音樂都可以。','想動手做東西，就去工具間。'],
+  ['workshop','shoulderjacket','c02','工具間，落地窗外是竹林，高窗看得到天空。','我們上樓，去和室喝杯茶。'],
+  ['washitsu','skirtpresent','c02s','和室，泡一壺茶，看著窗外的庭院。','一天結束，去主浴室放鬆。'],
+  ['master_bath','robeclasp','robe2','主浴室，換上浴袍，左邊窗外剛好是夕陽。','最後，我們去主臥室。'],
+  ['master','robepresent','robe2','主臥室，窗外的景色陪你慢慢入睡。','今天的導覽，就到這裡囉。'],
+  ['master','wave','c02','這就是 iˢ Home，想聊什麼，隨時找我。晚安！']
 ];
+// 每個房間 iˢ 會說的話（Tony 2026-12-22「換場景台詞要跟著換，點人物就像遊戲會說話」）：換房間時說第一句，點人物輪著說
+const ROOM_TALK = {
+  entrance: ['玄關到了，這缸魚每天陪我出門。', '鞋子放這裡，包包掛旁邊就好。', '出門前我都會在這裡再檢查一次識別證。'],
+  living: ['挑高客廳，電視牆就在這裡。', '想看影片的話，按右上角的 TV。', '這張沙發是全家最好睡的地方。'],
+  kitchen: ['開放式廚房，早上我會在這裡煮咖啡。', '要不要我幫你想一道今天的晚餐？', '中島很大，朋友來的時候大家都擠在這裡。'],
+  bar: ['吧台區，晚上來一杯剛剛好。', '想喝點什麼？我推薦一杯不含酒精的。', '這裡的燈光是我最喜歡的。'],
+  closet: ['我的更衣間，衣服都在這裡。', '今天想看我穿哪一套？按「造型」試試看。', '每一套我都有搭配好的鞋子。'],
+  his_closet: ['男主人的更衣間，西裝和領帶都在這裡。', '要開會的話，我幫你挑一條領帶。', '手錶放在中間的展示櫃。'],
+  master: ['主臥室，窗外的景色會慢慢變暗。', '累了就早點休息吧。', '明天的行程我已經幫你排好了。'],
+  master_bath: ['主浴室，窗外剛好是夕陽。', '泡個澡，把一天的疲勞洗掉。', '浴缸旁邊的窗戶看得到花園。'],
+  study: ['書房，安靜做事的地方。', '要不要我幫你整理一下今天的筆記？', '這面書牆是我最常待的地方。'],
+  computer: ['電腦室，工作都在這裡處理。', '螢幕上的報價系統隨時可以打開。', '要開視訊會議的話，這裡收音最好。'],
+  workshop: ['工具間，落地窗外是竹林。', '高窗看得到天空，雲一直在跑。', '想動手做東西，工具都在牆上。'],
+  washitsu: ['和室，泡一壺茶慢慢喝。', '窗外的庭院一年四季都不一樣。', '坐下來，我陪你聊一下。'],
+  guest: ['客房已經整理好了。', '朋友來住的話，毛巾在床尾。', '這間的晨光很溫柔。'],
+  garage: ['車庫，準備出門了嗎？', '車鑰匙在我這裡。', '今天的路況我幫你看過了。'],
+  laundry: ['洗衣房，衣服交給我。', '洗好的衣服我都摺好放在籃子裡。', '這裡乾淨得連自己都想住進來。'],
+  game: ['遊戲間，電視打電動、聽音樂都可以。', '要不要來一場撞球？', '累了就窩在皮沙發上。'],
+  gym: ['健身房，左邊玻璃外就是竹林。', '今天想練哪裡？我陪你。', '流汗之後記得補充水分。'],
+  garden: ['花園，櫻花開的時候最漂亮。', '沿著步道走一圈剛剛好。', '這裡的空氣特別好。'],
+  pool: ['戶外泳池，點一下水面會起漣漪。', '傍晚的風很舒服。', '游完泳我們去喝點東西。']
+};
+let lineIdx = {};
+function roomLine(room, first){
+  const L = ROOM_TALK[room] || ['這裡是 iˢ Home。']; const k = first ? 0 : ((lineIdx[room] ?? 0) + 1) % L.length; lineIdx[room] = k; return L[k];
+}
+// 點人物＝ iˢ 說一句這個房間的話；DEMO 等「下一站」時，再提醒一次往下走
+function figTalk(){
+  const room = shownRoom(); let t = roomLine(room);
+  if (demoTimer && !$('nextstop').hidden) t += '\n想繼續就按「' + $('nextstop').querySelector('span').textContent + '」。';
+  addMsg('is', t);
+}
+const liveFx = room => bgFor(room)?.variant === 'live' && !wallFor(room);  // 有電視牆的房間（客廳）主角是電視，窗外微動畫只是點綴
 const fxRoom = room => !!(bgFor(room)?.variant === 'live' || wallFor(room));
-const fxPlaying = room => { const a = bgFor(room); return a?.variant === 'live' ? ($('bg').dataset.src === a.file && !!document.querySelector('#bg .bgl:last-child .live.playing')) : ($('tv').classList.contains('on') && TV.state === 1); };  // 要是這一站自己的影片在播，不算上一站留下來的
+const fxPlaying = room => { const a = bgFor(room); return liveFx(room) ? ($('bg').dataset.src === a.file && !!document.querySelector('#bg .bgl:last-child .live.playing')) : ($('tv').classList.contains('on') && TV.state === 1); };  // 要是這一站自己的影片在播，不算上一站留下來的
 const waitFor = (ok, ms) => new Promise(res => { const t0 = Date.now(); (function chk(){ if (ok() || Date.now() - t0 > ms) res(); else setTimeout(chk, 150); })(); });
 const sleep = ms => new Promise(res => setTimeout(res, ms));
 let warmF = null;
+let coachWin = 0, coachSkipped = false;
+const coachLearned = () => coachSkipped || coachWin >= 2 || ['isHome.coach', 'isHome.tut'].some(k => localStorage.getItem(k) === 'done');
+function coachAt(room){  // 要點的地方（相對 #stage）：會動背景用挖空那一塊的中間，電視用電視畫面中間
+  const sr = stage.getBoundingClientRect();
+  if (liveFx(room)){
+    const t = document.querySelector('#bg .bgl:last-child .live .tap:not(.quiet)'); if (!t) return null;
+    const box = t.parentNode, br = box.getBoundingClientRect(), k = br.width / (box.clientWidth || 1);
+    return {x: br.left - sr.left + (+t.dataset.cx || parseFloat(t.style.left)) * k, y: br.top - sr.top + (+t.dataset.cy || parseFloat(t.style.top)) * k, r: 58};
+  }
+  return elRect(document.querySelector('#tv .scr'), 6, 14);
+}
+function elRect(el, pad, rad){
+  if (!el) return null; const r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect(); if (!r.width || !r.height) return null;
+  pad = pad ?? 8; const w = r.width + pad * 2, h = r.height + pad * 2;
+  return {x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, w, h, rad: rad ?? h / 2};
+}
+function zone(t, b){ const W = stage.clientWidth, H = stage.clientHeight; return {x: W / 2, y: H * (t + b) / 2, w: W - 28, h: H * (b - t), rad: 24}; }
+function zoneLow(){  // 下方 1/3：換人物的範圍（不含輸入框）
+  const H = stage.clientHeight, f = $('f'), sr = stage.getBoundingClientRect(), fr = f?.getBoundingClientRect();
+  const b = fr && fr.height ? (fr.top - sr.top - 8) / H : .97; return zone(.68, Math.max(.8, b));
+}
+function figRect(){
+  const im = $('fig').querySelector('img:last-of-type'); const r = elRect(im, 0); if (!r) return null;
+  const w = Math.min(r.w * .62, stage.clientWidth * .5), h = r.h * .5; return {x: r.x, y: r.y - r.h * .12, w, h, rad: w / 2};
+}
+function coachTip(o){
+  const c = $('coach'), t = c.querySelector('.tip');
+  const te = t.querySelector('.te'); te.textContent = '';
+  if (o.quest){ const b = document.createElement('b'); b.textContent = '新手村 · 任務 ' + o.quest; const em = document.createElement('em'); em.textContent = o.en || ''; te.append(b, em); } else te.textContent = o.en || '';
+  t.querySelector('.tt').textContent = o.title || ''; t.querySelector('.tx').textContent = o.body || '';
+  t.querySelector('.pg').hidden = !o.pg; t.querySelector('.pg i').style.width = (o.pg || 0) * 100 + '%';
+  t.classList.toggle('ok', !!o.ok);
+  $('cnext').hidden = !o.next; if (o.next) $('cnext').textContent = o.next;
+  $('cskip').hidden = !o.skip; if (o.skip) $('cskip').textContent = o.skip === true ? '跳過這步' : o.skip;
+  $('cend').hidden = !G.on;
+}
+function coachShow(p, o){
+  const c = $('coach'), sp = c.querySelector('.spot'), h = c.querySelector('.hand'), tip = c.querySelector('.tip');
+  coachTip(o);
+  if (p){
+    const w = p.w || p.r * 2, hh = p.h || p.r * 2;
+    Object.assign(sp.style, {left: p.x - w / 2 + 'px', top: p.y - hh / 2 + 'px', width: w + 'px', height: hh + 'px', borderRadius: (p.rad ?? Math.min(w, hh) / 2) + 'px'}); sp.hidden = false;
+  } else sp.hidden = true;
+  h.className = 'hand ' + (o.hand || ''); h.hidden = !(p && o.hand);
+  if (p){ h.style.left = (o.hx ?? p.x) + 'px'; h.style.top = (o.hy ?? p.y) + 'px'; }
+  // 說明卡放在聚光燈的另一邊，不擋住要點的地方
+  const H = stage.clientHeight, th = tip.offsetHeight, top = p ? p.y - (p.h || p.r * 2) / 2 : H * .4, bot = p ? p.y + (p.h || p.r * 2) / 2 : H * .4;
+  tip.style.top = (p && top - th - 20 < 80 ? Math.min(H - th - 84, bot + 20) : Math.max(80, top - th - 20)) + 'px';
+  document.documentElement.classList.add('coaching'); c.classList.add('on');
+}
+function toast(text, ms){ const t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms || 2600); }
+function coachOff(){ $('coach').classList.remove('on'); $('coach').querySelector('.hand').className = 'hand'; document.documentElement.classList.remove('coaching'); $('cend').hidden = true; tapCall(null, false); }
+
+// ===== 新手引導（Tony 2026-12-21）：一步一步帶客人親手做一次，做到了才往下 =====
+const G = {on: false, gen: 0, ev: null, skip: false, next: false, iv: 0};
+function guideEv(name){ if (G.on) G.ev = name; }
+function guideEnd(){
+  if (!G.on) return; G.on = false; G.gen++; clearInterval(G.iv);
+  try { localStorage.setItem('isHome.tut', 'done'); localStorage.setItem('isHome.coach', 'done'); } catch(e) {}
+  coachOff();
+}
+async function guide(){
+  if (G.on) return;
+  stopDemo(false); gateOff(); $('helpbox').classList.remove('on'); if ($('tv').classList.contains('on')) TV.close();
+  G.on = true; const g = ++G.gen, alive = () => G.on && g === G.gen;
+  tvTouched = true; liveQuiet = false; SND.unlock();
+  G.iv = setInterval(() => { if ($('tv').classList.contains('on')) TVUI.show(); }, 1200);  // 引導中電視的按鈕不要自己藏起來
+  const share = document.documentElement.classList.contains('share'), tvOn = () => $('tv').classList.contains('on');
+  const n = assets.characters.length;
+  const a0 = roomDefault('entrance'); if (a0){ bgRoom = null; scene = {room: a0.room, camera: a0.camera, pose: a0.pose, outfit: a0.outfit}; await render(); }
+  const steps = [
+    {title: '會動的畫面', en: 'Tap to play', hand: 'tap', at: () => coachAt(scene.room), delay: 1400,
+     body: '玄關的魚缸是真的影片。點一下發光的圈圈，讓它動起來。', done: () => fxPlaying(scene.room),
+     already: '玄關的魚缸是真的影片，已經在動了。之後看到發光的圈圈，點一下就會播。', ok: '動起來了。之後看到發光的圈圈，點一下就會播。'},
+    {title: '打開聲音', en: 'Tap for sound', hand: 'tap', at: () => elRect($('livesnd'), 6), delay: 900, when: () => $('livesnd').classList.contains('on'),
+     body: '影片一開始是靜音的。點左上角這顆，就聽得到聲音。', done: () => !$('livesnd').classList.contains('on'), ok: '有聲音了。'},
+    {title: '換造型', en: 'Tap the arrows', hand: 'tap', at: () => elRect($('seglook'), 5), hx: () => { const r = elRect($('looknext'), 0); return r && r.x; },
+     body: `按「造型」兩邊的箭頭，換一套造型。全家一共有 ${n} 套可以換。`, done: () => G.ev === 'fig', ok: '換好了。一直按就會一直換下去。'},
+    {title: '回到預設', en: 'Double-tap to reset', hand: 'dbl', at: figRect,
+     body: '在人物身上連點兩下，回到這個房間原本的造型。', done: () => G.ev === 'look', ok: '回來了。'},
+    {title: '換房間', en: 'Tap the arrows', hand: 'tap', at: () => elRect($('segroom'), 5), hx: () => { const r = elRect($('roomnext'), 0); return r && r.x; },
+     body: '按「房間」兩邊的箭頭，走到下一個房間。', done: () => G.ev === 'room', ok: '到下一個房間了。'},
+    {title: '人物大小和背景遠近', en: 'Zoom', hand: 'swipev', at: () => elRect($('zoomctl'), 5, 24), hy: () => { const r = elRect($('bgslide'), 0); return r && r.y; },
+     body: '右邊「人物」按 ＋ 放大、− 縮小；「背景」這條往上推拉近、往下拉遠。沒在按的時候它們會變透明。', done: () => G.ev === 'zoom' || G.ev === 'cam', ok: '這樣就能看清楚細節了。'},
+    {title: '跳到會動的房間', en: 'Long-press the background', hand: 'press', at: () => zone(.18, .6), hx: () => stage.clientWidth * .78, hy: () => stage.clientHeight * .3,
+     body: '在背景上長按不放，直接跳到下一個有影片的房間。', done: () => G.ev === 'anim', ok: '這間也有會動的畫面。'},
+    {title: '看窗外景色', en: 'Tap to play', hand: 'tap', at: () => coachAt(scene.room), delay: 2200, when: () => liveFx(scene.room) && !fxPlaying(scene.room),
+     body: '這裡也一樣，點一下發光的圈圈播放。', done: () => fxPlaying(scene.room), ok: '你已經會了。'},
+    {title: '電視', en: 'Tap TV', hand: 'tap', at: () => elRect($('tvbtn'), 6), when: () => !tvOn(),
+     body: '右上角的 TV 可以把電視叫出來。', done: tvOn},
+    {title: '播放影片', en: 'Tap the screen', hand: 'tap', at: () => elRect($('tvscr'), 4, 14), delay: 1800, when: tvOn,
+     body: '點電視畫面就會播放。電視下方的連結鈕，可以換成你自己的 YouTube 影片。', done: () => TV.state === 1,
+     already: '電視已經在播了。電視下方的連結鈕，可以換成你自己的 YouTube 影片。', ok: '播起來了。'},
+    {title: '電視聲音', en: 'Tap for sound', hand: 'tap', at: () => elRect($('tvsnd'), 6), delay: 600, when: () => tvOn() && !$('tvsnd').hidden,
+     body: '電視一開始是靜音的，點這顆就有聲音。', done: () => $('tvsnd').hidden, ok: '有聲音了。'},
+    {title: '收起電視', en: 'Close the TV', hand: 'tap', at: () => elRect($('tvclose'), 6), when: tvOn,
+     body: '看完按電視右下的 ✕ 收起來。', done: () => !tvOn()},
+    {title: '跟 iˢ 聊天', en: 'Message iˢ', at: () => elRect($('f'), 4, 26), when: () => !share,
+     body: '在下面打字就能跟我聊天，也可以請我換房間、換衣服。'},
+    {title: '忘了怎麼用？', en: 'Help', at: () => elRect($('help'), 6),
+     body: '右上角的 ? 隨時可以看使用說明，也能重看這段引導。'},
+    {title: '打開 DEMO', en: 'Demo on', hand: 'tap', at: () => elRect($('demo'), 6), last: true,
+     body: '最後，按右下角的 DEMO，我在畫面上帶你一間一間看，每一站都會問你要不要往下走。關掉就是自己逛。', done: () => G.ev === 'lights'}
+  ];
+  let qn = 0, won = 0;
+  for (let k = 0; k < steps.length; k++){
+    const st = steps[k];
+    await sleep(st.delay || 650); if (!alive()) return;
+    if (st.when && !st.when()) continue;
+    const p = st.at(); if (!p) continue;
+    G.ev = null; G.skip = false; G.next = false;
+    qn++; const base = {pg: (k + 1) / steps.length, title: (st.last ? '最終任務：' : st.done ? '任務：' : '') + st.title, en: st.en, quest: qn};
+    const pre = st.done && st.done();
+    if (!st.done || (pre && st.already)){
+      coachShow(p, {...base, body: pre ? st.already : st.body, next: '下一步'});
+      await waitFor(() => !alive() || G.next, 3600000); if (!alive()) return; continue;
+    }
+    if (pre) continue;
+    coachShow(p, {...base, body: st.body, hand: st.hand, hx: st.hx?.(), hy: st.hy?.(), skip: st.last ? false : true, next: st.last ? '完成' : null});
+    await waitFor(() => !alive() || G.skip || G.next || st.done(), 3600000); if (!alive()) return;
+    if (st.last){ won += G.ev === 'lights' ? 1 : 0; break; }
+    if (!G.skip && st.ok){  // 做到了：打勾，等客人按「下一步」才往下（不自動跳）
+      won++; G.next = false; navigator.vibrate?.(15); coachTip({...base, title: '任務完成', body: st.ok, en: 'Quest clear', ok: true, next: '下一個任務'}); $('coach').querySelector('.hand').hidden = true;
+      await waitFor(() => !alive() || G.next, 3600000); if (!alive()) return;
+    }
+  }
+  guideEnd();
+  toast('🎓 新手村畢業！完成 ' + won + ' 個任務', 3200);
+}
+let needTap = false;  // 這次發現影片要點才會播，後面幾站就不再空等 8 秒
+function tapCall(room, on){ document.querySelectorAll('#bg .live .tap').forEach(t => t.classList.toggle('call', on && !t.classList.contains('quiet'))); $('tv').classList.toggle('call', on && !liveFx(room)); }
 function warmDrop(later){ const f = warmF; warmF = null; if (f) setTimeout(() => { ytPost(f, 'stopVideo'); f.remove(); }, later || 0); }
 function warm(room){
-  warmDrop(); const a = bgFor(room); if (!a || a.variant !== 'live') return;
+  warmDrop(); const a = bgFor(room); if (!a || a.variant !== 'live' || genOn(a)) return;
   const f = document.createElement('iframe'); f.className = 'warm'; f.src = liveSrc(a.video);
   f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
   f.addEventListener('load', () => { ytPost(f, 'listening'); ytPost(f, 'mute'); ytPost(f, 'playVideo'); });
@@ -1190,63 +1758,175 @@ function warm(room){
 }
 function demoUI(on){
   const b = $('demo'); b.classList.toggle('on', on); document.documentElement.classList.toggle('demoing', on);
-  b.textContent = on ? '💡 Lights Off' : '💡 Lights On'; b.setAttribute('aria-label', on ? '關燈，停止導覽' : '開燈，開始導覽');
+  b.querySelector('em').textContent = on ? 'ON' : 'OFF'; b.setAttribute('aria-label', on ? '關閉 DEMO，自己逛' : '開啟 DEMO 導覽');
 }
+let demoNext = false;
 let demoGen = 0;  // 每次開始或停止就換一代，舊的導覽流程發現代數不同就自己結束（避免停了又開時兩條流程一起跑）
 function stopDemo(say){
   if (!demoTimer) return;
   demoGen++;
   if (demoTimer > 1) clearTimeout(demoTimer); demoTimer = null; demoUI(false);
-  SND.stop(); $('bgdim').classList.remove('on'); warmDrop();
+  SND.stop(); $('bgdim').classList.remove('on'); warmDrop(); if (!G.on) coachOff(); $('nextstop').hidden = true; $('demolook').hidden = true;
   liveQuiet = true; liveMute();  // 關燈：影片聲音一起關，不殘留
-  if (say){ sayText = ''; sayGen++; addMsg('is', document.documentElement.classList.contains('share') ? '導覽先到這裡，想再看一次就按右下角的 💡。' : 'Demo 導覽先到這裡，接下來想聊什麼都可以。'); }
+  if (say){ sayText = ''; sayGen++; addMsg('is', document.documentElement.classList.contains('share') ? 'DEMO 關了，你可以自己滑來滑去；想要我帶，就按右下角的 DEMO。' : 'DEMO 關了，你可以自己逛，也可以直接跟我聊。想要我帶，就按右下角的 DEMO。'); }
 }
-function startDemo(full){
+// DEMO 接續（Tony 2026-12-22「暫停後再開 DEMO 不要跳回玄關」「導覽中不小心換房間，就直接切到那間的介紹」）：
+// here=true 從現在畫面的房間接著走；here=房間 id 就從那間開始；dir 是找下一個有導覽站的房間時往哪邊找（照上方左右滑的房間順序）
+let demoFull = false, demoRooms = [], demoAt = null;
+function swipeRooms(){ return assets.backgrounds.filter(b => !b.variant).map(b => b.room); }
+function demoPickRoom(room, dir){
+  if (demoRooms.includes(room)) return room;
+  const ids = swipeRooms(), k = ids.indexOf(room); if (k < 0) return demoRooms[0];
+  for (let j = 1; j <= ids.length; j++){ const r = ids[(k + dir * j + ids.length * j) % ids.length]; if (demoRooms.includes(r)) return r; }
+  return demoRooms[0];
+}
+function startDemo(full, here, dir){
+  const fromRoom = typeof here === 'string' ? here : here ? (bgRoom || scene.room) : null;
+  const was = demoAt;
   stopDemo(false);
   const steps = (full ? DEMO : DEMO_FX).map(([room, pose, outfit, text, go]) => {
     const a = assets.characters.find(c => c.room === room && c.pose === pose && c.outfit === outfit);
-    if (document.documentElement.classList.contains('share')) text = text.replace('想聊什麼，隨時找我。', '想再逛一次就按右下角的 💡。');  // 分享版沒有對話
+    if (document.documentElement.classList.contains('share')) text = text.replace('想聊什麼，隨時找我。', '想再逛一次就按右下角的 DEMO。');  // 分享版沒有對話
     return a && {scene:{room, camera:a.camera, pose, outfit}, text: go ? text + '\n' + go : text, file:a.file};
   }).filter(Boolean);
   if (!steps.length) return false;
+  demoFull = !!full; demoRooms = [...new Set(steps.map(st => st.scene.room))];
   bgRoom = null; let prevRoom = null; const g = ++demoGen, alive = () => demoTimer && g === demoGen;
   demoTimer = 1; demoUI(true); liveQuiet = false;
   SND.start();
   // 預先載入接下來兩站的人物和背景（不一次全抓，省流量）
   const pre = k => { const st = steps[k]; if (!st) return; prefetch(st.file); const b = bgFor(st.scene.room); if (b) prefetch(b.file); };
   let i = 0;
+  if (fromRoom){  // DEMO ON：從現在這個房間接著帶，不回第一頁；這間沒有導覽站就往滑動方向找最近有站的房間
+    const room = demoPickRoom(fromRoom, dir || 1);
+    // 剛剛就停在這間的某一站（同一種導覽）：從那一站接著，不重頭講這間
+    i = was && was.full === demoFull && steps[was.i]?.scene.room === room ? was.i : Math.max(0, steps.findIndex(st => st.scene.room === room));
+    if (i > 0) steps[i] = {...steps[i], text: steps[i].text.replace(/^歡迎來到 iˢ Home！/, '')};
+  }
   const next = async () => {
     pre(i + 1); pre(i + 2);
     if (!alive()) return;
-    const st = steps[i++], room = st.scene.room;
+    demoAt = {full: demoFull, i}; const st = steps[i++], room = st.scene.room;
     const fx = !full && room !== prevRoom && fxRoom(room), first = prevRoom === null; prevRoom = room;
     if (fx){ $('bgdim').classList.add('on'); if (!first){ await sleep(650); if (!alive()) return; } }  // 換場：先由亮到暗，再進下一站
     warmDrop(3000);  // 暖機的播放器等真正的影片接手後再收掉
+    bgUser.s = 1; bgUser.ox = bgUser.oy = null; figUser.s = 1; figUser.x = figUser.y = 0;  // 換站：兩指放大過的背景和人物回原大小
     scene = {...st.scene};
     const done = render(); addMsg('is', st.text);
     demoTimer = 1;  // 換場中
     await done; if (!alive()) return;
     const nx = steps[i]; if (!full && nx && nx.scene.room !== room) warm(nx.scene.room);
     await sayShown(); if (!alive()) return;
-    if (fx){ await waitFor(() => !alive() || fxPlaying(room), 8000); if (!alive()) return; $('bgdim').classList.remove('on'); await sleep(3500); }  // 進場：影片播了才由暗慢慢亮（最多等 8 秒）
-    if (!full && warmF) await waitFor(() => !alive() || warmF?.dataset.ok, 4000);  // 下一站影片暖好再換
+    if (fx){
+      await waitFor(() => !alive() || fxPlaying(room), needTap ? 1500 : 8000); if (!alive()) return;
+      if (!fxPlaying(room)){  // 這個瀏覽器不讓影片自己播（例如 Claude App 裡）：先開燈，用新手引導慢慢教客人點哪裡，點了影片開播才走
+        needTap = true; $('bgdim').classList.remove('on');
+        const live = liveFx(room), learned = coachLearned();
+        if (!learned){
+          const what = live ? '窗景' : '電視', base = {title: '會動的' + what, en: 'Tap to play'};
+          coachShow(coachAt(room), {...base, body: '這裡的' + what + '要點一下才會播。看我示範一次。', hand: 'tap', skip: '我知道了'}); tapCall(room, true);
+          await sleep(2800); if (!alive()) return;
+          if (!fxPlaying(room)){ coachTip({...base, body: '換你試試看：點' + (live ? '發光的圈圈' : '電視畫面') + '。', en: 'Your turn', skip: '我知道了'}); await waitFor(() => !alive() || fxPlaying(room) || coachSkipped, 90000); }
+          if (!alive()) return;
+          if (fxPlaying(room)){ coachWin++; coachTip({title: '很好', ok: true, en: 'Nice', body: coachWin >= 2 ? '你已經會了。想自己逛就按右下角 DEMO 關掉，忘了怎麼用就按右上角 ?。' : '之後看到發光的圈圈，點一下就會播。', next: '好'}); G.next = false; await waitFor(() => !alive() || G.next, 3600000); if (!alive()) return; if (coachWin >= 2) localStorage.setItem('isHome.coach', 'done'); }
+          coachOff(); if (!alive()) return;
+        } else {  // 學會了也每一站都引導（Tony 2026-12-22「每個畫面需要點 YouTube 的都引導點一下」）：聚光燈加光點直接指出要點的地方，點了就繼續，不再多問
+          const what = live ? '窗景' : '電視';
+          coachShow(coachAt(room), {title: '點一下播放' + what, en: 'Tap to play', body: live ? '點一下發光的圈圈，' + what + '就會動起來。' : '點一下電視畫面，影片就會播。', hand: 'tap', skip: '我知道了'}); tapCall(room, true);
+          coachSkipped = false; await waitFor(() => !alive() || fxPlaying(room) || coachSkipped, 90000); coachOff(); if (!alive()) return;
+        }
+        if (fxPlaying(room)){ addMsg('is', st.text); await sayShown(); if (!alive()) return; }
+      } else { $('bgdim').classList.remove('on'); await sleep(1200); }  // 進場：影片播了才由暗慢慢亮
+    }
     if (!alive()) return;  // 中途被停止
-    demoTimer = i < steps.length ? setTimeout(next, DEMO_STEP_MS) : (setTimeout(() => { if (g === demoGen) stopDemo(false); }, 2500), 1);  // 走完：2.5 秒後自己關燈收尾
+    // 不自動換站：這一站看完，按「下一站」才走（最後一站是「完成導覽」）
+    const ns = $('nextstop'), nx2 = steps[i];
+    ns.querySelector('span').textContent = !nx2 ? '完成導覽' : nx2.scene.room === room ? '下一個' : '下一站：' + (home.rooms.find(r => r.id === nx2.scene.room)?.name || '');
+    ns.querySelector('svg').style.display = nx2 ? '' : 'none';
+    demoNext = false; ns.hidden = false; const dl = $('demolook'); dl.hidden = true;  // DEMO 統一角色：不換造型，點人物是說話 dl.classList.remove('gone'); clearTimeout(dl.t); dl.t = setTimeout(() => dl.classList.add('gone'), 2800); demoBtnFit();
+    await waitFor(() => !alive() || demoNext, 3600000); ns.hidden = true; $('demolook').hidden = true; if (!alive()) return;
+    if (!nx2){ demoAt = null; stopDemo(false); return; }
+    if (!full && warmF) await waitFor(() => !alive() || warmF?.dataset.ok, 4000);  // 下一站影片暖好再換
+    if (!alive()) return;
+    demoTimer = 1; next();
   };
   next();
   return true;
 }
-$('demo').addEventListener('click', () => { if (demoTimer) stopDemo(true); else { SND.unlock(); SND.on1(); tvTouched = true; startDemo(); } });
+$('demo').addEventListener('click', () => { if (G.on){ guideEv('lights'); } if (demoTimer) stopDemo(true); else { SND.unlock(); SND.on1(); tvTouched = true; startDemo(false, true); } });
 // 開場電燈開關：第一次來的人也知道怎麼開始；第一次還會順便看到使用說明（之後只剩開關），? 隨時再看
 function gateShow(){
   let seen = false; try { seen = localStorage.getItem('isHome.help') === '1'; localStorage.setItem('isHome.help', '1'); } catch(e) {}
-  $('gatehow').hidden = seen; $('gate').classList.remove('off'); $('gate').setAttribute('aria-hidden', 'false');
+  $('gatehow').hidden = true;
+  const first = localStorage.getItem('isHome.tut') !== 'done';
+  $('gate').querySelector('.t2').innerHTML = first ? '第一次來？開燈後<br><b class="ism">i<sup>s</sup></b> 一步一步帶你玩，隨時可以跳過。' : '點一下開燈<br><b class="ism">i<sup>s</sup></b> 帶你看家裡會動的地方<br>影片和聲音一起開';  // 固定文字，不含外來內容
+  $('gate').classList.remove('off'); $('gate').setAttribute('aria-hidden', 'false');
 }
-function gateOff(){ $('gate').classList.add('off'); $('gate').setAttribute('aria-hidden', 'true'); }
-$('gatesw').addEventListener('click', () => { gateOff(); SND.unlock(); SND.on1(); tvTouched = true; liveQuiet = false; startDemo(); });
+function gateOff(){ $('gate').classList.add('off'); $('gate').setAttribute('aria-hidden', 'true'); setTimeout(flushLog, 50); }
+$('gatesw').addEventListener('click', () => {
+  // 這一下就是瀏覽器要的「使用者觸碰」：影片聲音和導覽音效一起解鎖，不用再去點 YouTube 的播放鍵
+  $('gatesw').classList.add('flip'); navigator.vibrate?.(10); SND.unlock(); SND.on1(); tvTouched = true; liveQuiet = false;
+  $('gate').classList.add('lit'); setTimeout(() => { gateOff(); $('gate').classList.remove('lit'); $('gatesw').classList.remove('flip'); }, 1800);
+  if (localStorage.getItem('isHome.tut') !== 'done') setTimeout(guide, 900); else startDemo();  // 第一次來先走新手引導，之後按開關就直接導覽
+});
 $('gateskip').addEventListener('click', () => { gateOff(); tvTouched = true; liveQuiet = false; liveUnmute(); });
 $('help').addEventListener('click', e => { e.stopPropagation(); $('helpbox').classList.add('on'); });
 $('helpok').addEventListener('click', () => $('helpbox').classList.remove('on'));
+$('helpagain').addEventListener('click', () => { coachWin = 0; coachSkipped = false; guide(); });
+$('cskip').addEventListener('click', e => { e.stopPropagation(); if (G.on) G.skip = true; else { coachSkipped = true; localStorage.setItem('isHome.coach', 'done'); coachOff(); } });
+$('nextstop').addEventListener('click', e => { e.stopPropagation(); demoNext = true; });
+// DEMO 中換造型：留在這一站，換同一間的下一套（不離開導覽）
+function demoLook(){  // DEMO 中換造型：留在這一站，換同一間的下一套（不離開導覽）；點人物或點按鈕都可以
+  const list = assets.characters.filter(c => c.room === scene.room && c.pose !== 'watch'); if (list.length < 2) return;
+  const k = list.findIndex(c => c.pose === scene.pose && c.outfit === scene.outfit), a = list[(k + 1) % list.length];
+  if (!bgCam) bgCam = scene.camera;
+  scene = {room: a.room, camera: keepCam(a), pose: a.pose, outfit: a.outfit}; render();
+  const lines = ['換好了，這套怎麼樣？', '再換一套給你看。', '這套也很適合這個房間。'];
+  addMsg('is', lines[(k + 1) % lines.length] + '\n想繼續就按「' + $('nextstop').querySelector('span').textContent + '」。');
+  setTimeout(demoBtnFit, 800);
+}
+// 按鈕不擋臉：臉碰到「下一站」就讓它變淡（還是按得到）
+function demoBtnFit(){
+  const ns = $('nextstop'); ns.classList.remove('faded'); if (ns.hidden || !cur?.img) return;
+  const f = cur.face || [.38, .04, .6, .13], r = cur.img.getBoundingClientRect(), b = ns.getBoundingClientRect();
+  const face = {l: r.left + f[0] * r.width, t: r.top + f[1] * r.height, r: r.left + f[2] * r.width, b: r.top + f[3] * r.height};
+  if (face.l < b.right && face.r > b.left && face.t < b.bottom && face.b > b.top) ns.classList.add('faded');
+}
+$('demolook').addEventListener('click', e => { e.stopPropagation(); demoLook(); });
+// 按鈕換畫面：房間、造型左右箭頭（同滑動手勢的效果）
+[['roomprev', false, -1], ['roomnext', false, 1], ['lookprev', true, -1], ['looknext', true, 1]].forEach(([id, fig, d]) => $(id).addEventListener('click', e => { e.stopPropagation(); swipeTo(fig, d); }));
+// 人物大小：＋／− 每按一下 10%（0.5～2 倍）；背景：右邊滑桿上下拉近拉遠（1～1.6 倍）；換房間都回到原本大小
+function figStep(d){
+  figUser.room = scene.room; figUser.s = Math.max(.5, Math.min(2, +(figUser.s * (d > 0 ? 1.1 : 1 / 1.1)).toFixed(3)));
+  figApply(); guideEv('zoom'); clearTimeout(figStep.t); figStep.t = setTimeout(() => cur && avoidFace(cur.img, cur.face), 220);
+}
+$('figplus').addEventListener('click', e => { e.stopPropagation(); figStep(1); });
+$('figminus').addEventListener('click', e => { e.stopPropagation(); figStep(-1); });
+function bgSlideUI(){
+  const v = Math.max(0, Math.min(1, (bgUser.s - 1) / .6)), el = $('bgslide'); if (!el) return;
+  const h = el.clientHeight - 12; el.querySelector('.vk').style.top = (6 + h * (1 - v)) + 'px'; el.querySelector('.vf').style.height = (h * v) + 'px'; el.setAttribute('aria-valuenow', Math.round(v * 100));
+}
+function bgSlideSet(v){
+  bgUser.room = shownRoom(); bgUser.s = 1 + .6 * Math.max(0, Math.min(1, v)); if (bgUser.s < 1.01) bgUser.s = 1;
+  if (bgUser.ox === null){ bgUser.ox = stage.classList.contains('flip') ? .7 : .3; bgUser.oy = .42; }
+  bgZoomApply(); guideEv('zoom');
+}
+{
+  const el = $('bgslide'); let drag = false;
+  const at = y => { const r = el.getBoundingClientRect(); return 1 - (y - r.top - 6) / (r.height - 12); };
+  el.addEventListener('pointerdown', e => { e.stopPropagation(); drag = true; el.setPointerCapture?.(e.pointerId); $('bg').style.transition = 'none'; document.documentElement.classList.add('bgpinching'); bgSlideSet(at(e.clientY)); });
+  el.addEventListener('pointermove', e => { if (drag) bgSlideSet(at(e.clientY)); });
+  const up = () => { if (!drag) return; drag = false; $('bg').style.transition = ''; document.documentElement.classList.remove('bgpinching'); if (cur) avoidFace(cur.img, cur.face); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){ e.preventDefault(); bgSlideSet((bgUser.s - 1) / .6 + (e.key === 'ArrowUp' ? .1 : -.1)); } });
+}
+['touchstart', 'pointerdown'].forEach(ev => $('zoomctl').addEventListener(ev, e => e.stopPropagation(), {passive: true}));
+// 控制鈕沒在按就慢慢變透明（Tony 2026-12-22），手指一碰畫面就回來
+function ctlWake(){ document.querySelectorAll('.ctl').forEach(x => x.classList.remove('idle')); clearTimeout(ctlWake.t); ctlWake.t = setTimeout(() => document.querySelectorAll('.ctl').forEach(x => x.classList.add('idle')), 3500); }
+['pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, ctlWake, {passive: true, capture: true}));
+ctlWake();
+$('cnext').addEventListener('click', e => { e.stopPropagation(); G.next = true; });
+$('cend').addEventListener('click', e => { e.stopPropagation(); guideEnd(); });
 $('helpbox').addEventListener('click', e => { if (e.target.id === 'helpbox') $('helpbox').classList.remove('on'); });
 // 影片在播但沒聲音（還沒點過、App 不讓、或關燈後）：左上給「🔇 Tap for sound」，點了就開，不靜默失敗
 function liveMain(){ return [...document.querySelectorAll('#bg .bgl:last-child .live iframe')].find(f => !f.dataset.quiet); }
@@ -1261,12 +1941,17 @@ addEventListener('pagehide', () => { if (demoTimer) stopDemo(false); });
 // 隱藏入口：點左上角「iˢ Home」就開始 Demo，導覽中再點一次停止
 $('title').addEventListener('click', () => {
   if (busy || stage.classList.contains('kb')) return;
-  if (demoTimer) stopDemo(true); else { SND.unlock(); startDemo(); }
+  if (demoTimer) stopDemo(true); else { SND.unlock(); startDemo(false, true); }
 });
 
 // 滑動（規則第 44 條）：下方左右滑＝只換人物（86 張輪一圈，背景不動）；上方左右滑＝只換背景房間
 function swipeTo(onFig, dir){
   if (!assets.characters.length) return;
+  guideEv(onFig ? 'fig' : 'room');
+  if (!onFig && demoTimer){  // DEMO 中換房間：不關 DEMO，直接切到那間的介紹站（那間沒站就往同方向找最近有站的房間）
+    const ids = swipeRooms(), k = Math.max(0, ids.indexOf(bgRoom || scene.room));
+    startDemo(demoFull, demoPickRoom(ids[(k + dir + ids.length) % ids.length], dir), dir); return;
+  }
   stopDemo(false); sayText = ''; sayGen++; $('say').classList.remove('on');
   if (onFig){
     // 同一個房間的姿勢先輪完，再照 home.order 換到下一個房間（規則第 69 條）
@@ -1275,7 +1960,7 @@ function swipeTo(onFig, dir){
     const file = list.find(c => c.room === scene.room && c.pose === scene.pose && c.outfit === scene.outfit)?.file;
     const k = Math.max(0, list.findIndex(c => c.file === file)), a = list[(k + dir + list.length) % list.length];
     // 只換人物、背景不動（Tony 2026-12-21：滑到別的房間的人物時背景也跟著換，像是誤換場景）：人物來自別的房間就把背景留在原本那間
-    const shown = bgRoom || scene.room;
+    const shown = bgRoom || scene.room; if (!bgCam) bgCam = scene.camera;
     scene = {room:a.room, camera:keepCam(a), pose:a.pose, outfit:a.outfit}; bgRoom = a.room === shown ? null : shown;
   } else {
     const ids = assets.backgrounds.filter(b => !b.variant).map(b => b.room); if (!ids.length) return;
@@ -1284,6 +1969,7 @@ function swipeTo(onFig, dir){
     // 換房間就換成那間合適的人物（Tony 2026-12-21：一直換人物後再換房間，人物會被帶到下一個場景）
     if (a){ bgRoom = null; scene = {room, camera:keepCam(a), pose:a.pose, outfit:a.outfit}; }
     else { bgRoom = room === scene.room ? null : room; }
+    render(); addMsg('is', roomLine(room, true)); return;  // 換房間台詞跟著換（Tony 2026-12-22：之前停在上一步的話）
   }
   render();
 }
@@ -1299,23 +1985,27 @@ function nextLook(){
   const n = assets.characters.filter(c => c.room === room && c.pose !== 'watch').length;
   if (!bgRoom && (n < 2 || (scene.pose === a.pose && scene.outfit === a.outfit))) return false;
   stopDemo(false); sayText = ''; sayGen++; $('say').classList.remove('on');
+  if (!bgCam) bgCam = scene.camera;
   bgRoom = null; scene = {room:a.room, camera:keepCam(a), pose:a.pose, outfit:a.outfit}; render(); return true;
 }
 // 換人物時盡量維持現在的鏡頭（Tony 2026-12-21：換人物時背景突然拉近拉遠，看起來像換了場景）；新圖不支援才用它原本的鏡頭
 function keepCam(a){ return (a.covers || [a.camera]).includes(scene.camera) ? scene.camera : a.camera; }
 // 長按背景＝換到下一個有動畫的場景（Tony 2026-12-21）：會動的背景（魚缸、窗景、泳池、健身房玻璃）和電視牆的房間，照 home.json 的 order 輪；人物換成那間的預設人物
 function nextAnimated(){
+  guideEv('anim');
   const order = home.order || [], ri = r => { const i = order.indexOf(r); return i < 0 ? 999 : i; };
-  const rooms = [...new Set(assets.backgrounds.filter(b => (b.variant === 'live' && b.quad && b.video) || (b.variant === 'tv' && b.screen)).map(b => b.room))].filter(r => roomDefault(r)).sort((x, y) => ri(x) - ri(y));
+  const rooms = [...new Set(assets.backgrounds.filter(b => (b.variant === 'live' && b.quad && (b.video || genOn(b))) || (b.variant === 'tv' && b.screen)).map(b => b.room))].filter(r => roomDefault(r)).sort((x, y) => ri(x) - ri(y));
   if (!rooms.length) return;
   const k = rooms.indexOf(bgRoom || scene.room), room = rooms[(k + 1) % rooms.length], a = roomDefault(room);
+  if (demoTimer){ navigator.vibrate?.(12); startDemo(demoFull, demoPickRoom(room, 1), 1); return; }  // DEMO 中長按：跳到下一個會動的房間那一站，DEMO 繼續
   stopDemo(false); sayText = ''; sayGen++; $('say').classList.remove('on');
   navigator.vibrate?.(12);
-  bgRoom = null; scene = {room:a.room, camera:a.camera, pose:a.pose, outfit:a.outfit}; render();
+  bgRoom = null; scene = {room:a.room, camera:a.camera, pose:a.pose, outfit:a.outfit}; render(); addMsg('is', roomLine(room, true));
 }
 // 上下滑＝同一個房間換鏡頭（Tony 2026-12-21）：往上滑拉近（全景→中景→近景），往下滑拉遠，到底就停。
 // 這張圖支援下一個鏡頭就只換鏡頭；不支援就換同房間、同服裝（再不行同房間任何一張）有那個鏡頭的圖
 function camStep(dir){
+  guideEv('cam'); bgCam = null;
   const CAMS = ['wide', 'mid', 'close'], covers = c => c.covers || [c.camera];
   const list = assets.characters.filter(c => c.room === scene.room && c.pose !== 'watch');
   const curC = list.find(c => c.pose === scene.pose && c.outfit === scene.outfit);
@@ -1343,7 +2033,7 @@ function figHit(x, y, mm){
 {
   let sx = 0, sy = 0, st = 0, on = false, target = null, figStart = false;
   let lastTouch = 0, mode = null, lp = 0, bx = 0, by = 0, d0 = 1, s0 = 1, lastFigTap = 0, oneT = 0;
-  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m, #gate, #helpbox, #livesnd');
+  const skip = t => t.closest('header, #tv, #f, #demo, #snd, #log .m, #gate, #helpbox, #livesnd, #coach button, #nextstop, #demolook, #navbar, #zoomctl');
   const free = () => !stage.classList.contains('kb') && !document.documentElement.classList.contains('term');
   const W = () => stage.clientWidth, H = () => stage.clientHeight;
   const clampU = () => { figUser.x = Math.max(-W() * .6, Math.min(W() * .6, figUser.x)); figUser.y = Math.max(-H() * .45, Math.min(H() * .45, figUser.y)); figUser.s = Math.max(.5, Math.min(2, figUser.s)); };
@@ -1361,12 +2051,13 @@ function figHit(x, y, mm){
   };
   const tap = (x, y) => {
     ytLive().forEach(f => { if (!f.parentNode.classList.contains('playing')) ytPost(f, 'playVideo'); });
+    if (!figHit(x, y, .08) && waterTap(x, y)){ guideEv('water'); return; }  // 點水面起漣漪
     if (!figHit(x, y, .08)) return;  // 點兩下的範圍比拖曳寬一點
     const n = Date.now();
-    if (n - lastFigTap < 450){ clearTimeout(oneT); lastFigTap = 0; if (!nextLook()){ const fg = $('fig'); fg.classList.remove('pulse'); void fg.offsetWidth; fg.classList.add('pulse'); } return; }  // 已經是預設或只有一張：閃一下，讓你知道有點到
+    if (n - lastFigTap < 450){ clearTimeout(oneT); lastFigTap = 0; guideEv('look'); if (!nextLook()){ const fg = $('fig'); fg.classList.remove('pulse'); void fg.offsetWidth; fg.classList.add('pulse'); } return; }  // 已經是預設或只有一張：閃一下，讓你知道有點到
     lastFigTap = n;
     // 電視牆房間對話區是藏起來的：點人物一下也能叫出泡泡
-    clearTimeout(oneT); oneT = setTimeout(() => { if (document.documentElement.classList.contains('tvwall')) sayShow(); }, 330);
+    clearTimeout(oneT); oneT = setTimeout(() => figTalk(), 330);  // 點人物一下＝ iˢ 說一句這個房間的話（像遊戲角色，Tony 2026-12-22）
   };
   const end = (x, y) => {
     clearTimeout(lp); lp = 0;
@@ -1396,10 +2087,12 @@ function figHit(x, y, mm){
     }
   }, {passive:true});
   stage.addEventListener('touchmove', e => {
+    if ((mode === 'pinch' || mode === 'bgpinch') && e.cancelable) e.preventDefault();  // 兩指交給畫面縮放，不讓瀏覽器把整頁放大（Tony 2026-12-22）
     if (mode === 'pinch'){ if (e.touches.length >= 2){ figUser.s = s0 * dist(e.touches) / d0; clampU(); figApply(); } return; }
     if (mode === 'bgpinch'){ if (e.touches.length >= 2){ let v = s0 * dist(e.touches) / d0; v = Math.max(1, Math.min(1.6, v)); bgUser.s = v < 1.03 ? 1 : v; bgZoomApply(); } return; }
     const t = e.touches[0]; if (t) move(t.clientX, t.clientY);
-  }, {passive:true});
+  }, {passive:false});
+  ['gesturestart', 'gesturechange'].forEach(ev => stage.addEventListener(ev, e => e.preventDefault(), {passive:false}));  // iPhone Safari 的整頁縮放手勢
   stage.addEventListener('touchend', e => {
     lastTouch = Date.now();
     if (mode === 'pinch'){ if (!e.touches.length) stopMode(); return; }
@@ -1448,14 +2141,14 @@ const TV = {
   open(auto, mode){
     if (stage.classList.contains('kb')) return;
     this.auto = !!auto; this.show(auto); $('tv').classList.add('on'); $('tv').setAttribute('aria-hidden', 'false');
-    $('tvbtn').classList.add('on'); $('tvbtn').setAttribute('aria-expanded', 'true'); $('tvbtn').textContent = '📺 TV';
+    $('tvbtn').classList.add('on'); $('tvbtn').setAttribute('aria-expanded', 'true'); 
     tvSndUI();
     if (!this.muted){ SND.hush(true); liveMute(); }
     this.mode = mode || 'wall'; tvSetMode(); paintBg(); TVUI.show();
   },
   close(){
     $('tv').classList.remove('on'); $('tv').setAttribute('aria-hidden', 'true');
-    $('tvbtn').classList.remove('on'); $('tvbtn').setAttribute('aria-expanded', 'false'); $('tvbtn').textContent = '📺 TV';
+    $('tvbtn').classList.remove('on'); $('tvbtn').setAttribute('aria-expanded', 'false'); 
     tvLink(false); $('tvurl').blur(); TV.muted = false; TV.state = -1; tvSndUI();  // 收起就清掉播放狀態，下次打開重新等「開始播」
     setTimeout(() => { if (!$('tv').classList.contains('on')) $('tvscr').textContent = ''; }, 450);  // 收起就停止播放
     SND.hush(false);
@@ -1715,7 +2408,7 @@ async function send(text){
     addMsg('me', text);
     SND.unlock(); if (startDemo(/完整/.test(text))) return;
   } else if (wasDemo && /^(停|停止|結束|stop)/i.test(text.trim())){
-    addMsg('me', text); addMsg('is', 'Demo 導覽先到這裡，接下來想聊什麼都可以。'); return;
+    addMsg('me', text); addMsg('is', 'DEMO 關了，你可以自己逛，也可以直接跟我聊。想要我帶，就按右下角的 DEMO。'); return;
   }
   busy = true; $('send').disabled = true;
   if (!/demo|演示模式|導覽模式|完整導覽/i.test(text)) addMsg('me', text);
@@ -1754,6 +2447,11 @@ async function save(item){
   try { if (store) { await store.db.doc(`${store.path}/m${item.t}`).set(item); return; } } catch(e) {}
   try { localStorage.setItem('isHome.history', JSON.stringify(history.slice(-60))); } catch(e) {}
 }
+let pendingLog = null;
+function flushLog(){  // 開場頁關掉後，再把舊對話放回對話紀錄（不改泡泡、不換人）
+  const items = pendingLog; pendingLog = null; if (!items?.length) return;
+  const keep = sayText; log.textContent = ''; bulk = true; items.forEach(h => addMsg(h.role === 'user' ? 'me' : 'is', h.text)); bulk = false; sayText = keep;
+}
 async function loadHistory(){
   let items = null;
   if (store){
@@ -1765,12 +2463,15 @@ async function loadHistory(){
     } catch(e) {}
   }
   if (!items){ try { items = JSON.parse(localStorage.getItem('isHome.history') || 'null'); } catch(e) {} }
+  if (items?.length && !$('gate').classList.contains('off')){  // 開場頁還開著：舊對話先不顯示，泡泡維持歡迎詞（Tony 2026-12-22：開場出現「深夜了，我去換衣服」不對）
+    history = items.map(x => ({...x})); pendingLog = history; return;
+  }
   if (items?.length){
     log.textContent = '';
     history = items.map(x => ({...x}));
     bulk = true; history.forEach(h => addMsg(h.role === 'user' ? 'me' : 'is', h.text)); bulk = false;
     const last = [...history].reverse().find(h => h.scene);
-    if (last) scene = snapScene({...scene, ...last.scene});
+    if (last && $('gate').classList.contains('off')) scene = snapScene({...scene, ...last.scene});  // 開場頁還開著時不換人，維持揮手的 iˢ
     render();
   }
 }
@@ -1820,8 +2521,12 @@ async function boot(){
   // 指定了畫面或 Demo：照指定的演，不載入舊聊天紀錄
   const term = tp.demo === '1' ? (render(), startDemo(), true) : sceneCmd(tp);
   if (tp.tv){ const v = ytParse(tp.tv); if (v){ TV.set(v); setTimeout(() => TV.open(), 600); } }
-  if (!term) gateShow();
-  if (!term){ render(); addMsg('is', share ? '歡迎來到 iˢ Home。按右下角的 💡 開燈，我帶你看家裡會動的地方；不知道怎麼玩就按右上的 ?。' : '歡迎回家。我是 iˢ，今天想聊什麼？工作上的事，或只是陪你坐一下都可以。'); addMsg('sys', 'Tip · Swipe low to change look · Swipe high to change room · 📺 for videos'); }
+  if (!term){  // 開場（Panasonic 那一頁）固定是玄關揮手的 C02 商務西裝 iˢ（Tony 2026-12-22：之前每次出現的人不一定）
+    const g0 = assets.characters.find(c => c.room === 'entrance' && c.pose === 'wave' && c.outfit === 'c02');
+    if (g0){ bgRoom = null; scene = {room: g0.room, camera: g0.camera, pose: g0.pose, outfit: g0.outfit}; }
+    gateShow();
+  }
+  if (!term){ render(); addMsg('is', '歡迎來到 iˢ Home！我是 iˢ。\n按下中間的開關，我帶你參觀。'); addMsg('sys', 'Tip · Arrows change room & look · Tap iˢ to talk · TV for videos'); }  // 開場頁固定說歡迎、引導按開關（Tony 2026-12-22）
   if (window.claude?.use){
     claude.use('sample').then(s => { sample = s; });
     Promise.all([claude.use('db'), claude.use('user')]).then(async ([db, user]) => {
