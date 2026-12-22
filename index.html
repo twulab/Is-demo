@@ -526,6 +526,21 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 /* 按下去：光澤變亮、像壓進去 */
 .chip:active,#help:active,#tvbtn:active,#navbar .seg button:active,#zoomctl button:active,#loginhint:active,#chatlink:active,#nextstop:active,#send:active,#helpbox .hb button:active,#coach button:active,#demo:active{filter:brightness(1.16) saturate(1.05)}
 @media (prefers-reduced-motion:reduce){#nextstop{animation:none!important}}
+/* 按鈕好按（Tony 2026-12-22「按鈕位置大小」）：單手大拇指按的都至少 40px 高；人物站右邊時，右側的縮放鈕換到左邊，不擋人 */
+#tvbtn.chip{height:36px;padding:0 13px}
+#help.chip{width:36px;height:36px}
+#demo.chip{height:40px;line-height:38px;min-width:142px}
+#snd.chip{height:36px}
+#navbar .seg{height:40px}
+#navbar .seg button{width:40px;height:40px}
+#navbar .seg span{font-size:13px;padding:0 3px}
+#zoomctl button{width:38px;height:38px}
+#nextstop{height:46px;font-size:15px}
+#demolook{height:42px}
+@media not all and (orientation: landscape) and (min-aspect-ratio: 5/4){
+  #stage.flip #zoomctl{right:auto;left:10px}
+  #stage.flip #demolook{left:auto;right:16px}
+}
 /* 分享版的聊天入口（Tony 2026-12-22「在聊天時客人要客製化聊天，出一個要登入claude的超連結按鈕」）：放在原本對話框的位置，點了開新分頁到 claude.ai 的「工一工十工｜iˢ Home」，客人登入自己的 Claude 就能聊；閒置淡出；claude.ai 版本不顯示 */
 #chatlink{display:none}
 .share #chatlink{display:flex;flex-direction:column;align-items:center;gap:4px;position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:5;min-height:44px;padding:9px 16px;border-radius:22px;color:#f4ebe1;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.32);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
@@ -999,7 +1014,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform sampler2D img; uniform sampler2D msk; uniform vec2 res; uniform float t; uniform float hz; uniform float petals; uniform float motes; uniform vec4 st0; uniform vec4 st1;
+uniform sampler2D img; uniform sampler2D msk; uniform vec2 res; uniform float t; uniform float hz; uniform float petals; uniform float motes; uniform float lite; uniform float pwin; uniform float psz; uniform vec3 pcol; uniform vec4 pbox; uniform vec4 st0; uniform vec4 st1;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h1(i), h1(i + vec2(1.0, 0.0)), f.x), mix(h1(i + vec2(0.0, 1.0)), h1(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -1037,6 +1052,13 @@ void main(){
     c *= 1.0 + fl * b * (s - 0.5) * 0.22;
   }
   float asp = res.x / res.y;
+  // 光影慢慢變（Tony 2026-12-22「光影小變化」）：雲影慢慢掠過＋一道斜斜的暖光大約 100 秒走過一次，只影響中間亮度的牆和地板
+  if (lite > 0.5){
+    float cs = n2(uv * vec2(1.6, 1.1) + vec2(t * 0.018, t * 0.007));
+    c *= 1.0 + (cs - 0.5) * 0.07;
+    float band = uv.x * 0.8 + uv.y * 0.6 - (fract(t * 0.01) * 2.6 - 0.6);
+    c += vec3(1.0, 0.86, 0.62) * exp(-band * band * 30.0) * smoothstep(0.2, 0.75, lum) * (1.0 - smoothstep(0.85, 0.97, lum)) * 0.06;
+  }
   // 燈光：暖色燈具和燈帶慢慢呼吸，旁邊帶一點柔光
   float hl = smoothstep(0.84, 0.98, lum) * (1.0 - w) * step(c0.b, c0.r);
   vec2 o = vec2(0.012 / asp, 0.012); float halo = 0.0;
@@ -1063,14 +1085,21 @@ void main(){
   }
   float sm = steam(uv, st0, asp) + steam(uv, st1, asp);
   if (sm > 0.0) c = mix(c, vec3(1.0, 0.98, 0.95), clamp(sm, 0.0, 1.0) * 0.42);
+  // 花瓣／落葉（Tony 2026-12-22「花園飄花瓣等小細節」）：遠近大小不同、會翻面，pbox 是飄落的範圍；pwin＝只在窗景裡（和室窗外的楓葉）
   if (petals > 0.5){
-    for (int k = 0; k < 14; k++){
-      float fk = float(k); float sp = 0.025 + h1(vec2(fk, 2.0)) * 0.03;
-      float y = fract(h1(vec2(fk, 3.0)) + t * sp); float x = fract(h1(vec2(fk, 1.0)) + sin(t * 0.5 + fk) * 0.04 + y * 0.12);
-      vec2 dp = (uv - vec2(x, y)) * vec2(asp, 1.0); float ang = t * (0.6 + h1(vec2(fk, 4.0))) + fk;
-      vec2 r = vec2(cos(ang) * dp.x - sin(ang) * dp.y, sin(ang) * dp.x + cos(ang) * dp.y) / vec2(0.0065, 0.0038);
-      float e = 1.0 - smoothstep(0.7, 1.0, length(r));
-      c = mix(c, vec3(1.0, 0.8, 0.86), e * 0.85);
+    for (int k = 0; k < 18; k++){
+      float fk = float(k); float z = h1(vec2(fk, 11.0)); float sz = mix(0.55, 1.5, z) * psz;
+      float sp = (0.02 + h1(vec2(fk, 2.0)) * 0.025) * mix(0.7, 1.3, z);
+      float y = fract(h1(vec2(fk, 3.0)) + t * sp); float x = fract(h1(vec2(fk, 1.0)) + sin(t * 0.5 + fk) * 0.05 + y * 0.18);
+      vec2 pp = pbox.xy + vec2(x, y) * (pbox.zw - pbox.xy);
+      vec2 dp = (uv - pp) * vec2(asp, 1.0);
+      if (dot(dp, dp) < 0.0004 * sz * sz){  // 只算花瓣附近，省電
+        float ang = t * (0.6 + h1(vec2(fk, 4.0))) + fk; float fl2 = 0.35 + 0.65 * abs(cos(t * (0.8 + h1(vec2(fk, 12.0))) + fk));
+        vec2 r = vec2(cos(ang) * dp.x - sin(ang) * dp.y, sin(ang) * dp.x + cos(ang) * dp.y) / (vec2(0.0080 * fl2, 0.0046) * sz);
+        float e = 1.0 - smoothstep(0.55, 1.0, length(r));
+        vec3 pc = mix(pcol, vec3(1.0), h1(vec2(fk, 13.0)) * 0.35) * (0.82 + 0.18 * fl2);
+        c = mix(c, pc, e * mix(0.55, 0.9, z) * (pwin > 0.5 ? w : 1.0));
+      }
     }
   }
   gl_FragColor = vec4(c, 1.0);
@@ -1085,6 +1114,8 @@ function animCanvas(a){
   const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(pr, n);
   gl.uniform1i(U('img'), 0); gl.uniform1i(U('msk'), 1); gl.uniform1f(U('hz'), a.anim.hz ?? .4); gl.uniform1f(U('petals'), a.anim.petals ? 1 : 0); gl.uniform1f(U('motes'), a.anim.motes ? 1 : 0);
+  gl.uniform1f(U('lite'), a.anim.lite === false ? 0 : 1); gl.uniform1f(U('pwin'), a.anim.pwin ? 1 : 0); gl.uniform1f(U('psz'), a.anim.psz ?? 1);
+  { const pc = a.anim.pcol || [1, .8, .86], pb = a.anim.pbox || [0, 0, 1, 1]; gl.uniform3f(U('pcol'), pc[0], pc[1], pc[2]); gl.uniform4f(U('pbox'), pb[0], pb[1], pb[2], pb[3]); }
   const st = a.anim.steam || []; [U('st0'), U('st1')].forEach((u, i) => { const s = st[i]; gl.uniform4f(u, s ? s[0] : 0, s ? s[1] : 0, s ? s[2] : .05, s ? 1 : 0); });
   const uRes = U('res'), uT = U('t');
   const tex = (unit, src) => new Promise(res => { const im = new Image(); im.onload = () => { try {
@@ -1358,6 +1389,13 @@ function avoidFace(img, f){
     if (over > 0) tx += flip ? over : -over;
   }
   keepIn();
+  // 頭頂不能被畫面上緣或標題列切掉（Tony 2026-12-22「點兩下應該盡量讓人看到人物，不是只看到肚子看不到頭」）：放大或近景時往下挪，寧可切腳
+  if (!land && !stage.classList.contains('kb') && !document.documentElement.classList.contains('tvon')){
+    const sr = stage.getBoundingClientRect(), hd = stage.querySelector('header'), fh = face.b - face.t;
+    const lim = (hd && hd.offsetHeight ? hd.getBoundingClientRect().bottom - 10 : sr.top + 8);
+    const head = face.t - fh * .75;
+    if (head < lim){ const d = Math.min(lim - head, sr.height * .5); ty += d; face.t += d; face.b += d; }
+  }
   if (shrink !== 1){ fig.style.transformOrigin = perspOn ? (stage.classList.contains('flip') ? '100% 100%' : '0 100%') : '50% 100%'; fig.style.transform = `translate(${tx}px,${ty}px) scale(${shrink.toFixed(3)})`; }
   else if (sc !== 1){ fig.style.transformOrigin = '0 0'; fig.style.transform = `translate(${tx0 + tx}px,${ty}px) scale(${sc.toFixed(3)})`; }
   else if (tx || ty) fig.style.transform = `translate(${tx}px,${ty}px)`;
@@ -1777,9 +1815,14 @@ function zoneLow(){  // 下方 1/3：換人物的範圍（不含輸入框）
   const H = stage.clientHeight, f = $('f'), sr = stage.getBoundingClientRect(), fr = f?.getBoundingClientRect();
   const b = fr && fr.height ? (fr.top - sr.top - 8) / H : .97; return zone(.68, Math.max(.8, b));
 }
-function figRect(){
+function figRect(){  // 聚光燈從頭頂框到腰（Tony 2026-12-22：之前框在肚子，頭被調暗看不到）
   const im = $('fig').querySelector('img:last-of-type'); const r = elRect(im, 0); if (!r) return null;
-  const w = Math.min(r.w * .62, stage.clientWidth * .5), h = r.h * .5; return {x: r.x, y: r.y - r.h * .12, w, h, rad: w / 2};
+  const f = cur?.face || [.38, .04, .6, .13], H = stage.clientHeight, W = stage.clientWidth;
+  const x0 = r.x - r.w / 2, y0 = r.y - r.h / 2, fh = (f[3] - f[1]) * r.h;
+  const top = Math.max(6, y0 + f[1] * r.h - fh * .9), bot = Math.min(H - 70, Math.max(top + 120, y0 + r.h * .6));
+  const w = Math.min(W * .58, Math.max(r.w * .46, (f[2] - f[0]) * r.w * 3.4));
+  const cx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, x0 + (f[0] + f[2]) / 2 * r.w));
+  return {x: cx, y: (top + bot) / 2, w, h: bot - top, rad: Math.min(w / 2, 70)};
 }
 function coachTip(o){
   const c = $('coach'), t = c.querySelector('.tip');
@@ -1834,7 +1877,7 @@ async function guide(){
      body: '影片一開始是靜音的。點左上角這顆，就聽得到聲音。', done: () => !$('livesnd').classList.contains('on'), ok: '有聲音了。'},
     {title: '換造型', en: 'Tap the arrows', hand: 'tap', at: () => elRect($('seglook'), 5), hx: () => { const r = elRect($('looknext'), 0); return r && r.x; },
      body: `按「造型」兩邊的箭頭，換一套造型。全家一共有 ${n} 套可以換。`, done: () => G.ev === 'fig', ok: '換好了。一直按就會一直換下去。'},
-    {title: '回到預設', en: 'Double-tap to reset', hand: 'dbl', at: figRect,
+    {title: '回到預設', en: 'Double-tap to reset', hand: 'dbl', at: figRect, hy: () => { const r = figRect(); return r && r.y + r.h * .22; },
      body: '在人物身上連點兩下，回到這個房間原本的造型。', done: () => G.ev === 'look', ok: '回來了。'},
     {title: '換房間', en: 'Tap the arrows', hand: 'tap', at: () => elRect($('segroom'), 5), hx: () => { const r = elRect($('roomnext'), 0); return r && r.x; },
      body: '按「房間」兩邊的箭頭，走到下一個房間。', done: () => G.ev === 'room', ok: '到下一個房間了。'},
@@ -1855,6 +1898,8 @@ async function guide(){
      body: '看完按電視右下的 ✕ 收起來。', done: () => !tvOn()},
     {title: '跟 iˢ 聊天', en: 'Message iˢ', at: () => elRect($('f'), 4, 26), when: () => !share,
      body: '在下面打字就能跟我聊天，也可以請我換房間、換衣服。'},
+    {title: '跟 iˢ 聊天', en: 'Chat with iˢ', at: () => elRect($('chatlink'), 4, 26), when: () => share,
+     body: '想跟我聊天，點下面這顆，在 claude.ai 用你自己的 Claude 帳號登入就可以。'},
     {title: '忘了怎麼用？', en: 'Help', at: () => elRect($('help'), 6),
      body: '右上角的 ? 隨時可以看使用說明，也能重看這段引導。'},
     {title: '打開 DEMO', en: 'Demo on', hand: 'tap', at: () => elRect($('demo'), 6), last: true,
@@ -2163,6 +2208,7 @@ function figApply(){
   if (figUser.room !== scene.room){ figUser.x = figUser.y = 0; figUser.s = 1; figUser.room = scene.room; }
   fig.style.translate = figUser.x || figUser.y ? `${Math.round(figUser.x)}px ${Math.round(figUser.y)}px` : '';
   fig.style.scale = figUser.s !== 1 ? figUser.s.toFixed(3) : '';
+  const f = cur?.face; fig.style.transformOrigin = figUser.s > 1 && f && !fig.style.transform ? `${((f[0] + f[2]) / 2 * 100).toFixed(1)}% ${(f[1] * 100).toFixed(1)}%` : (fig.style.transform ? fig.style.transformOrigin : '');
 }
 function figHit(x, y, mm){
   if (!cur?.img) return false;
