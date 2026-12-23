@@ -933,7 +933,7 @@ html #nextstop,html #nextstop.chip,html #nextstop.underSay{background:linear-gra
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
       <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-      <div class="ver">iˢ Home v3.34</div>
+      <div class="ver">iˢ Home v3.35</div>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -2243,12 +2243,16 @@ function coachPlace(p, o, keepHand){
   const th = tip.offsetHeight, lo = 64, hi = Math.max(lo, H - th - 70);
   if (!p){ tip.style.top = Math.min(hi, Math.max(lo, H * .4)) + 'px'; return; }
   // 候選位置：聚光燈上方、下方、臉的下方、畫面上緣、下緣；挑蓋到聚光燈（和臉、手勢）最少的
-  const cands = [R.t - th - 12, R.b + 12, p.keepB != null ? p.keepB + 14 : null, lo, hi].filter(v => v != null).map(v => Math.max(lo, Math.min(hi, v)));
+  // 每一步都避開 iˢ 的臉（Tony 規則第 71 條；v3.34 排版檢查抓到第一步卡片蓋住臉）：臉框上下多留一點
+  let F = null; try { if (cur && cur.img && cur.face && cur.img.isConnected){ const ir = cur.img.getBoundingClientRect(), sr = stage.getBoundingClientRect(), f = cur.face, fh = (f[3] - f[1]) * ir.height;
+    F = {t: ir.top - sr.top + f[1] * ir.height - fh * .25, b: ir.top - sr.top + f[3] * ir.height + fh * .15}; } } catch(e) {}
+  const cands = [R.t - th - 12, R.b + 12, p.keepB != null ? p.keepB + 14 : null, F ? F.b + 12 : null, F ? F.t - th - 12 : null, lo, hi].filter(v => v != null).map(v => Math.max(lo, Math.min(hi, v)));
   const ov = (a1, a2, b1, b2) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
   let best = cands[0], bs = 1e9;
   cands.forEach((t, i) => {
     let sc = ov(t, t + th, R.t, R.b) + ov(t, t + th, hy - 30, hy + 30) * 4 + i * .5;
     if (p.keepT != null) sc += ov(t, t + th, p.keepT, p.keepB) * 6;
+    if (F) sc += ov(t, t + th, F.t, F.b) * 6;
     if (sc < bs){ bs = sc; best = t; }
   });
   tip.style.top = best + 'px';
@@ -2513,7 +2517,12 @@ function nsPlace(){
   const fe = document.documentElement.classList.contains('share') ? $('chatlink') : $('f');
   let lim = H - 10; if (fe && fe.offsetHeight){ const fr = fe.getBoundingClientRect(); if (fr.top - sr.top > H * .4) lim = Math.min(lim, fr.top - sr.top - 10); }
   const h = ns.offsetHeight || 44, w = Math.max(190, Math.min(r.width, 320)), l = Math.min(Math.max(r.left - sr.left + (r.width - w) / 2, 10), sr.width - w - 10);
-  let t = r.bottom - sr.top + 12; if (t + h > lim) t = Math.max(10, r.top - sr.top - h - 12);
+  // 不蓋臉（v3.34 排版檢查：泡泡在頭上方時，下一步按鈕剛好壓在臉上）：依序試泡泡下方、泡泡上方、臉的下方，都不行就回到原本的固定位置
+  let F = null; try { if (cur && cur.img && cur.face){ const ir = cur.img.getBoundingClientRect(), f = cur.face, fw = (f[2] - f[0]) * ir.width, fh = (f[3] - f[1]) * ir.height;
+    F = {l: ir.left - sr.left + f[0] * ir.width - fw * .22, r: ir.left - sr.left + f[2] * ir.width + fw * .22, t: ir.top - sr.top + f[1] * ir.height - fh * .25, b: ir.top - sr.top + f[3] * ir.height + fh * .15}; } } catch(e) {}
+  const hitF = t => F && l < F.r && l + w > F.l && t < F.b && t + h > F.t, ok = t => t >= 10 && t + h <= lim && !hitF(t);
+  const t = [r.bottom - sr.top + 12, r.top - sr.top - h - 12, F ? F.b + 10 : -1].find(ok);
+  if (t === undefined){ ns.classList.remove('underSay'); ['left','top','width'].forEach(k => ns.style[k] = ''); return; }
   ns.classList.add('underSay'); ns.style.left = l.toFixed(1) + 'px'; ns.style.top = t.toFixed(1) + 'px'; ns.style.width = w.toFixed(0) + 'px';
 }
 { const _ps = placeSay; placeSay = function(...a){ const r = _ps.apply(this, a); requestAnimationFrame(nsPlace); return r; }; }
@@ -2835,7 +2844,7 @@ $('tvbtn').addEventListener('click', () => {
 // 電視聲音：瀏覽器規定使用者點過畫面才能有聲播放。第一次點畫面（任何地方）就幫靜音中的電視開聲音
 let tvTouched = false;
 function tvGest(){ return tvTouched || !!navigator.userActivation?.hasBeenActive; }
-function tvSndUI(){ const b = $('tvsnd'); if (b) b.hidden = !(TV.muted && !TV.silent && $('tv').classList.contains('on')); }
+function tvSndUI(){ const b = $('tvsnd'); if (b) b.hidden = !(TV.muted && !TV.silent && $('tv').classList.contains('on')) || !!$('tvscr').querySelector('.tvfb'); }  // 放不出影片的說明畫面出現時不顯示 Tap for sound（v3.34 檢查：會蓋到說明字）
 function tvUnmute(){
   if (!TV.muted || TV.silent || !$('tv').classList.contains('on')) return;
   ytCmd('unMute'); ytCmd('setVolume', [100]); ytCmd('playVideo');
@@ -2976,7 +2985,7 @@ function tvFallback(){
   m.innerHTML = '<i></i><b>這裡暫時放不出影片</b><span>有些 App 不讓 YouTube 在網頁裡播。用手機瀏覽器或電腦打開這一頁就會播。</span><a target="_blank" rel="noopener">到 YouTube 看 ↗</a>';
   m.querySelector('a').href = url;
   if (v.id){ const im = new Image(); im.onload = () => { m.querySelector('i').style.backgroundImage = 'url("' + im.src + '")'; }; im.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg'; }
-  scr.append(m);
+  scr.append(m); tvSndUI();
 }
 // 分享版「登入 Claude 跟 iˢ 聊天」（Tony 2026-12-22 團隊內測卡關）：從 LINE、FB、IG 等 App 內建瀏覽器打開時，Google 登入會被擋、Email 登入連結會跑到別的瀏覽器，所以卡住。
 // LINE 加 openExternalBrowser=1 直接改用手機瀏覽器開；其他 App 顯示一行提示，請客人先用瀏覽器開啟
@@ -3334,7 +3343,9 @@ if (layOn || /[?&#]lay=1/.test(location.href)){
     const bad = new Set(r.overlaps.flatMap(p => p.split('|')).concat(r.outside));
     Object.entries(r.box).forEach(([k, b]) => { const d = document.createElement('div'); d.className = 'layx' + (bad.has(k) ? ' bad' : ''); Object.assign(d.style, {left: b[0] + 'px', top: b[1] + 'px', width: (b[2] - b[0]) + 'px', height: (b[3] - b[1]) + 'px'}); document.body.appendChild(d); });
     const rep = document.createElement('div'); rep.id = 'layrep'; rep.textContent = `排版檢查 ${r.size.join('×')}\n重疊：${r.overlaps.join('、') || '無'}\n出畫面：${r.outside.join('、') || '無'}`; document.body.appendChild(rep); };
-  addEventListener('resize', () => requestAnimationFrame(draw)); addEventListener('pointerup', () => setTimeout(draw, 700)); setTimeout(draw, 1500);
+  let dt = 0; const later = (ms) => { clearTimeout(dt); dt = setTimeout(draw, ms); };  // 畫面動完再畫框：換房間、泡泡、下一步、引導卡變動後 0.9 秒
+  addEventListener('resize', () => later(900)); addEventListener('pointerup', () => later(900)); later(1500);
+  new MutationObserver(() => later(900)).observe(stage, {attributes: true, subtree: true, attributeFilter: ['class', 'hidden']});
 }
 boot();
 }
