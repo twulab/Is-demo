@@ -726,11 +726,11 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 .coaching #bg .live:not(.playing) .tap{opacity:0}
 
 #zoomctl.tuck .zg{display:none!important}
-#zoomctl.tuck #zoomtab{display:flex!important;align-items:center;justify-content:center;width:30px!important;height:52px!important;min-width:0;padding:0;margin-right:-10px;border-radius:14px 0 0 14px!important;border:1px solid rgba(255,255,255,.22)!important;border-right:0!important;background:rgba(20,15,12,.42)!important;box-shadow:none!important;color:#efe4d8;opacity:.55;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#zoomctl.tuck #zoomtab{display:flex!important;align-items:center;justify-content:center;width:30px!important;height:52px!important;min-width:0;padding:0;margin-right:-4px;border-radius:14px!important;border:1px solid rgba(255,255,255,.22)!important;background:rgba(20,15,12,.42)!important;box-shadow:none!important;color:#efe4d8;opacity:.55;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #zoomctl.tuck #zoomtab svg{width:17px;height:17px}
 #zoomctl.tuck #zoomtab:active{opacity:1}
 #zoomctl.tuck.idle{opacity:1}
-#stage.flip #zoomctl.tuck #zoomtab{margin-right:0;margin-left:-10px;border-radius:0 14px 14px 0!important;border-right:1px solid rgba(255,255,255,.22)!important;border-left:0!important}
+#stage.flip #zoomctl.tuck #zoomtab{margin-right:0;margin-left:-4px;border-radius:14px!important}
 .coaching #zoomctl.tuck .zg{display:flex!important}
 .coaching #zoomctl.tuck #zoomtab{display:none!important}
 #gate:not(.off):not(.lit){background:#000}  /* 開場全黑，只有開關（Tony 2026-12-23） */
@@ -878,6 +878,18 @@ html #tv.tvsnap ~ #tvwb,html #tv.tvcut ~ #tvwb{transition:none!important}
 html #nextstop,html #nextstop.chip,html #nextstop.underSay{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(227,38,41,.14))!important;background-size:auto!important;border:1px solid rgba(255,150,150,.5)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.22)!important;backdrop-filter:blur(10px) saturate(1.2)!important;-webkit-backdrop-filter:blur(10px) saturate(1.2)!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.55)!important}
 html #say.narrow::after{display:none!important}
+/* v3.41 客人截圖（沒登入、Claude App）：登入提示和 POWERED BY、房間造型鈕疊在一起又淡到看不清 */
+html.noai #loginhint{opacity:.92!important}
+html.noai #loginhint.idle:not(.open){opacity:.72!important}
+html #loginhint b sup{color:#ff5a5e!important;font-weight:700}
+html.lhopen #navbar,html.lhopen #nextstop,html.lhopen #zoomctl,html.lhopen #pwrs{visibility:hidden!important}
+html #loginhint.open{bottom:calc(env(safe-area-inset-bottom) + 10px)!important}
+.noyt #tvcc,.noyt #tvlink,.noyt #tvf{display:none!important}
+#tv .scr .tvfb.sm{gap:6px;padding:8px}
+#tv .scr .tvfb.sm span{display:none}
+#tv .scr .tvfb.sm b{font-size:12.5px}
+#tv .scr .tvfb.xs b{display:none}
+#tv .scr .tvfb.sm a{height:30px;padding:0 12px;font-size:12px}
 /* 下一步金色呼吸光圈（Tony 2026-12-23「加一點慢慢閃爍，方便看得到」）：只動光圈的透明度，按鈕本身不動、不擋字 */
 html #nextstop::before{content:'';position:absolute;inset:-3px;border-radius:999px;pointer-events:none;border:1.5px solid rgba(255,214,110,.95);box-shadow:0 0 16px rgba(255,200,90,.85),0 0 4px rgba(255,214,110,.9),inset 0 0 10px rgba(255,214,110,.35);opacity:.3;animation:nsbeacon 2.4s ease-in-out infinite}
 @keyframes nsbeacon{0%,100%{opacity:.3}50%{opacity:1}}
@@ -927,7 +939,7 @@ html.tvon #demo.chip,html.tvon #livesnd{visibility:hidden!important}
       <li><b>▶</b><span>右上角 DEMO：打開就由 iˢ 一站一站帶你看；關掉就自己逛</span></li>
       <li><b>👆</b><span>畫面上方左右滑換房間；下方左右滑換人物；點兩下人物回到這間的預設人物</span></li>
       <li><b>🤏</b><span>上下滑拉近拉遠；兩指放大人物或背景；長按背景跳到下一個有動畫的房間</span></li>
-      <li><b>📺</b><span>右上 TV 開電視，可以貼 YouTube 連結；看到 🔇 點一下就有聲音</span></li>
+      <li><b>📺</b><span>右上 TV 開電視，每個房間播它自己的影片；看到 🔇 點一下就有聲音</span></li>
     </ul></div>
     <button class="skip" id="gateskip" type="button">先自己逛逛</button>
     <div class="byline"><span>Smart Home by</span><b>工一工<i>十</i>工</b></div>
@@ -942,7 +954,7 @@ html.tvon #demo.chip,html.tvon #livesnd{visibility:hidden!important}
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
       <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-      <div class="ver">iˢ Home v3.40</div>
+      <div class="ver">iˢ Home v3.41</div>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -1554,6 +1566,7 @@ function liveLayer(a, quiet){
     const v = vidEl(a, box, tap);
     box.append(fill, v, tap); return box;
   }
+  if (NO_YT){ const box = document.createElement('div'); box.className = 'live noyt'; const fill = document.createElement('div'); fill.className = 'fill'; if (a.under) fill.style.background = 'url("' + a.under + '") center / cover no-repeat'; box.append(fill); return box; }  // 不放 YouTube：手機不支援程式動畫時就停在原圖
   const box = document.createElement('div'); box.className = 'live';
   const fill = document.createElement('div'); fill.className = 'fill';  // 影片還沒出來時先是深藍色水色
   if (a.under) fill.style.background = 'url("' + a.under + '") center / cover no-repeat';  // 有原圖（例如泳池原本的水面）就先墊原圖，影片播起來再蓋上
@@ -1826,7 +1839,18 @@ const devFit = () => {
   ['dev-phone', 'dev-tablet', 'dev-desktop'].forEach(c => cl.toggle(c, c === 'dev-' + dev));
   cl.toggle('ori-landscape', w > h); cl.toggle('ori-portrait', w <= h);
 };
-const appH = () => { devFit(); if (!stage.classList.contains('kb')) document.documentElement.style.setProperty('--appH', innerHeight + 'px'); };  // 打字模式不動舞台高度（第 45 條）
+// 看得到的高度（v3.41 客人截圖：Claude App 沒登入時上方多一條「內容由使用者產生」，網頁下面一截被擠出畫面）：
+// 用 IntersectionObserver 量這一頁實際露在螢幕上的高度，下面被切掉就把舞台縮短，按鈕和字都留在看得到的地方
+let visCut = 0;
+{ const sen = document.createElement('div'); sen.setAttribute('aria-hidden', 'true'); sen.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:100%;pointer-events:none;visibility:hidden';
+  document.body.append(sen);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { const e = es[es.length - 1]; if (!e) return;
+    const b = e.boundingClientRect, r = e.intersectionRect; let c = 0;
+    if (e.isIntersecting && r.height > 0 && Math.abs(r.top - b.top) < 2) c = Math.round(b.bottom - r.bottom);  // 上面完整看得到、只有下面被切才算
+    if (c < 8 || c > innerHeight * .25) c = 0;
+    if (Math.abs(c - visCut) > 4){ visCut = c; clearTimeout(appH.t); appH.t = setTimeout(() => { appH(); render(); }, 250); }
+  }, {threshold: Array.from({length: 51}, (_, i) => i / 50)}).observe(sen); }
+const appH = () => { devFit(); if (!stage.classList.contains('kb')) document.documentElement.style.setProperty('--appH', (innerHeight - visCut) + 'px'); };  // 打字模式不動舞台高度（第 45 條）
 appH();
 addEventListener('resize', () => {
   appH(); kbFit(); if (typeof tvDock === 'function') tvDock(); clearTimeout(rsT);
@@ -2314,14 +2338,16 @@ async function guide(){
     {title: '電視', en: 'Tap TV', hand: 'tap', at: () => elRect($('tvbtn'), 6), when: () => !tvOn(),
      body: '右上角的 TV 可以把電視叫出來。', done: tvOn},
     {title: '播放影片', en: 'Tap the screen', hand: 'tap', media: true, at: () => elRect($('tvscr'), 4, 14), delay: 1800, when: tvOn,
-     body: '點電視畫面就會播放。電視下方的連結鈕，可以換成你自己的 YouTube 影片。', done: () => TV.state === 1,
-     already: '電視已經在播了。電視下方的連結鈕，可以換成你自己的 YouTube 影片。', ok: '播起來了。'},
+     body: NO_YT ? '點電視畫面就會播放，每個房間的電視播不同的影片。' : '點電視畫面就會播放。電視下方的連結鈕，可以換成你自己的 YouTube 影片。', done: () => TV.state === 1,
+     already: NO_YT ? '電視已經在播了，換個房間會換影片。' : '電視已經在播了。電視下方的連結鈕，可以換成你自己的 YouTube 影片。', ok: '播起來了。'},
     {title: '電視聲音', en: 'Tap for sound', hand: 'tap', at: () => elRect($('tvsnd'), 6), delay: 600, when: () => tvOn() && !$('tvsnd').hidden,
      body: '電視一開始是靜音的，點這顆就有聲音。', done: () => $('tvsnd').hidden, ok: '有聲音了。'},
     {title: '收起電視', en: 'Close the TV', hand: 'tap', at: () => elRect($('tvclose'), 6), when: tvOn,
      body: '看完按電視右下的 ✕ 收起來。', done: () => !tvOn()},
-    {title: '跟 iˢ 聊天', en: 'Message iˢ', at: () => elRect($('f'), 4, 26), when: () => !share,
+    {title: '跟 iˢ 聊天', en: 'Message iˢ', at: () => elRect($('f'), 4, 26), when: () => !share && !document.documentElement.classList.contains('noai'),
      body: '在下面打字就能跟我聊天，也可以請我換房間、換衣服。'},
+    {title: '跟 iˢ 聊天', en: 'Sign in to chat', at: () => elRect($('loginhint'), 4, 26), when: () => !share && document.documentElement.classList.contains('noai'),
+     body: '想跟我聊天，點下面這顆看怎麼做：在 claude.ai 用你自己的 Claude 帳號登入，對話框就會出現。'},
     {title: '跟 iˢ 聊天', en: 'Chat with iˢ', at: () => elRect($('chatlink'), 4, 26), when: () => share,
      body: '想跟我聊天，點下面這顆，在 claude.ai 用你自己的 Claude 帳號登入就可以。'},
     {title: '忘了怎麼用？', en: 'Help', at: () => elRect($('help'), 6),
@@ -2367,7 +2393,7 @@ let needTap = false;  // 這次發現影片要點才會播，後面幾站就不�
 function tapCall(room, on){ document.querySelectorAll('#bg .live .tap').forEach(t => t.classList.toggle('call', on && !t.classList.contains('quiet'))); $('tv').classList.toggle('call', on && !liveFx(room)); }
 function warmDrop(later){ const f = warmF; warmF = null; if (f) setTimeout(() => { ytPost(f, 'stopVideo'); f.remove(); }, later || 0); }
 function warm(room){
-  warmDrop(); const a = bgFor(room); if (!a || a.variant !== 'live' || genOn(a) || a.mp4) return;
+  warmDrop(); if (NO_YT) return; const a = bgFor(room); if (!a || a.variant !== 'live' || genOn(a) || a.mp4) return;
   const f = document.createElement('iframe'); f.className = 'warm'; f.src = liveSrc(a.video);
   f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
   f.addEventListener('load', () => { ytPost(f, 'listening'); ytPost(f, 'mute'); ytPost(f, 'playVideo'); });
@@ -2828,11 +2854,15 @@ function ytParse(u){
   } catch(e) {}
   return null;
 }
+// 電視不放 YouTube（Tony 2026-12-23「所有電視超連結取消，都換成你已有的影片檔，YouTube 版本先保留給我」）：
+// 每台電視都播網站自己的影片檔，App 裡也能播、不會出現「放不出影片」；YouTube 版保留在 is-home 的 claude/archive-youtube-v3.40 分支，把這裡改成 false 就回到 YouTube 版
+const NO_YT = true;
+if (NO_YT) document.documentElement.classList.add('noyt');
 const TV = {
   vid: (() => { try { return JSON.parse(localStorage.getItem('isHome.tv') || 'null'); } catch(e) {} return null; })() || {id:'bm58H0Rqt_s'},  // 預設影片（使用者指定）
   // Tony 2026-12-22：客廳照舊播 YouTube；遊戲間播它自己的影片；其他空間都播 Panasonic（網站自己的影片檔，App 裡也能播）
-  srcs: {game: 'img/game_tv.mp4'}, pana: 'img/panasonic_tv.mp4',
-  srcFor(room){ return room === 'living' || this.userSet ? null : (this.srcs[room] || this.pana); },  // 自己貼了 YouTube 連結就照你貼的播
+  srcs: {game: 'img/game_tv.mp4', living: 'img/gym_tv.mp4'}, pana: 'img/panasonic_tv.mp4',  // 客廳原本是 YouTube，改成森林溪流影片
+  srcFor(room){ if (NO_YT) return this.srcs[room] || this.pana; return room === 'living' || this.userSet ? null : (this.srcs[room] || this.pana); },  // 自己貼了 YouTube 連結就照你貼的播
   localFor(room){ return !!this.srcFor(room); },
   show(auto){
     const scr = $('tvscr'); scr.textContent = ''; this.ccPlayed = false; this.state = -1; this.silent = false;
@@ -2877,7 +2907,7 @@ const TV = {
     tvSetMode(); paintBg(); TVUI.show(); setTimeout(liveUnmute, 600);
   },
   mode:'wall',
-  set(v){ this.vid = v; this.userSet = true; try { localStorage.setItem('isHome.tv', JSON.stringify(v)); } catch(e) {} }
+  set(v){ if (NO_YT) return; this.vid = v; this.userSet = true; try { localStorage.setItem('isHome.tv', JSON.stringify(v)); } catch(e) {} }
 };
 // 📺 是「電視浮上來」的開關（規則第 51 條）：沒開就直接浮上來；掛在牆上就飛出來變浮空；已經浮空才收起
 $('tvbtn').addEventListener('click', () => {
@@ -3030,6 +3060,7 @@ function tvFallback(){
   m.innerHTML = '<i></i><b>這裡暫時放不出影片</b><span>有些 App 不讓 YouTube 在網頁裡播。用手機瀏覽器或電腦打開這一頁就會播。</span><a target="_blank" rel="noopener">到 YouTube 看 ↗</a>';
   m.querySelector('a').href = url;
   if (v.id){ const im = new Image(); im.onload = () => { m.querySelector('i').style.backgroundImage = 'url("' + im.src + '")'; }; im.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg'; }
+  if (scr.clientHeight < 180) m.classList.add('sm'); if (scr.clientHeight < 110) m.classList.add('xs');  // 牆上小電視：字放不下就只留標題和按鈕（v3.41 客人截圖字被切掉）
   scr.append(m); tvSndUI();
 }
 // 分享版「登入 Claude 跟 iˢ 聊天」（Tony 2026-12-22 團隊內測卡關）：從 LINE、FB、IG 等 App 內建瀏覽器打開時，Google 登入會被擋、Email 登入連結會跑到別的瀏覽器，所以卡住。
@@ -3323,11 +3354,13 @@ document.querySelectorAll('#bizlink').forEach(a => a.addEventListener('click', e
 function aiRecheck(){
   if (!document.documentElement.classList.contains('noai') || !window.claude?.use || aiRecheck.busy) return;
   aiRecheck.busy = true;
-  claude.use('sample').then(s => { if (s){ sample = s; document.documentElement.classList.remove('noai'); $('loginhint').hidden = true; $('loginhint').classList.remove('open'); ctlWake(); } }).catch(() => {}).finally(() => { aiRecheck.busy = false; });
+  claude.use('sample').then(s => { if (s){ sample = s; document.documentElement.classList.remove('noai'); $('loginhint').hidden = true; lhOpen(false); ctlWake(); } }).catch(() => {}).finally(() => { aiRecheck.busy = false; });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) aiRecheck(); });
 addEventListener('focus', aiRecheck);
-$('loginhint').addEventListener('click', e => { e.stopPropagation(); const b = $('loginhint'), on = !b.classList.contains('open'); b.classList.toggle('open', on); b.setAttribute('aria-expanded', on); ctlWake(); });
+function lhOpen(on){ const b = $('loginhint'); b.classList.toggle('open', on); b.setAttribute('aria-expanded', on); document.documentElement.classList.toggle('lhopen', on); clearTimeout(lhOpen.t); if (on) lhOpen.t = setTimeout(() => lhOpen(false), 12000); }
+$('loginhint').addEventListener('click', e => { e.stopPropagation(); lhOpen(!$('loginhint').classList.contains('open')); ctlWake(); });
+document.addEventListener('pointerdown', e => { if ($('loginhint').classList.contains('open') && !e.target.closest?.('#loginhint')) lhOpen(false); }, {capture: true});
 async function boot(){
   const rt = await getJSON('runtime.json');
   const [h, a] = rt ? [rt.home, rt.assets] : await Promise.all([getJSON('home.json'), getJSON('assets.json')]);
@@ -3339,7 +3372,7 @@ async function boot(){
   try { if (parent !== window) parent.postMessage({type:'is-ready'}, '*'); } catch(e) {}
   // 指定了畫面或 Demo：照指定的演，不載入舊聊天紀錄
   const term = tp.demo === '1' ? (render(), startDemo(), true) : sceneCmd(tp);
-  if (tp.tv){ const v = ytParse(tp.tv); if (v){ TV.set(v); setTimeout(() => TV.open(), 600); } }
+  if (tp.tv && !NO_YT){ const v = ytParse(tp.tv); if (v){ TV.set(v); setTimeout(() => TV.open(), 600); } }
   if (!term){  // 開場（Panasonic 那一頁）固定是玄關揮手的 C02 商務西裝 iˢ（Tony 2026-12-22：之前每次出現的人不一定）
     const g0 = assets.characters.find(c => c.room === 'entrance' && c.pose === 'wave' && c.outfit === 'c02');
     if (g0){ bgRoom = null; scene = {room: g0.room, camera: g0.camera, pose: g0.pose, outfit: g0.outfit}; }
@@ -3360,7 +3393,7 @@ window.isLayoutAudit = () => {
   const vis = el => { if (!el || el.hidden) return null; for (let e = el; e && e !== document.body; e = e.parentElement){ const c = getComputedStyle(e); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return null; } const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 ? r : null; };
   const gate = vis($('gate')); if (gate && gate.width >= sr.width - 2) return {gate: true, overlaps: [], outside: []};
   const coach = vis(document.querySelector('#coach'));
-  ['title', 'roomName', 'tvbtn', 'help', 'demo', 'snd', 'livesnd', 'scene', 'nextstop', 'f', 'zoomtab', 'navbar', 'demolook', 'chatlink', 'loginhint', 'say'].forEach(id => { const r = vis($(id)); if (r) box[id] = r; });
+  ['title', 'roomName', 'tvbtn', 'help', 'demo', 'snd', 'livesnd', 'scene', 'nextstop', 'f', 'zoomtab', 'navbar', 'demolook', 'chatlink', 'loginhint', 'pwrs', 'say'].forEach(id => { const r = vis($(id)); if (r) box[id] = r; });  // v3.41 加 pwrs：登入提示不可壓到 POWERED BY
   if (document.documentElement.classList.contains('tvon') && !document.documentElement.classList.contains('tvwall')){ const r = vis($('tv')); if (r) box.tv = r; }
   try { const st = window.isState && window.isState(); if (st && st.img && st.face){ const ir = st.img.getBoundingClientRect(), f = st.face; box.face = {left: ir.left + f[0] * ir.width, top: ir.top + f[1] * ir.height, right: ir.left + f[2] * ir.width, bottom: ir.top + f[3] * ir.height}; } } catch(e) {}
   if (coach){ const t = vis(document.querySelector('#coach .tip')), sp = vis(document.querySelector('#coach .spot')); if (t) box.coachtip = t; if (sp) box.spot = sp; }
@@ -3370,7 +3403,7 @@ window.isLayoutAudit = () => {
   const overlaps = [], outside = [];
   for (let i = 0; i < ks.length; i++){
     const a = box[ks[i]];
-    if (ks[i] !== 'face' && ks[i] !== 'zoomtab' && (a.left < sr.left - 1 || a.right > sr.right + 1 || a.top < sr.top - 1 || a.bottom > sr.bottom + 1)) outside.push(ks[i]);
+    if (ks[i] !== 'face' && (a.left < sr.left - 1 || a.right > sr.right + 1 || a.top < sr.top - 1 || a.bottom > sr.bottom + 1)) outside.push(ks[i]);
     for (let j = i + 1; j < ks.length; j++){
       const p = ks[i] + '|' + ks[j], q = ks[j] + '|' + ks[i];
       if (OK.has(p) || OK.has(q) || ks[i] === 'spot' || ks[j] === 'spot') continue;
@@ -3378,6 +3411,7 @@ window.isLayoutAudit = () => {
       if (ov(a, box[ks[j]])) overlaps.push(p);
     }
   }
+  const fb = document.querySelector('#tv.on .tvfb'); if (fb && fb.scrollHeight > fb.clientHeight + 2) outside.push('tvfb');  // v3.41：電視說明畫面的字被切掉也算
   return {gate: false, size: [Math.round(sr.width), Math.round(sr.height)], overlaps, outside, box: Object.fromEntries(ks.map(k => [k, [box[k].left, box[k].top, box[k].right, box[k].bottom].map(Math.round)]))};
 };
 { let n = 0, t0 = 0; document.querySelector('#helpbox .ver')?.addEventListener('click', () => { const now = Date.now(); n = now - t0 < 600 ? n + 1 : 1; t0 = now;
