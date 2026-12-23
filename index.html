@@ -155,6 +155,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--me);outline-off
 .flip #demo{right:auto;left:12px}
 /* 電燈開關（Tony 2026-12-21）：一直在右下角；按一下開燈＝開始特效導覽、影片和聲音一起開；導覽中再按一下關燈＝全部停 */
 .share #demo{bottom:calc(env(safe-area-inset-bottom) + 16px)}
+@keyframes demonudge{0%,100%{box-shadow:none}35%{box-shadow:0 0 0 3px rgba(255,214,110,.85),0 0 18px rgba(255,214,110,.8)}}
+html #demo.nudge{animation:demonudge 1.2s ease}
 #demo.on{background:linear-gradient(180deg,#fff6d6,#ffd772);box-shadow:0 0 14px rgba(255,214,110,.75),0 0 0 1px rgba(140,110,40,.5)}
 #snd{display:none;position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 84px);z-index:6;font:500 12px "Noto Sans TC",sans-serif;height:28px;min-width:0;padding:0 12px;white-space:nowrap;color:#0a0a0a}
 .flip #snd{right:auto;left:12px}
@@ -936,7 +938,7 @@ html.tvon #demo.chip,html.tvon #livesnd{visibility:hidden!important}
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
       <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-      <div class="ver">iˢ Home v3.38</div>
+      <div class="ver">iˢ Home v3.39</div>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -2371,6 +2373,11 @@ function demoUI(on){
   const b = $('demo'); b.classList.toggle('on', on); document.documentElement.classList.toggle('demoing', on);
   b.querySelector('em').textContent = on ? 'ON' : 'OFF'; b.setAttribute('aria-label', on ? '關閉 DEMO，自己逛' : '開啟 DEMO 導覽'); b.setAttribute('aria-pressed', String(on));
 }
+// DEMO 中做了導覽不需要的手勢：不關 DEMO，人物閃一下，DEMO 按鈕亮一下提醒「要自己逛就按這裡關掉」
+function demoHold(){
+  const fg = $('fig'); fg.classList.remove('pulse'); void fg.offsetWidth; fg.classList.add('pulse');
+  const b = $('demo'); b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); clearTimeout(b.nt); b.nt = setTimeout(() => b.classList.remove('nudge'), 1300);
+}
 let demoNext = false;
 let demoGen = 0;  // 每次開始或停止就換一代，舊的導覽流程發現代數不同就自己結束（避免停了又開時兩條流程一起跑）
 function stopDemo(say){
@@ -2460,9 +2467,20 @@ function startDemo(full, here, dir){
     if (!nx2){ demoAt = null; stopDemo(false); return; }
     if (!full && warmF) await waitFor(() => !alive() || warmF?.dataset.ok, 4000);  // 下一站影片暖好再換
     if (!alive()) return;
-    demoTimer = 1; next();
+    demoTimer = 1; run();
   };
-  next();
+  // 某一站出錯（例如影片或圖片載入失敗）時不卡住、也不關 DEMO：亮出「下一步」讓導覽照順序接下去
+  const run = () => next().catch(async e => {
+    console.warn('DEMO step error', e); if (!alive()) return;
+    try { coachOff(); } catch(_) {}
+    $('bgdim').classList.remove('on'); const ns = $('nextstop'), nx2 = steps[i];
+    if (!nx2){ demoAt = null; stopDemo(false); return; }
+    ns.querySelector('span').textContent = '下一步：' + (home.rooms.find(r => r.id === nx2.scene.room)?.name || '');
+    ns.querySelector('svg').style.display = ''; demoNext = false; ns.hidden = false; demoBtnFit();
+    await waitFor(() => !alive() || demoNext, 3600000); ns.hidden = true; if (!alive()) return;
+    demoTimer = 1; run();
+  });
+  run();
   return true;
 }
 $('demo').addEventListener('click', () => { if (G.on){ guideEv('lights'); } if (demoTimer) stopDemo(true); else { SND.unlock(); SND.on1(); tvTouched = true; startDemo(false, true); } });
@@ -2603,7 +2621,9 @@ function liveSndUI(){
 $('livesnd').addEventListener('click', e => { e.stopPropagation(); tvTouched = true; liveQuiet = false; liveUnmute(); setTimeout(liveSndUI, 1200); });  // 電燈開關：這一下同時解鎖影片聲音和導覽音效
 $('snd').addEventListener('click', () => SND.toggle());
 // 關掉或離開網頁時：盡量播結束的登登登登（瀏覽器關分頁時常會直接切斷聲音，不保證聽得到）
-addEventListener('pagehide', () => { if (demoTimer) stopDemo(false); });
+let demoResume = null;  // 離開這頁（例如去 YouTube、切到別的 App 又被收起來）時記住導覽走到哪，回來從同一站接著走
+addEventListener('pagehide', () => { if (demoTimer){ demoResume = demoAt ? {...demoAt} : {full: demoFull, i: 0}; stopDemo(false); } });
+addEventListener('pageshow', e => { if (!e.persisted || !demoResume || demoTimer || G.on) return; const r = demoResume; demoResume = null; demoAt = r; startDemo(r.full, true); });
 // 隱藏入口：點左上角「iˢ Home」就開始 Demo，導覽中再點一次停止
 $('title').addEventListener('click', () => {
   if (busy || stage.classList.contains('kb')) return;
@@ -2618,6 +2638,7 @@ function swipeTo(onFig, dir){
     const ids = swipeRooms(), k = Math.max(0, ids.indexOf(bgRoom || scene.room));
     startDemo(demoFull, demoPickRoom(ids[(k + dir + ids.length) % ids.length], dir), dir); return;
   }
+  if (demoTimer){ demoHold(); return; }  // DEMO 中下方左右滑（換造型）：不關 DEMO，導覽照原本順序走（Tony 2026-12-23「忽然切換手動」）
   stopDemo(false); sayText = ''; sayGen++; $('say').classList.remove('on');
   if (onFig){
     // 同一個房間的姿勢先輪完，再照 home.order 換到下一個房間（規則第 69 條）
@@ -2647,6 +2668,7 @@ function roomDefault(room){
   return list.find(c => c.outfit === main) || list[0];
 }
 function nextLook(){
+  if (demoTimer) return false;  // DEMO 中點兩下人物：不換造型、不關 DEMO（只閃一下）
   const room = bgRoom || scene.room, a = roomDefault(room); if (!a) return false;
   const n = assets.characters.filter(c => c.room === room && c.pose !== 'watch').length;
   if (!bgRoom && (n < 2 || (scene.pose === a.pose && scene.outfit === a.outfit))) return false;
@@ -2671,7 +2693,9 @@ function nextAnimated(){
 // 上下滑＝同一個房間換鏡頭（Tony 2026-12-21）：往上滑拉近（全景→中景→近景），往下滑拉遠，到底就停。
 // 這張圖支援下一個鏡頭就只換鏡頭；不支援就換同房間、同服裝（再不行同房間任何一張）有那個鏡頭的圖
 function camStep(dir){
-  guideEv('cam'); bgCam = null;
+  guideEv('cam');
+  if (demoTimer){ demoHold(); return; }  // DEMO 中上下滑：不換鏡頭、不關 DEMO（手機上想捲動很容易誤觸）；要拉近用兩指
+  bgCam = null;
   const CAMS = ['wide', 'mid', 'close'], covers = c => c.covers || [c.camera];
   const list = assets.characters.filter(c => c.room === scene.room && c.pose !== 'watch');
   const curC = list.find(c => c.pose === scene.pose && c.outfit === scene.outfit);
