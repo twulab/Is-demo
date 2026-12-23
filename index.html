@@ -878,6 +878,10 @@ html #tv.tvsnap ~ #tvwb,html #tv.tvcut ~ #tvwb{transition:none!important}
 html #nextstop,html #nextstop.chip,html #nextstop.underSay{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(227,38,41,.14))!important;background-size:auto!important;border:1px solid rgba(255,150,150,.5)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.22)!important;backdrop-filter:blur(10px) saturate(1.2)!important;-webkit-backdrop-filter:blur(10px) saturate(1.2)!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.55)!important}
 html #say.narrow::after{display:none!important}
+/* 下一步金色呼吸光圈（Tony 2026-12-23「加一點慢慢閃爍，方便看得到」）：只動光圈的透明度，按鈕本身不動、不擋字 */
+html #nextstop::before{content:'';position:absolute;inset:-3px;border-radius:999px;pointer-events:none;border:1.5px solid rgba(255,214,110,.95);box-shadow:0 0 14px rgba(255,200,90,.75),inset 0 0 10px rgba(255,214,110,.35);opacity:.2;animation:nsbeacon 2.4s ease-in-out infinite}
+@keyframes nsbeacon{0%,100%{opacity:.2}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){html #nextstop::before{animation:none;opacity:.8}}
 /* 浮空電視蓋住標題列時，DEMO 也一起藏（v3.36 實測：標題列藏了只剩 DEMO 孤單一顆）；收起電視就回來 */
 html.tvon #demo.chip,html.tvon #livesnd{visibility:hidden!important}
 </style>
@@ -938,7 +942,7 @@ html.tvon #demo.chip,html.tvon #livesnd{visibility:hidden!important}
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
       <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-      <div class="ver">iˢ Home v3.39</div>
+      <div class="ver">iˢ Home v3.40</div>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -2531,9 +2535,12 @@ function demoBtnFit(){
 }
 $('demolook').addEventListener('click', e => { e.stopPropagation(); demoLook(); });
 // 下一站放在 iˢ 對話框正下方（Tony 2026-12-23）：對話框字打完才出現；放不下就放對話框上面；不蓋輸入框
+const NS_FIXED = true;
 function nsPlace(){
   const ns = $('nextstop'), say = $('say');
   if (ns.hidden || !say.classList.contains('on') || !say.offsetWidth){ if (ns.classList.contains('underSay')){ ns.classList.remove('underSay'); ['left','top','width'].forEach(k => ns.style[k] = ''); } return; }
+  // v3.40（Tony 2026-12-23「下一步會跳動，不一定在對話框當下」）：下一步固定在畫面下方同一個位置（每個裝置、直橫都一樣），不再跟著泡泡上下跳；用金色慢慢閃的光圈讓人一眼找到
+  if (NS_FIXED){ if (ns.classList.contains('underSay')){ ns.classList.remove('underSay'); ['left','top','width'].forEach(k => ns.style[k] = ''); } return; }
   const sr = stage.getBoundingClientRect(), r = say.getBoundingClientRect(), H = sr.height;
   const fe = document.documentElement.classList.contains('share') ? $('chatlink') : $('f');
   let lim = H - 10; if (fe && fe.offsetHeight){ const fr = fe.getBoundingClientRect(); if (fr.top - sr.top > H * .4) lim = Math.min(lim, fr.top - sr.top - 10); }
