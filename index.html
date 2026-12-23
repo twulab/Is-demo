@@ -875,6 +875,7 @@ html #tv.tvsnap ~ #tvwb,html #tv.tvcut ~ #tvwb{transition:none!important}
 /* 下一步按鈕更透明（Tony 2026-12-23「下一個改下一步，按鈕再透明一點」）：淡紅玻璃，背景看得到 */
 html #nextstop,html #nextstop.chip,html #nextstop.underSay{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(227,38,41,.14))!important;background-size:auto!important;border:1px solid rgba(255,150,150,.5)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.22)!important;backdrop-filter:blur(10px) saturate(1.2)!important;-webkit-backdrop-filter:blur(10px) saturate(1.2)!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.55)!important}
+html #say.narrow::after{display:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#181210">
@@ -933,7 +934,7 @@ html #nextstop,html #nextstop.chip,html #nextstop.underSay{background:linear-gra
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
       <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-      <div class="ver">iˢ Home v3.35</div>
+      <div class="ver">iˢ Home v3.36</div>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -2520,12 +2521,13 @@ function nsPlace(){
   // 不蓋臉（v3.34 排版檢查：泡泡在頭上方時，下一步按鈕剛好壓在臉上）：依序試泡泡下方、泡泡上方、臉的下方，都不行就回到原本的固定位置
   let F = null; try { if (cur && cur.img && cur.face){ const ir = cur.img.getBoundingClientRect(), f = cur.face, fw = (f[2] - f[0]) * ir.width, fh = (f[3] - f[1]) * ir.height;
     F = {l: ir.left - sr.left + f[0] * ir.width - fw * .22, r: ir.left - sr.left + f[2] * ir.width + fw * .22, t: ir.top - sr.top + f[1] * ir.height - fh * .25, b: ir.top - sr.top + f[3] * ir.height + fh * .15}; } } catch(e) {}
-  const hitF = t => F && l < F.r && l + w > F.l && t < F.b && t + h > F.t, ok = t => t >= 10 && t + h <= lim && !hitF(t);
+  let T = null; try { if ($('tv').classList.contains('on')){ const b = tvBox(); if (b.w > 4) T = {l: b.l, r: b.l + b.w, t: b.t, b: b.t + b.h}; } } catch(e) {}
+  const hit = (B, t) => B && l < B.r && l + w > B.l && t < B.b && t + h > B.t, hitF = t => hit(F, t), ok = t => t >= 10 && t + h <= lim && !hitF(t) && !hit(T, t);  // 也不蓋電視
   const t = [r.bottom - sr.top + 12, r.top - sr.top - h - 12, F ? F.b + 10 : -1].find(ok);
   if (t === undefined){ ns.classList.remove('underSay'); ['left','top','width'].forEach(k => ns.style[k] = ''); return; }
   ns.classList.add('underSay'); ns.style.left = l.toFixed(1) + 'px'; ns.style.top = t.toFixed(1) + 'px'; ns.style.width = w.toFixed(0) + 'px';
 }
-{ const _ps = placeSay; placeSay = function(...a){ const r = _ps.apply(this, a); requestAnimationFrame(nsPlace); return r; }; }
+{ const _ps = placeSay; placeSay = function(...a){ const r = _ps.apply(this, a); requestAnimationFrame(() => { const sy = $('say'); if (sy.offsetWidth) sy.classList.toggle('narrow', sy.offsetWidth < 230); nsPlace(); }); return r; }; }  // 窄泡泡不放浮水印（v3.35 實測 992×600 浮水印擠到名牌）
 new MutationObserver(() => requestAnimationFrame(nsPlace)).observe($('nextstop'), {attributes: true, attributeFilter: ['hidden']});
 addEventListener('resize', () => requestAnimationFrame(nsPlace));
 // DEMO 的寬度給 Sound 排在它左邊用
@@ -2943,7 +2945,8 @@ function tvSetMode(){
 }
 // 牆上電視換房間不做動作（Tony 2026-12-23 遊戲間電視從上面滑進來、離開時縮上去；RULES 第 71 條）：
 // 進牆＝在牆上原地淡入，離開＝直接消失；只有使用者自己按的飛出／回牆（tvFly）和拖曳才有移動動畫
-function tvSnap(kind){ const tv = $('tv'); tv.classList.remove('tvsnap', 'tvcut'); tv.classList.add(kind); void tv.offsetWidth; clearTimeout(tvSnap.t); tvSnap.t = setTimeout(() => tv.classList.remove('tvsnap', 'tvcut'), 450); }
+function tvSnap(kind, ms){ const tv = $('tv'); tv.classList.remove('tvsnap', 'tvcut'); tv.classList.add(kind); void tv.offsetWidth; clearTimeout(tvSnap.t); tvSnap.t = setTimeout(() => tv.classList.remove('tvsnap', 'tvcut'), ms || 450); }
+addEventListener('resize', () => { if (document.documentElement.classList.contains('tvwall')) tvSnap('tvsnap', 1600); });  // 轉向／改視窗大小：牆上電視直接對到新位置，不從舊位置滑過去（v3.35 實測）
 function tvMaskOff(tv){ ['maskImage','webkitMaskImage','maskSize','webkitMaskSize','maskPosition','webkitMaskPosition','maskRepeat','webkitMaskRepeat'].forEach(k => tv.style[k] = ''); }
 // 把電視對齊到背景圖上的黑螢幕：照 object-fit:cover 和鏡頭縮放（#bg 的 transform）算位置
 function tvWallFit(){
