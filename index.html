@@ -956,7 +956,7 @@ html.tvon #demo.chip,html.tvon #livesnd{visibility:hidden!important}
   <div id="chat"><div id="more">↑ Scroll for more</div><div id="log" aria-live="polite"></div></div>
   <a id="chatlink" class="ctl" href="https://claude.ai/artifact/G5uKh31qeMrRik8YAjGCDF" target="_blank" rel="noopener"><b>到 Claude 跟 i<sup>s</sup> 聊天<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><span><i>會另外打開 Claude 的頁面</i><i>登入後在那一頁跟 iˢ 聊天，這頁不會變</i></span></a>
   <div id="clsheet" role="dialog" aria-label="到 Claude 跟 iˢ 聊天"><div class="card"><div class="hh">到 Claude 跟 i<sup>s</sup> 聊天</div><ol><li>按「打開 Claude」。手機有裝 Claude App 會跳到 App，沒裝就用瀏覽器開 claude.ai。</li><li>沒登入的話先登入 Claude（沒有帳號可以免費註冊）。</li><li>第一次會問你同不同意讓這一頁用你的 Claude，按同意，下面就會出現對話框。</li></ol><p class="nb">如果一按就跳回這一頁、沒看到登入畫面：按「複製連結」，貼到 Safari 或 Chrome 打開。</p><div class="hb"><button type="button" class="g" id="clcopy">複製連結</button><a class="p" id="clgo" target="_blank" rel="noopener">打開 Claude ↗</a></div><button type="button" class="x" id="clclose" aria-label="關閉">✕</button></div></div>
-  <button id="loginhint" class="ctl" type="button" hidden aria-expanded="false"><b>登入 Claude 就能跟 i<sup>s</sup> 聊天</b><span>用你自己的 Claude 帳號在 claude.ai 打開這一頁，下面就會出現對話框。第一次會先問你同不同意，聊天用的是你自己帳號的額度。登入後回到這一頁，這顆還在的話，重新整理一次或重新打開這一頁。</span></button>
+  <button id="loginhint" class="ctl" type="button" hidden aria-expanded="false"><b>登入 Claude 就能跟 i<sup>s</sup> 聊天</b><span>用你自己的 Claude 帳號在 claude.ai 打開這一頁，下面就會出現對話框。第一次會先問你同不同意，聊天用的是你自己帳號的額度。登入後回到這一頁，這顆還在的話，重新整理一次或重新打開這一頁；頁面重開時按開關，會從剛剛的房間接著看。</span></button>
   <form id="f" autocomplete="off">
     <input id="msg" placeholder="Message iˢ…" aria-label="訊息">
     <button id="send" aria-label="傳送">Send</button>
@@ -2493,15 +2493,24 @@ function gateShow(){
   let seen = false; try { seen = localStorage.getItem('isHome.help') === '1'; localStorage.setItem('isHome.help', '1'); } catch(e) {}
   $('gatehow').hidden = true;
   const first = localStorage.getItem('isHome.tut') !== 'done';
+  const rs = resumeGet(), rn = rs && home.rooms.find(r => r.id === rs.room)?.name;
+  if (rn){ $('gate').querySelector('.t2').textContent = '點一下開燈，從剛剛的' + rn + '接著看'; } else
   $('gate').querySelector('.t2').innerHTML = first ? '第一次來？開燈後<br><b class="ism">i<sup>s</sup></b> 一步一步帶你玩，隨時可以跳過。' : '點一下開燈<br><b class="ism">i<sup>s</sup></b> 帶你看家裡會動的地方<br>影片和聲音一起開';  // 固定文字，不含外來內容
   $('gate').classList.remove('off'); $('gate').classList.add('ready'); $('gate').setAttribute('aria-hidden', 'false');
 }
+// 回到剛剛的畫面（Tony 2026-12-23「客人點開之後 Claude 能用客人的，再轉回原本畫面嗎」）：客人去登入 Claude 時頁面常會整頁重開；
+// 離開前記住在哪個房間、導覽走到哪一站，30 分鐘內回來，開燈就從那裡接著走，不從玄關重來。只記房間和站，不記聊天內容
+function resumeSave(){ try { if ($('gate').classList.contains('off')) localStorage.setItem('isHome.resume', JSON.stringify({room: bgRoom || scene.room, at: demoAt, t: Date.now()})); } catch(_) {} }
+function resumeGet(){ try { const r = JSON.parse(localStorage.getItem('isHome.resume') || 'null'); if (r && r.room && Date.now() - r.t < 30 * 60000 && assets.backgrounds.some(b => b.room === r.room)) return r; } catch(_) {} return null; }
+addEventListener('pagehide', resumeSave); document.addEventListener('visibilitychange', () => { if (document.hidden) resumeSave(); });
 function gateOff(){ $('gate').classList.add('off'); $('gate').setAttribute('aria-hidden', 'true'); setTimeout(flushLog, 50); }
 $('gatesw').addEventListener('click', () => {
   // 這一下就是瀏覽器要的「使用者觸碰」：影片聲音和導覽音效一起解鎖，不用再去點 YouTube 的播放鍵
   $('gatesw').classList.add('flip'); navigator.vibrate?.(10); SND.unlock(); SND.on1(); tvTouched = true; liveQuiet = false;
   $('gate').classList.add('lit'); setTimeout(() => { gateOff(); $('gate').classList.remove('lit'); $('gatesw').classList.remove('flip'); }, 1800);
-  if (localStorage.getItem('isHome.tut') !== 'done') setTimeout(guide, 900); else startDemo();  // 第一次來先走新手引導，之後按開關就直接導覽
+  const rs = resumeGet(); try { localStorage.removeItem('isHome.resume'); } catch(_) {}
+  if (rs){ demoAt = rs.at; startDemo(rs.at ? rs.at.full : false, rs.room); }  // 剛剛才離開（例如去登入 Claude 再回來）：從剛剛那一站接著看
+  else if (localStorage.getItem('isHome.tut') !== 'done') setTimeout(guide, 900); else startDemo();  // 第一次來先走新手引導，之後按開關就直接導覽
 });
 $('gateskip').addEventListener('click', () => { gateOff(); tvTouched = true; liveQuiet = false; liveUnmute(); });
 $('help').addEventListener('click', e => { e.stopPropagation(); $('helpbox').classList.add('on'); });
