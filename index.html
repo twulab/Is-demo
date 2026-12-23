@@ -49,7 +49,7 @@ body{margin:0;background:#120d0b;color:var(--ink);font:16px/1.55 "Noto Sans TC",
 /* 分享版（公開網址，沒有 AI）：不放對話輸入框（Tony 2026-12-21）；在 claude.ai 打開的演示版照常可以對話 */
 .share #f,.share #chat{display:none!important}  /* 分享版沒有對話：輸入框和對話紀錄都不放，iˢ 的話只在頭旁泡泡 */
 /* 第一次來的人也會用（Tony 2026-12-21）：開場整頁暗著，中間一個大電燈開關；? 隨時看使用說明；影片沒聲音時給明確提示 */
-#gate{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:rgba(6,4,3,.86);color:#f3e6da;text-align:center;transition:opacity .6s ease}
+#gate{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#000;color:#f3e6da;text-align:center;transition:opacity .6s ease}
 #gate.off{opacity:0;pointer-events:none}
 /* 壁掛電燈開關：用 Tony 給的開關照片（公司代理的品牌，Tony 2026-12-21 確認可以用）。按下去翹板變暗一點、指示燈亮，再整頁慢慢亮 */
 #gate .sw{position:relative;width:110px;height:182px;min-width:0;padding:0;border:none;border-radius:4px;cursor:pointer;background:url(img/ui_switch.webp) center/100% 100% no-repeat;
@@ -184,7 +184,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--me);outline-off
 #bg .live.err iframe{visibility:hidden}
 /* 影片真的開始播（YouTube 回報 playerState 1）才淡入；之前先露出底圖（例如泳池原本的水面），不會出現黑塊或播放器畫面 */
 #bg .live iframe,#bg .live video.vid{opacity:0;transition:opacity .8s}
-#bg .live.playing video.vid{opacity:1}
+#bg .live video.vid.on{opacity:1}
+#bg .live .vwrap{position:absolute;inset:0;pointer-events:none}
 #bg .live video.vid{pointer-events:none}  /* 影片檔不吃手指：點魚缸、滑動、長按都交給畫面，點一下會叫它播 */
 #bg .live.playing iframe{opacity:1;pointer-events:none}  /* 影片播起來後不吃手指，左右滑、上下滑、長按都交給畫面（Tony 2026-12-21：泳池下方很難滑） */
 #tv .scr .tvfb{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;color:#f3e6da;background:#0b0807;overflow:hidden}
@@ -233,6 +234,7 @@ header{transition:opacity .3s}
 #tv .body{position:relative;padding:7px 7px 28px;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.06) 45%,rgba(255,255,255,.14));backdrop-filter:blur(3px) saturate(1.2);-webkit-backdrop-filter:blur(3px) saturate(1.2);box-shadow:0 0 0 1px rgba(235,238,244,.55),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.18),0 18px 40px rgba(0,0,0,.35)}  /* 規則第 67 條：外框約 80% 透明，看得清楚後面 */
 #tv .scr{position:relative;aspect-ratio:16/9;background:rgba(5,5,8,.55);border-radius:4px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 #tv .scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#tv .scr video.tvv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000;pointer-events:none}
 /* 電視還是靜音時的提示：點一下（或點畫面任何地方）就開聲音（規則第 52 條） */
 #tvsnd{position:absolute;left:14px;top:14px;z-index:3;padding:5px 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(10,8,8,.62);color:#fff;font:600 12px/1.2 'Noto Sans TC',sans-serif;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
 .tvwall #tvsnd{left:8px;top:8px}
@@ -363,7 +365,7 @@ header .room{font:500 12.5px/1.6 "Noto Sans TC",sans-serif;letter-spacing:.05em;
 #helpbox .hb .p svg{width:16px;height:16px}
 #gate .t1{font:600 18px/1.4 "Noto Sans TC",sans-serif;letter-spacing:.08em;color:#f6e6c4}
 #gate .t2{font:13.5px/1.6 "Noto Sans TC",sans-serif;color:#d2c4b6;max-width:300px}
-#gate .skip{margin-top:4px;height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);text-decoration:none;color:#d8cbbd;font:500 13px "Noto Sans TC",sans-serif;letter-spacing:.05em;background:rgba(255,255,255,.04)}
+#gate .skip{display:none!important;margin-top:4px;height:34px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);text-decoration:none;color:#d8cbbd;font:500 13px "Noto Sans TC",sans-serif;letter-spacing:.05em;background:rgba(255,255,255,.04)}
 /* 導覽每一站不自動換（Tony 2026-12-21「別強制切換，點開該點的，要問下一步才換地方」）：這一站看完，按「下一站」才走 */
 #nextstop{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:8;transform:translateX(-50%);height:40px;padding:0 20px 0 22px;font:600 14px/1 "Noto Sans TC",sans-serif;letter-spacing:.06em;color:#2a1c08;background:linear-gradient(180deg,#f8e8c0,#dbb86f);border:1px solid rgba(255,240,200,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(240,206,130,.5);animation:nsglow 2.4s ease-in-out infinite}
 #nextstop[hidden]{display:none}
@@ -464,6 +466,8 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #zoomctl{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 112px);z-index:8;display:flex;flex-direction:column;align-items:center;gap:10px}
 .share #zoomctl{bottom:calc(env(safe-area-inset-bottom) + 62px)}
 .kb #zoomctl,.term #zoomctl,.tvon #zoomctl{display:none}
+/* 人物＋－和背景滑桿平時收到右邊，只留一個淡淡的小標籤，點了才展開；點別處或幾秒沒碰就收回去（Tony 2026-12-23） */
+#zoomtab{display:none}
 #zoomctl .zg{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 5px;border-radius:999px;background:linear-gradient(180deg,rgba(40,32,27,.55),rgba(14,10,8,.55));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #zoomctl span{font:500 10.5px/1 "Noto Sans TC",sans-serif;color:#e9ddd0;letter-spacing:.04em}
 #zoomctl em{font:normal 500 9.5px/1 "Noto Sans TC",sans-serif;color:#bfb2a6;white-space:nowrap}
@@ -572,7 +576,8 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #chatlink b{display:inline-flex;align-items:center;gap:6px;font:600 14.5px/1.3 "Noto Sans TC",sans-serif;letter-spacing:.05em}
 #chatlink b sup{color:#E32629;font-size:.62em}
 #chatlink b svg{width:15px;height:15px;opacity:.85}
-#chatlink span{font:400 11.5px/1.45 "Noto Sans TC",sans-serif;color:#d9ccbf}
+#chatlink span{display:flex;flex-direction:column;align-items:center;gap:1px;font:400 clamp(11.5px,3.5vw,13.5px)/1.4 "Noto Sans TC",sans-serif;color:#e3d7cb;letter-spacing:.02em}
+#chatlink span i{font-style:normal;white-space:nowrap}  /* 說明字固定排成兩行，字可以大一點（Tony 2026-12-23） */
 .share.tvon #chatlink,.share.term #chatlink,.share.kb #chatlink{display:none}
 /* 有了聊天入口，分享版的按鈕排回跟 claude.ai 版一樣的高度（入口佔原本對話框那一排） */
 .share #navbar,.share #demo,.share #nextstop{bottom:calc(env(safe-area-inset-bottom) + 34px + var(--clh,44px))}  /* 分享版直式：下一站、DEMO 永遠在聊天卡上方，卡片字多變高也不疊（Tony 2026-12-22 截圖） */
@@ -668,7 +673,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 #bizlink em{font:normal 400 11.5px/1.4 "Noto Sans TC",sans-serif;color:#c9bcae}
 #bizlink svg{flex:0 0 auto;width:18px;height:18px;color:#e6cd94}
 #bizlink:active{filter:brightness(1.15)}
-.share #bizlink{display:none}
+#bizlink{display:none!important}  /* Tony 2026-12-23：完整版也給客人用，商業與補助路線（只有 Tony 打得開）藏起來 */
 /* iPad 和直向平板（Tony 2026-12-22「iPad 直向橫向會出現 bug」）：舞台用滿整個寬度，不再只佔中間一條；高度跟著可見高度，底部按鈕不被切掉 */
 #stage{height:var(--appH,100dvh)}
 @media (orientation: portrait) and (min-width: 600px){
@@ -717,6 +722,159 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
 /* 要點影片的引導中（新手引導、DEMO 都是）：露出 YouTube 自己的播放畫面，手指直接點在影片上（Tony 2026-12-22 iPad App：點發光圈圈不播）；我們的「Tap to play」字先收起來 */
 .coaching #bg .live:not(.playing):not(.err) iframe{opacity:1}
 .coaching #bg .live:not(.playing) .tap{opacity:0}
+
+#zoomctl.tuck .zg{display:none!important}
+#zoomctl.tuck #zoomtab{display:flex!important;align-items:center;justify-content:center;width:30px!important;height:52px!important;min-width:0;padding:0;margin-right:-10px;border-radius:14px 0 0 14px!important;border:1px solid rgba(255,255,255,.22)!important;border-right:0!important;background:rgba(20,15,12,.42)!important;box-shadow:none!important;color:#efe4d8;opacity:.55;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#zoomctl.tuck #zoomtab svg{width:17px;height:17px}
+#zoomctl.tuck #zoomtab:active{opacity:1}
+#zoomctl.tuck.idle{opacity:1}
+#stage.flip #zoomctl.tuck #zoomtab{margin-right:0;margin-left:-10px;border-radius:0 14px 14px 0!important;border-right:1px solid rgba(255,255,255,.22)!important;border-left:0!important}
+.coaching #zoomctl.tuck .zg{display:flex!important}
+.coaching #zoomctl.tuck #zoomtab{display:none!important}
+#gate:not(.off):not(.lit){background:#000}  /* 開場全黑，只有開關（Tony 2026-12-23） */
+#gate:not(.ready) > *{visibility:hidden}  /* 資料還沒載好：先全黑，不露出房間也不能按 */
+/* 開場排版（Tony 2026-12-23「開關的中英文說明保留，排版要精美」）：全黑底、開關後面一圈暖光、贊助在上、英文細長字距、細金線、中文說明 */
+#gate{gap:0}
+#gate::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(38% 24% at 50% 47%,rgba(255,204,128,.13),rgba(255,204,128,.04) 55%,transparent 75%);transition:opacity .6s}
+#gate.lit::before{opacity:0}
+#gate > *{position:relative}
+#gate .credit{margin:0 0 30px;opacity:.9}
+#gate .credit span{color:#8f8378;letter-spacing:.28em}
+#gate .sw{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 22px 60px rgba(0,0,0,.9),0 0 90px rgba(255,210,140,.14)}
+#gate .t1{margin-top:34px;font:500 13px/1.5 "Noto Sans TC",system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#e8cf9c;text-shadow:none}
+#gate .t1::after{content:"";display:block;width:40px;height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,rgba(232,207,156,.75),transparent)}
+#gate .t2{margin-top:16px;font:400 14px/1.95 "Noto Sans TC",sans-serif;letter-spacing:.14em;color:#d8cabd;text-shadow:none;max-width:320px}
+#gate .t2 .ism{font-size:19px;margin:0 6px 0 0;vertical-align:-1px}
+@media (orientation: landscape) and (max-height: 520px){
+  #gate .sw{width:78px;height:129px}
+  #gate .credit{margin-bottom:14px}
+  #gate .t1{margin-top:16px}
+  #gate .t1::after{margin-top:10px}
+  #gate .t2{margin-top:8px;line-height:1.7}
+}
+/* Panasonic CIS／VI（Tony 2026-12-23）：黑底用白色字標，留出字母 P 高度的淨空；主色 Panasonic Blue #0041C0（PMS 293C）只當點綴：開關後的光、細線 */
+#gate::before{background:radial-gradient(36% 22% at 50% 52%,rgba(0,65,192,.30),rgba(0,65,192,.08) 55%,transparent 78%)}
+#gate .credit{flex-direction:column;align-items:center;gap:0;margin:0 0 34px;opacity:1}
+#gate .credit span{font:500 9.5px/1 system-ui,-apple-system,sans-serif;letter-spacing:.34em;color:#7d8696;margin-bottom:14px}
+#gate .credit .pana{font:700 30px/1 Arial,"Helvetica Neue",system-ui,sans-serif;letter-spacing:-.005em;color:#fff;padding:0 22px}
+#gate .credit .tag{margin-top:9px;font:italic 400 13px/1 Georgia,"Times New Roman",serif;letter-spacing:.06em;color:#a9b8d6}
+#gate .sw{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 22px 60px rgba(0,0,0,.9),0 0 90px rgba(0,65,192,.35)}
+#gate .t1{color:#f2f4f8;letter-spacing:.3em}
+#gate .t1::after{width:48px;background:linear-gradient(90deg,transparent,#0041C0 20%,#3f7cff 50%,#0041C0 80%,transparent)}
+#gate .t2{color:#c9cfda}
+@media (orientation: landscape) and (max-height: 520px){
+  #gate .credit{margin-bottom:12px}
+  #gate .credit span{margin-bottom:8px}
+  #gate .credit .pana{font-size:22px}
+  #gate .credit .tag{margin-top:6px;font-size:11.5px}
+}
+/* 照 Tony 給的參考圖：純黑底，白色粗體 Panasonic，下面灰色同字體的 ideas for life，其他都不要 */
+#gate::before{display:none}
+#gate .credit{margin:0 0 40px}
+#gate .credit .pana{font:700 38px/1 "Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;letter-spacing:-.02em;color:#fff;padding:0}
+#gate .credit .tag{margin-top:6px;font:700 28px/1 "Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;font-style:normal;letter-spacing:-.02em;color:#6e6e6e}
+#gate .sw{box-shadow:0 0 0 1px rgba(255,255,255,.07),0 20px 50px rgba(0,0,0,.9)}
+#gate .t1{color:#eceae6}
+#gate .t1::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent)}
+#gate .t2{color:#a9a6a2}
+@media (orientation: landscape) and (max-height: 520px){
+  #gate .credit{margin-bottom:14px}
+  #gate .credit .pana{font-size:26px}
+  #gate .credit .tag{font-size:19px;margin-top:4px}
+}
+/* 開場最下面：Smart Home by 工一工十工（Tony 2026-12-23；字白色、只有「十」紅色 #E32629） */
+#gate .byline{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);display:flex;justify-content:center;align-items:baseline;gap:10px}
+#gate .byline span{font:500 10px/1 "Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#8a8784}
+#gate .byline b{font:700 15px/1 "Noto Sans TC",sans-serif;letter-spacing:.16em;color:#f4f4f4}
+#gate .byline b i{font-style:normal;color:#E32629}
+@media (orientation: landscape) and (max-height: 520px){ #gate .byline{bottom:calc(env(safe-area-inset-bottom) + 10px)} #gate .byline b{font-size:13px} }
+/* ===== 全部按鈕玻璃透明化（Tony 2026-12-23「所有按鈕都要玻璃透明化」）=====
+   透明毛玻璃：背後模糊、白色細邊、頂部一道反光、白字加淡陰影，亮背景上也看得清楚。主要按鈕（下一站、傳送、點亮狀態）是同樣的玻璃，只多一點顏色好分辨。 */
+:root{--gl-bg:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.07) 55%,rgba(255,255,255,.04));--gl-edge:rgba(255,255,255,.34)}
+html .chip,html #help,html #tvbtn,html #tvbtn.chip,html #help.chip,html #snd.chip,html #demo.chip,html #navbar .seg,html #zoomctl .zg,html #zoomctl button,html #loginhint,html #chatlink,html #livesnd,html #demolook,html #helpbox .hb button,html #helpbox .hb .g,html #coach button,html #coach button.g,html #coach button:not(.p),html #tv .tvbar button,html #tvwb button,html #clsheet button,html #clsheet a,html #zoomctl.tuck #zoomtab,html #tvsnd{
+  background:var(--gl-bg)!important;border:1px solid var(--gl-edge)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.6)!important;backdrop-filter:blur(18px) saturate(1.6)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 6px 18px rgba(0,0,0,.22)!important;
+  color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55)!important;
+}
+html #tvbtn.chip.on,html #demo.chip.on,html #helpbox .hb .p,html #coach button.p,html #nextstop,html #send{
+  -webkit-backdrop-filter:blur(18px) saturate(1.6)!important;backdrop-filter:blur(18px) saturate(1.6)!important;
+  border:1px solid rgba(255,255,255,.46)!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px rgba(0,0,0,.24)!important;animation:none!important;
+}
+html #tvbtn.chip.on,html #demo.chip.on,html #helpbox .hb .p,html #coach button.p{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.16))!important}
+html #nextstop{background:linear-gradient(180deg,rgba(227,38,41,.42),rgba(227,38,41,.22))!important;background-size:auto!important}
+html #send{background:linear-gradient(180deg,rgba(111,207,197,.45),rgba(83,185,174,.25))!important}
+html #zoomctl button svg{stroke-width:2.4}
+html .chip:active,html #help:active,html #tvbtn:active,html #navbar .seg button:active,html #zoomctl button:active,html #nextstop:active,html #send:active,html #demo:active,html #coach button:active,html #helpbox .hb button:active,html #tv .tvbar button:active{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.14))!important}
+html #navbar .seg button{background:transparent!important;border:0!important;box-shadow:none!important}
+/* DEMO 和 Sound 一起放上面（Tony 2026-12-23「Demo 跟聲音按鈕往上一起，可以精緻化」）：直式在 TV／? 下面一排，同樣的玻璃膠囊、精簡大小；橫式本來就在右上角 */
+@media not all and (orientation: landscape) and (min-aspect-ratio: 5/4){
+  html #demo.chip,html .share #demo.chip{top:calc(env(safe-area-inset-top) + 84px);bottom:auto;right:12px;left:auto;width:auto;min-width:0;height:32px;line-height:30px;padding:0 12px 0 10px;font-size:12px;letter-spacing:.1em}
+  html #snd.chip{top:calc(env(safe-area-inset-top) + 84px);right:calc(12px + var(--demow,118px) + 8px);left:auto;height:32px;line-height:30px;padding:0 12px;font-size:12px}
+  html #stage.flip #demo.chip{right:auto;left:12px}
+  html #stage.flip #snd.chip{right:auto;left:calc(12px + var(--demow,118px) + 8px)}
+  html #livesnd{top:calc(env(safe-area-inset-top) + 124px)}
+}
+/* 下一站跟著 iˢ 的對話框：字打完才出現，放在對話框正下方（Tony 2026-12-23） */
+#nextstop.underSay{bottom:auto!important;right:auto!important;transform:none!important;min-width:0!important;justify-content:center}
+/* Sound、DEMO 不寫 On／Off（Tony 2026-12-23）：開著＝亮的玻璃，關著＝深色玻璃 */
+html #demo.chip em{display:none!important}
+html #demo.chip:not(.on),html #snd.chip:not(.on){background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,.58))!important;border-color:rgba(255,255,255,.2)!important;color:rgba(255,255,255,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.25)!important}
+html #demo.chip.on,html #snd.chip.on{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.24))!important;border-color:rgba(255,255,255,.75)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 14px rgba(255,255,255,.35),0 4px 12px rgba(0,0,0,.25)!important}
+/* Sound、DEMO 跟 TV 一樣小、符號化（Tony 2026-12-23「應該像 TV 那樣小一點符號化」）：Sound 是跟 ? 一樣的圓形圖示鈕，DEMO 是圖示＋DEMO，高度都跟 TV 一樣 */
+html #snd.chip{width:36px!important;height:36px!important;min-width:0!important;padding:0!important;border-radius:50%!important;display:none;align-items:center;justify-content:center;line-height:1!important}
+html.demoing #snd.chip{display:flex!important}
+html.kb #snd.chip,html.term #snd.chip{display:none!important}
+html #snd.chip span{display:none}
+html #snd.chip svg{width:17px;height:17px;margin:0!important;vertical-align:0}
+@media not all and (orientation: landscape) and (min-aspect-ratio: 5/4){
+  html #demo.chip,html .share #demo.chip{height:36px;line-height:34px;padding:0 13px 0 11px;font:600 13px/34px system-ui,-apple-system,"Noto Sans TC",sans-serif;letter-spacing:.06em}
+  html #demo.chip svg{width:16px;height:16px;margin-right:5px}
+  html #snd.chip{top:calc(env(safe-area-inset-top) + 84px)}
+}
+/* 右上排整齊（Tony 2026-12-23「往右上排版整齊」）：直式第二排 Sound、DEMO 的右邊對齊上面 ? 的右邊，間距跟 TV 和 ? 一樣 10px，緊貼在第一排下面 */
+@media not all and (orientation: landscape) and (min-aspect-ratio: 5/4){
+  html #demo.chip,html .share #demo.chip{top:var(--trt,calc(env(safe-area-inset-top) + 56px));right:var(--trr,16px)}
+  html #snd.chip{top:var(--trt,calc(env(safe-area-inset-top) + 56px));right:calc(var(--trr,16px) + var(--demow,96px) + 10px)}
+  html #stage.flip #demo.chip{left:auto;right:var(--trr,16px)}
+  html #stage.flip #snd.chip{left:auto;right:calc(var(--trr,16px) + var(--demow,96px) + 10px)}
+  html #livesnd{top:calc(var(--trt,calc(env(safe-area-inset-top) + 56px)) + 46px)}
+}
+/* 右上同一行（Tony 2026-12-23「Sound 就一個音樂符號跟 ? 相同，DEMO 就字體，全部都在右上同一行」）：TV、DEMO、Sound、? 一排靠右，間距 6px */
+html #demo.chip svg{display:none!important}
+@media not all and (orientation: landscape) and (min-aspect-ratio: 5/4){
+  header{gap:6px}
+  header claude-header{margin-inline-start:0}
+  header #tvbtn.chip{padding:0 11px}
+  header h1{font-size:21px}
+  header #help{margin-inline-start:calc(var(--demow,62px) + 12px)}
+  html.demoing header #help{margin-inline-start:calc(var(--demow,62px) + 36px + 18px)}
+  html #demo.chip,html .share #demo.chip{top:var(--trt,calc(env(safe-area-inset-top) + 10px));right:var(--rdemo,64px);left:auto;padding:0 12px;letter-spacing:.08em}
+  html #snd.chip{top:var(--trt,calc(env(safe-area-inset-top) + 10px));right:var(--rsnd,58px);left:auto}
+  html #stage.flip #demo.chip{left:auto;right:var(--rdemo,64px)}
+  html #stage.flip #snd.chip{left:auto;right:var(--rsnd,58px)}
+  html #livesnd{top:calc(var(--trt,calc(env(safe-area-inset-top) + 10px)) + 46px)}
+}
+/* 位置：只留房間名稱，放在「iˢ Home」下面，玻璃膠囊；姿勢和服裝那行不顯示（Tony 2026-12-23，RULES 第 69 條） */
+html #scene{display:none!important}
+html header .room{position:absolute;left:var(--roomx,16px);top:var(--roomy,48px);max-width:calc(100% - 32px);margin:0;height:26px;display:inline-flex;align-items:center;padding:0 12px;
+  font:600 12.5px/1 "Noto Sans TC",sans-serif;letter-spacing:.08em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.3);border-radius:999px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 14px rgba(0,0,0,.25);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+/* 開場往上：內容中心比畫面中心高一點（Tony 2026-12-23「第一頁要排版往上一點 太低」） */
+@media not all and (orientation: landscape) and (max-height: 520px){ #gate{padding-bottom:calc(18vh + 24px)} }
+/* 排版檢查模式 ?lay=1（RULES 第 72 條） */
+.layx{position:fixed;pointer-events:none;z-index:22;border:1.5px solid rgba(80,220,120,.9);border-radius:3px}
+.layx.bad{border-color:#ff3b30;background:rgba(255,59,48,.18)}
+#layrep{position:fixed;left:6px;bottom:6px;z-index:22;max-width:70vw;font:11px/1.35 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.72);padding:6px 8px;border-radius:6px;pointer-events:none;white-space:pre-wrap}
+/* 牆上電視換房間不做動作（RULES 第 71 條）：tvsnap＝原地淡入，tvcut＝直接消失 */
+html #tv.tvsnap,html .tvwall #tv.tvsnap,html .tvwall #tv.tvsnap.on{transition:opacity .3s ease!important;transform:none!important}
+html #tv.tvcut,html .tvwall #tv.tvcut{transition:none!important}
+html #tv.tvsnap ~ #tvwb,html #tv.tvcut ~ #tvwb{transition:none!important}
+/* 下一步按鈕更透明（Tony 2026-12-23「下一個改下一步，按鈕再透明一點」）：淡紅玻璃，背景看得到 */
+html #nextstop,html #nextstop.chip,html #nextstop.underSay{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(227,38,41,.14))!important;background-size:auto!important;border:1px solid rgba(255,150,150,.5)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.22)!important;backdrop-filter:blur(10px) saturate(1.2)!important;-webkit-backdrop-filter:blur(10px) saturate(1.2)!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.55)!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#181210">
@@ -747,26 +905,27 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
   <div id="say" aria-hidden="true"></div>
   <button id="demo" class="chip" type="button" aria-label="開啟 DEMO 導覽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor"/></svg><span>DEMO</span><em>OFF</em></button>
   <div id="navbar" class="ctl" role="group" aria-label="換房間和造型"><div class="seg" id="segroom"><button type="button" id="roomprev" aria-label="上一個房間"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span>房間</span><button type="button" id="roomnext" aria-label="下一個房間"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><div class="seg" id="seglook"><button type="button" id="lookprev" aria-label="上一套造型"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span>造型</span><button type="button" id="looknext" aria-label="下一套造型"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
-  <div id="zoomctl" class="ctl"><div class="zg" id="figzoom"><span>人物</span><button type="button" id="figplus" aria-label="人物放大"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="figminus" aria-label="人物縮小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><div class="zg" id="bgzoom"><span>背景</span><div class="vs" id="bgslide" role="slider" aria-label="背景拉近拉遠" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="vt"></div><div class="vf"></div><div class="vk"></div></div><em>近 ↕ 遠</em></div></div>
+  <div id="zoomctl" class="ctl tuck"><button type="button" id="zoomtab" aria-label="打開人物和背景縮放" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M8 10.5h5M10.5 8v5"/></svg></button><div class="zg" id="figzoom"><span>人物</span><button type="button" id="figplus" aria-label="人物放大"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="figminus" aria-label="人物縮小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><div class="zg" id="bgzoom"><span>背景</span><div class="vs" id="bgslide" role="slider" aria-label="背景拉近拉遠" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="vt"></div><div class="vf"></div><div class="vk"></div></div><em>近 ↕ 遠</em></div></div>
   <button id="demolook" class="chip" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9M14 17H5"/><path d="m17 4 3 3-3 3M8 14l-3 3 3 3"/></svg><span>點人物換造型</span></button>
-  <button id="nextstop" class="chip" type="button" hidden><span>下一站</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-  <button id="snd" class="chip" type="button" aria-label="音效開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Sound Off</span></button>
-  <div id="gate" class="off" aria-hidden="true">
-    <div class="credit"><span>Sponsored by</span><b class="pana">Panasonic</b></div>
+  <button id="nextstop" class="chip" type="button" hidden><span>下一步</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button id="snd" class="chip" type="button" aria-label="音效開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Sound</span></button>
+  <div id="gate" aria-hidden="false">
+    <div class="credit"><b class="pana">Panasonic</b><i class="tag">ideas for life</i></div>
     <button class="sw" id="gatesw" type="button" aria-label="開燈，開始導覽"></button>
     <div class="t1">Tap to turn on the lights</div>
     <div class="t2">點一下開燈<br><b class="ism">i<sup>s</sup></b> 帶你看家裡會動的地方<br>影片和聲音一起開</div>
     <div id="gatehow" hidden><ul class="howto">
-      <li><b>▶</b><span>右下角 DEMO：打開就由 iˢ 一站一站帶你看；關掉就自己逛</span></li>
+      <li><b>▶</b><span>右上角 DEMO：打開就由 iˢ 一站一站帶你看；關掉就自己逛</span></li>
       <li><b>👆</b><span>畫面上方左右滑換房間；下方左右滑換人物；點兩下人物回到這間的預設人物</span></li>
       <li><b>🤏</b><span>上下滑拉近拉遠；兩指放大人物或背景；長按背景跳到下一個有動畫的房間</span></li>
       <li><b>📺</b><span>右上 TV 開電視，可以貼 YouTube 連結；看到 🔇 點一下就有聲音</span></li>
     </ul></div>
     <button class="skip" id="gateskip" type="button">先自己逛逛</button>
+    <div class="byline"><span>Smart Home by</span><b>工一工<i>十</i>工</b></div>
   </div>
   <div id="helpbox" role="dialog" aria-label="使用說明">
     <div class="card"><div class="hk">How to use</div><div class="hh">使用說明</div><ul class="howto">
-      <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg></i><div><b>DEMO 導覽</b><span>右下角 DEMO 打開，iˢ 一站一站帶你看，每站問你要不要往下走；關掉就自己逛，停在原地不會回到第一頁</span></div></li>
+      <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg></i><div><b>DEMO 導覽</b><span>右上角 DEMO 打開，iˢ 一站一站帶你看，每站問你要不要往下走；關掉就自己逛，停在原地不會回到第一頁</span></div></li>
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="M2 12l2-2-2-2M22 12l-2-2 2-2" transform="translate(0 2)"/></svg></i><div><b>換造型</b><span>按左下「造型」兩邊的箭頭；在人物身上點兩下回到預設造型</span></div></li>
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><circle cx="14.5" cy="12" r=".6" fill="currentColor"/></svg></i><div><b>換房間</b><span>按左下「房間」兩邊的箭頭；長按背景跳到下一個會動的房間</span></div></li>
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg></i><div><b>人物大小和背景遠近</b><span>右邊「人物 ＋ −」調人物大小，「背景」滑桿往上拉近、往下拉遠；沒在按會自動變透明</span></div></li>
@@ -774,7 +933,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
       <li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></i><div><b>電視</b><span>右上 TV 叫出電視，也可以貼自己的 YouTube 連結</span></div></li>
     </ul>
       <a id="bizlink" href="https://claude.ai/artifact/7dB3kKCd5fZpHye7j57eRV" target="_blank" rel="noopener"><span><b>商業與補助路線</b><em>iˢ Home 怎麼收費、怎麼申請補助</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-      <div class="ver">iˢ Home v3.08</div>
+      <div class="ver">iˢ Home v3.34</div>
       <div class="hb"><button id="helpok" class="g" type="button">關閉</button><button id="helpagain" class="p" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.6-2.2L4 16.6a1.5 1.5 0 0 1 2.3-1.9L8 16.5"/></svg><span>新手引導</span></button></div>
     </div>
   </div>
@@ -786,7 +945,7 @@ form{bottom:calc(env(safe-area-inset-bottom) + 16px)}
   </div>
   <div id="tvwb"></div>
   <div id="chat"><div id="more">↑ Scroll for more</div><div id="log" aria-live="polite"></div></div>
-  <a id="chatlink" class="ctl" href="https://claude.ai/artifact/2ndCtskYbfWDzXgwngaY5j" target="_blank" rel="noopener"><b>到 Claude 跟 i<sup>s</sup> 聊天<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><span>會另外打開 Claude 的頁面，登入後就在那一頁跟 iˢ 聊天；這一頁不會變</span></a>
+  <a id="chatlink" class="ctl" href="https://claude.ai/artifact/G5uKh31qeMrRik8YAjGCDF" target="_blank" rel="noopener"><b>到 Claude 跟 i<sup>s</sup> 聊天<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></b><span><i>會另外打開 Claude 的頁面</i><i>登入後在那一頁跟 iˢ 聊天，這頁不會變</i></span></a>
   <div id="clsheet" role="dialog" aria-label="到 Claude 跟 iˢ 聊天"><div class="card"><div class="hh">到 Claude 跟 i<sup>s</sup> 聊天</div><ol><li>按「打開 Claude」。手機有裝 Claude App 會跳到 App，沒裝就用瀏覽器開 claude.ai。</li><li>沒登入的話先登入 Claude（沒有帳號可以免費註冊）。</li><li>第一次會問你同不同意讓這一頁用你的 Claude，按同意，下面就會出現對話框。</li></ol><p class="nb">如果一按就跳回這一頁、沒看到登入畫面：按「複製連結」，貼到 Safari 或 Chrome 打開。</p><div class="hb"><button type="button" class="g" id="clcopy">複製連結</button><a class="p" id="clgo" target="_blank" rel="noopener">打開 Claude ↗</a></div><button type="button" class="x" id="clclose" aria-label="關閉">✕</button></div></div>
   <button id="loginhint" class="ctl" type="button" hidden aria-expanded="false"><b>登入 Claude 就能跟 i<sup>s</sup> 聊天</b><span>用你自己的 Claude 帳號在 claude.ai 打開這一頁，下面就會出現對話框。第一次會先問你同不同意，聊天用的是你自己帳號的額度。登入後回到這一頁，這顆還在的話，重新整理一次或重新打開這一頁。</span></button>
   <form id="f" autocomplete="off">
@@ -983,7 +1142,7 @@ function placeSay(initial){
   const edgeR = tvSide ? tb.l - 8 : W - 10;
   const fB = $('f').getBoundingClientRect().bottom - s.top;
   // 電視被拖走後不再假設它在哪：泡泡只要避開輸入框，候選位置再扣掉跟電視重疊的
-  const top0 = (tvSide || tvMoved) ? fB + 8 : tvOn ? Math.max(tb.t + tb.h, fB) + 8 : $('scene').getBoundingClientRect().bottom - s.top + 10;
+  const top0 = (tvSide || tvMoved) ? fB + 8 : tvOn ? Math.max(tb.t + tb.h, fB) + 8 : $('roomName').getBoundingClientRect().bottom - s.top + 10;  // 標題下的房間膠囊（第 69 條）
   const ch = $('chat'), chR = ch.getBoundingClientRect();
   const land = matchMedia('(orientation: landscape) and (min-aspect-ratio: 5/4)').matches;
   let limB = land ? H - 10 : H - 70;
@@ -1129,8 +1288,9 @@ async function paintBg(){
   if (bg.dataset.src !== a.file){
     const b = await loadImg(animOn(a) ? a.anim.src : a.file); if (t !== bgToken) return;  // 程式動畫的房間：底圖用完整原圖（窗戶不挖空），動畫還沒出來也不會破洞
     const i = b.cloneNode(); i.alt = home.rooms.find(x => x.id === a.room)?.name || '';
-    if (a.variant === 'live' && animOn(a)){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(i, liveLayer(a)); bg.append(w); liveFit(w, a); }  // 程式動畫蓋在圖上面；第二個窗戶也在同一張動畫裡
-    else if (a.variant === 'live'){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(liveLayer(a)); (a.extra || []).forEach(e => w.append(liveLayer({...a, ...e}, true))); w.append(i); bg.append(w); liveFit(w, a); }
+    if (a.variant === 'live' && animOn(a)){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(i, liveLayer(a), ...screenWraps(a)); bg.append(w); liveFit(w, a); }  // 程式動畫蓋在圖上面；第二個窗戶也在同一張動畫裡
+    else if (a.variant === 'live'){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(liveLayer(a)); (a.extra || []).forEach(e => w.append(liveLayer({...a, ...e}, true))); w.append(i, ...screenWraps(a)); bg.append(w); liveFit(w, a); }
+    else if (a.screens?.length){ const w = document.createElement('div'); w.className = 'bgl bgin'; w.append(i, ...screenWraps(a)); bg.append(w); liveFit(w, a); }  // 一般背景上的牆上電視（Tony 2026-12-22 遊戲間電視）
     else { i.className = 'bgin'; bg.append(i); }
     bg.dataset.src = a.file; if (!document.documentElement.classList.contains('demoing')) liveQuiet = false;
     // 換背景：舊的影片先停、清掉網址再移除，不會在背景偷偷繼續播（Tony 2026-12-21）
@@ -1138,7 +1298,7 @@ async function paintBg(){
   }
   if (a.size){ const im = bg.lastElementChild?.matches('img') ? bg.lastElementChild : bg.lastElementChild?.querySelector(':scope > img'); if (im) im.style.objectPosition = '50% ' + bgCover(a).py.toFixed(2) + '%'; }
   tvWallFit();
-  const lw = bg.querySelector('.bgl:last-child'); if (lw && a.variant === 'live') liveFit(lw, a);
+  const lw = bg.querySelector('.bgl:last-child'); if (lw && (a.variant === 'live' || a.screens?.length)) liveFit(lw, a);
   ytLive().forEach(f => ytPost(f, 'playVideo'));
   if ((a.variant !== 'live' || genOn(a)) && !($('tv').classList.contains('on') && !TV.muted)) SND.hush(false);  // 離開有聲音的動畫房間，導覽音樂回來
   bgZoomApply(); if (typeof liveSndUI === 'function') liveSndUI();
@@ -1357,11 +1517,20 @@ function inv3(m){
   const [a, b, c, d, e, f, g, h, i] = m, A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C; if (!det) return null;
   return [A, -(b * i - c * h), b * f - c * e, B, a * i - c * g, -(a * f - c * d), C, -(a * h - b * g), a * e - b * d].map(x => x / det);
 }
+function vidEl(a, box, tap){  // 網站自己的循環影片（靜音、自動、App 裡也能播；擋自動播放時點一下畫面就播）
+  const v = document.createElement('video'); v.className = 'vid'; v.src = a.mp4; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
+  v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+  v.addEventListener('playing', () => { v.classList.add('on'); box.classList.add('playing'); tap?.classList.add('off'); });
+  v.addEventListener('canplay', () => { v.play().catch(() => {}); });
+  return v;
+}
 function liveLayer(a, quiet){
   if (!quiet && animOn(a)){  // 程式微動畫：一放上去就算「在播」，畫在背景圖上面（用原圖本身動）
     const box = document.createElement('div'); box.className = 'live playing anim';
     const cv = animCanvas(a);
-    if (cv){ const tap = document.createElement('div'); tap.className = 'tap off quiet'; box.append(cv, tap); return box; }
+    if (cv){ const tap = document.createElement('div'); tap.className = 'tap off quiet'; box.append(cv, tap);
+      if (a.mp4){ const w = document.createElement('div'); w.className = 'vwrap'; w.append(vidEl(a, box, null)); box.append(w); }  // 窗外換成真的影片（Tony 2026-12-22 和室），房間的光影、蒸氣照樣動
+      return box; }
   }
   if (!quiet && waterOn(a)){  // 程式水波：一放上去就算「在播」，不用點、沒有 ▶ 提示
     const box = document.createElement('div'); box.className = 'live playing';
@@ -1372,11 +1541,8 @@ function liveLayer(a, quiet){
   if (!quiet && a.mp4){  // 網站自己的影片檔（Tony 2026-12-22「用影片檔」）：不經過 YouTube，App 裡也能靜音自動循環播
     const box = document.createElement('div'); box.className = 'live vid';
     const fill = document.createElement('div'); fill.className = 'fill'; if (a.under) fill.style.background = 'url("' + a.under + '") center / cover no-repeat';
-    const v = document.createElement('video'); v.className = 'vid'; v.src = a.mp4; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
     const tap = document.createElement('div'); tap.className = 'tap'; tap.textContent = '▶ Tap to play';
-    v.addEventListener('playing', () => { box.classList.add('playing'); tap.classList.add('off'); });
-    v.addEventListener('canplay', () => { v.play().catch(() => {}); });
+    const v = vidEl(a, box, tap);
     box.append(fill, v, tap); return box;
   }
   const box = document.createElement('div'); box.className = 'live';
@@ -1411,7 +1577,28 @@ function bgCover(a){
 // 一張背景可以有第二個會動區域（assets.json 的 extra，例如工具間左上高窗的天空）：位置都照主背景的裁切算
 function liveFit(w, a){
   const cv = bgCover(a);
-  [...w.querySelectorAll(':scope > .live')].forEach((box, k) => liveFit1(box, k ? {...a, ...a.extra[k - 1]} : a, cv));
+  [...w.querySelectorAll(':scope > .live:not(.scr)')].forEach((box, k) => liveFit1(box, k ? {...a, ...a.extra[k - 1]} : a, cv));
+  [...w.querySelectorAll(':scope > .vwrap.scr')].forEach((vw, k) => { const sc = (a.screens || []).filter(x => x.mp4 && x.quad)[k], vv = vw.querySelector('video.vid'); if (sc && vv) fitVid(vw, vv, sc, cv); });
+}
+// 影片貼進背景上的一塊四邊形（窗外、牆上電視）：照影片自己的長寬比放大蓋滿，只露出那一塊
+function fitVid(vw, vv, a, cv){
+  const {dw, dh, x0, y0} = cv, q = a.quad.map(([fx, fy]) => [x0 + fx * dw, y0 + fy * dh]);
+  const [A,B,C,D,E,F,G,Hh] = homog(q), m = (u, v) => { const z = G * u + Hh * v + 1; return [(A * u + B * v + C) / z, (D * u + E * v + F) / z]; };
+  const dist = (p, q2) => Math.hypot(p[0] - q2[0], p[1] - q2[1]);
+  const asp = (dist(q[0], q[1]) + dist(q[3], q[2])) / (dist(q[0], q[3]) + dist(q[1], q[2])), V = a.mp4ar || 16 / 9;
+  const ku = .02 + (asp < V ? (V / asp - 1) / 2 : 0), kv = .02 + (asp > V ? (asp / V - 1) / 2 : 0);
+  const [p1,p2,p3,p4,p5,p6,p7,p8] = homog([m(-ku, -kv), m(1 + ku, -kv), m(1 + ku, 1 + kv), m(-ku, 1 + kv)]);
+  const w = V >= 1 ? 640 : Math.round(640 * V), h = V >= 1 ? Math.round(640 / V) : 640;
+  vv.style.width = w + 'px'; vv.style.height = h + 'px';
+  vw.style.clipPath = 'polygon(' + q.map(p => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')';
+  vv.style.transform = `matrix3d(${p1 / w},${p4 / w},0,${p7 / w},${p2 / h},${p5 / h},0,${p8 / h},0,0,1,0,${p3},${p6},0,1)`;
+  if (a.vmask){  // 遮罩（跟背景圖同尺寸的透明 PNG）：窗框、龍頭、植物擋住的地方留原圖，只有玻璃露出影片（Tony 2026-12-22 浴室落地窗、工具間高窗）
+    const u = 'url("' + a.vmask + '")', sz = dw.toFixed(1) + 'px ' + dh.toFixed(1) + 'px', ps = x0.toFixed(1) + 'px ' + y0.toFixed(1) + 'px';
+    vw.style.webkitMaskImage = vw.style.maskImage = u; vw.style.webkitMaskSize = vw.style.maskSize = sz; vw.style.webkitMaskPosition = vw.style.maskPosition = ps; vw.style.webkitMaskRepeat = vw.style.maskRepeat = 'no-repeat';
+  }
+}
+function screenWraps(a){  // assets.json 的 screens：背景上的牆上電視等，播網站自己的影片（Tony 2026-12-22 健身房電視）
+  return (a.screens || []).filter(sc => sc.mp4 && sc.quad).map(sc => { const w = document.createElement('div'); w.className = 'vwrap scr live'; const v = vidEl(sc, w, null); w.append(v); return w; });
 }
 function liveFit1(box, a, cv){
   const f = box.querySelector('iframe, video.vid, canvas.water, canvas.anim'); if (!f) return;
@@ -1434,7 +1621,12 @@ function liveFit1(box, a, cv){
     tap.dataset.cx = (l + r) / 2; tap.dataset.cy = (t + b) / 2;  // 新手引導的手指點這裡（一定在會動的那一塊上，提示字可能被推進來）
     tap.style.left = Math.min(Math.max((l + r) / 2, 70), W - 70) + 'px'; tap.style.top = Math.min(Math.max((t + b) / 2, 20), H - 20) + 'px';
   }
-  if (f.classList.contains('anim')){ f.style.objectPosition = '50% ' + cv.py.toFixed(2) + '%'; return; }  // 程式動畫和背景圖一樣鋪滿
+  if (f.classList.contains('anim')){
+    f.style.objectPosition = '50% ' + cv.py.toFixed(2) + '%';  // 程式動畫和背景圖一樣鋪滿
+    const vw = box.querySelector('.vwrap'), vv = vw?.querySelector('video.vid');
+    if (vv) fitVid(vw, vv, a, cv);  // 窗外影片只露出窗戶那一塊
+    return;
+  }
   // 播放前可以點影片讓它播，但只限挖空的那一塊（影片往外多貼的部分藏在圖後面，不能吃掉滑動）
   f.parentNode.style.clipPath = 'polygon(' + q.map(p => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',') + ')';
   f.style.transform = `matrix3d(${a2 / fw},${d2 / fw},0,${g2 / fw},${b2 / fh},${e2 / fh},0,${h2 / fh},0,0,1,0,${c2},${f2},0,1)`;
@@ -1887,7 +2079,7 @@ const SND = (() => {
   // 導覽開始／結束：音效有開才發聲
   function start(){ active = true; if (on) startMusic(); }
   function stop(){ active = false; if (on && timer){ stopMusic(1.2); sig(false); } else stopMusic(.3); }
-  function label(){ const b = $('snd'); if (!b) return; b.querySelector('span').textContent = on ? 'Sound On' : 'Sound Off'; }
+  function label(){ const b = $('snd'); if (!b) return; b.querySelector('span').textContent = 'Sound'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? '關掉音效' : '打開音效'); }
   function toggle(){
     if (!on){                       // 打開：往上登登登登，導覽中就接著放音樂
       on = true; if (!init()) { on = false; return; } unlock();
@@ -2101,7 +2293,7 @@ async function guide(){
     {title: '換房間', en: 'Tap the arrows', hand: 'tap', at: () => elRect($('segroom'), 5), hx: () => { const r = elRect($('roomnext'), 0); return r && r.x; },
      body: '按「房間」兩邊的箭頭，走到下一個房間。', done: () => G.ev === 'room', ok: '到下一個房間了。'},
     {title: '人物大小和背景遠近', en: 'Zoom', hand: 'swipev', at: () => elRect($('zoomctl'), 5, 24), hy: () => { const r = elRect($('bgslide'), 0); return r && r.y; },
-     body: '右邊「人物」按 ＋ 放大、− 縮小；「背景」這條往上推拉近、往下拉遠。沒在按的時候它們會變透明。', done: () => G.ev === 'zoom' || G.ev === 'cam', ok: '這樣就能看清楚細節了。'},
+     body: '右邊「人物」按 ＋ 放大、− 縮小；「背景」這條往上推拉近、往下拉遠。平時它們收在右邊，點右邊的小放大鏡就會出來，點別的地方又會收回去。', done: () => G.ev === 'zoom' || G.ev === 'cam', ok: '這樣就能看清楚細節了。'},
     {title: '跳到會動的房間', en: 'Long-press the background', hand: 'press', at: () => zone(.18, .6), hx: () => stage.clientWidth * .78, hy: () => stage.clientHeight * .3,
      body: '在背景上長按不放，直接跳到下一個有影片的房間。', done: () => G.ev === 'anim', ok: '這間也有會動的畫面。'},
     {title: '看窗外景色', en: 'Tap to play', hand: 'tap', media: true, at: () => coachAt(scene.room), delay: 2200, when: () => liveFx(scene.room) && !fxPlaying(scene.room),
@@ -2122,7 +2314,7 @@ async function guide(){
     {title: '忘了怎麼用？', en: 'Help', at: () => elRect($('help'), 6),
      body: '右上角的 ? 隨時可以看使用說明，也能重看這段引導。'},
     {title: '打開 DEMO', en: 'Demo on', hand: 'tap', at: () => elRect($('demo'), 6), last: true,
-     body: '最後，按右下角的 DEMO，我在畫面上帶你一間一間看，每一站都會問你要不要往下走。關掉就是自己逛。', done: () => G.ev === 'lights'}
+     body: '最後，按右上角的 DEMO，我在畫面上帶你一間一間看，每一站都會問你要不要往下走。關掉就是自己逛。', done: () => G.ev === 'lights'}
   ];
   let qn = 0, won = 0;
   for (let k = 0; k < steps.length; k++){
@@ -2170,7 +2362,7 @@ function warm(room){
 }
 function demoUI(on){
   const b = $('demo'); b.classList.toggle('on', on); document.documentElement.classList.toggle('demoing', on);
-  b.querySelector('em').textContent = on ? 'ON' : 'OFF'; b.setAttribute('aria-label', on ? '關閉 DEMO，自己逛' : '開啟 DEMO 導覽');
+  b.querySelector('em').textContent = on ? 'ON' : 'OFF'; b.setAttribute('aria-label', on ? '關閉 DEMO，自己逛' : '開啟 DEMO 導覽'); b.setAttribute('aria-pressed', String(on));
 }
 let demoNext = false;
 let demoGen = 0;  // 每次開始或停止就換一代，舊的導覽流程發現代數不同就自己結束（避免停了又開時兩條流程一起跑）
@@ -2180,7 +2372,7 @@ function stopDemo(say){
   if (demoTimer > 1) clearTimeout(demoTimer); demoTimer = null; demoUI(false);
   SND.stop(); $('bgdim').classList.remove('on'); warmDrop(); if (!G.on) coachOff(); $('nextstop').hidden = true; $('demolook').hidden = true;
   liveQuiet = true; liveMute();  // 關燈：影片聲音一起關，不殘留
-  if (say){ sayText = ''; sayGen++; addMsg('is', document.documentElement.classList.contains('share') ? 'DEMO 關了，你可以自己滑來滑去；想要我帶，就按右下角的 DEMO。' : 'DEMO 關了，你可以自己逛，也可以直接跟我聊。想要我帶，就按右下角的 DEMO。'); }
+  if (say){ sayText = ''; sayGen++; addMsg('is', document.documentElement.classList.contains('share') ? 'DEMO 關了，你可以自己滑來滑去；想要我帶，就按右上角的 DEMO。' : 'DEMO 關了，你可以自己逛，也可以直接跟我聊。想要我帶，就按右上角的 DEMO。'); }
 }
 // DEMO 接續（Tony 2026-12-22「暫停後再開 DEMO 不要跳回玄關」「導覽中不小心換房間，就直接切到那間的介紹」）：
 // here=true 從現在畫面的房間接著走；here=房間 id 就從那間開始；dir 是找下一個有導覽站的房間時往哪邊找（照上方左右滑的房間順序）
@@ -2198,7 +2390,7 @@ function startDemo(full, here, dir){
   stopDemo(false);
   const steps = (full ? DEMO : DEMO_FX).map(([room, pose, outfit, text, go]) => {
     const a = assets.characters.find(c => c.room === room && c.pose === pose && c.outfit === outfit);
-    if (document.documentElement.classList.contains('share')) text = text.replace('想聊什麼，隨時找我。', '想再逛一次就按右下角的 DEMO。');  // 分享版沒有對話
+    if (document.documentElement.classList.contains('share')) text = text.replace('想聊什麼，隨時找我。', '想再逛一次就按右上角的 DEMO。');  // 分享版沒有對話
     return a && {scene:{room, camera:a.camera, pose, outfit}, text: go ? text + '\n' + go : text, file:a.file};
   }).filter(Boolean);
   if (!steps.length) return false;
@@ -2241,7 +2433,7 @@ function startDemo(full, here, dir){
           if (!fxPlaying(room) && !G.next){ coachTip({...base, body: '換你試試看：點' + (live ? what + '中間' : '電視畫面') + '。不想點就按「下一步」。', en: 'Your turn', next: '下一步'}); await waitFor(() => !alive() || fxPlaying(room) || G.next || coachSkipped || liveTapped(t0), 15000); }
           if (G.next && !fxPlaying(room)) localStorage.setItem('isHome.coach', 'done');
           if (!alive()) return;
-          if (fxPlaying(room)){ coachWin++; coachTip({title: '很好', ok: true, en: 'Nice', body: coachWin >= 2 ? '你已經會了。想自己逛就按右下角 DEMO 關掉，忘了怎麼用就按右上角 ?。' : '之後看到發光的圈圈，點一下就會播。', next: '好'}); G.next = false; await waitFor(() => !alive() || G.next, 3600000); if (!alive()) return; if (coachWin >= 2) localStorage.setItem('isHome.coach', 'done'); }
+          if (fxPlaying(room)){ coachWin++; coachTip({title: '很好', ok: true, en: 'Nice', body: coachWin >= 2 ? '你已經會了。想自己逛就按右上角 DEMO 關掉，忘了怎麼用就按右上角 ?。' : '之後看到發光的圈圈，點一下就會播。', next: '好'}); G.next = false; await waitFor(() => !alive() || G.next, 3600000); if (!alive()) return; if (coachWin >= 2) localStorage.setItem('isHome.coach', 'done'); }
           coachOff(); if (!alive()) return;
         } else {  // 學會了也每一站都引導（Tony 2026-12-22「每個畫面需要點 YouTube 的都引導點一下」）：聚光燈加光點直接指出要點的地方，點了就繼續，不再多問
           const what = fxWhat(room), t0 = Date.now();
@@ -2254,7 +2446,7 @@ function startDemo(full, here, dir){
     if (!alive()) return;  // 中途被停止
     // 不自動換站：這一站看完，按「下一站」才走（最後一站是「完成導覽」）
     const ns = $('nextstop'), nx2 = steps[i];
-    ns.querySelector('span').textContent = !nx2 ? '完成導覽' : nx2.scene.room === room ? '下一個' : '下一站：' + (home.rooms.find(r => r.id === nx2.scene.room)?.name || '');
+    ns.querySelector('span').textContent = !nx2 ? '完成導覽' : nx2.scene.room === room ? '下一步' : '下一步：' + (home.rooms.find(r => r.id === nx2.scene.room)?.name || '');
     ns.querySelector('svg').style.display = nx2 ? '' : 'none';
     demoNext = false; ns.hidden = false; const dl = $('demolook'); dl.hidden = true;  // DEMO 統一角色：不換造型，點人物是說話 dl.classList.remove('gone'); clearTimeout(dl.t); dl.t = setTimeout(() => dl.classList.add('gone'), 2800); demoBtnFit();
     await waitFor(() => !alive() || demoNext, 3600000); ns.hidden = true; $('demolook').hidden = true; if (!alive()) return;
@@ -2273,7 +2465,7 @@ function gateShow(){
   $('gatehow').hidden = true;
   const first = localStorage.getItem('isHome.tut') !== 'done';
   $('gate').querySelector('.t2').innerHTML = first ? '第一次來？開燈後<br><b class="ism">i<sup>s</sup></b> 一步一步帶你玩，隨時可以跳過。' : '點一下開燈<br><b class="ism">i<sup>s</sup></b> 帶你看家裡會動的地方<br>影片和聲音一起開';  // 固定文字，不含外來內容
-  $('gate').classList.remove('off'); $('gate').setAttribute('aria-hidden', 'false');
+  $('gate').classList.remove('off'); $('gate').classList.add('ready'); $('gate').setAttribute('aria-hidden', 'false');
 }
 function gateOff(){ $('gate').classList.add('off'); $('gate').setAttribute('aria-hidden', 'true'); setTimeout(flushLog, 50); }
 $('gatesw').addEventListener('click', () => {
@@ -2313,6 +2505,40 @@ function demoBtnFit(){
   if (face.l < b.right && face.r > b.left && face.t < b.bottom && face.b > b.top) ns.classList.add('faded');
 }
 $('demolook').addEventListener('click', e => { e.stopPropagation(); demoLook(); });
+// 下一站放在 iˢ 對話框正下方（Tony 2026-12-23）：對話框字打完才出現；放不下就放對話框上面；不蓋輸入框
+function nsPlace(){
+  const ns = $('nextstop'), say = $('say');
+  if (ns.hidden || !say.classList.contains('on') || !say.offsetWidth){ if (ns.classList.contains('underSay')){ ns.classList.remove('underSay'); ['left','top','width'].forEach(k => ns.style[k] = ''); } return; }
+  const sr = stage.getBoundingClientRect(), r = say.getBoundingClientRect(), H = sr.height;
+  const fe = document.documentElement.classList.contains('share') ? $('chatlink') : $('f');
+  let lim = H - 10; if (fe && fe.offsetHeight){ const fr = fe.getBoundingClientRect(); if (fr.top - sr.top > H * .4) lim = Math.min(lim, fr.top - sr.top - 10); }
+  const h = ns.offsetHeight || 44, w = Math.max(190, Math.min(r.width, 320)), l = Math.min(Math.max(r.left - sr.left + (r.width - w) / 2, 10), sr.width - w - 10);
+  let t = r.bottom - sr.top + 12; if (t + h > lim) t = Math.max(10, r.top - sr.top - h - 12);
+  ns.classList.add('underSay'); ns.style.left = l.toFixed(1) + 'px'; ns.style.top = t.toFixed(1) + 'px'; ns.style.width = w.toFixed(0) + 'px';
+}
+{ const _ps = placeSay; placeSay = function(...a){ const r = _ps.apply(this, a); requestAnimationFrame(nsPlace); return r; }; }
+new MutationObserver(() => requestAnimationFrame(nsPlace)).observe($('nextstop'), {attributes: true, attributeFilter: ['hidden']});
+addEventListener('resize', () => requestAnimationFrame(nsPlace));
+// DEMO 的寬度給 Sound 排在它左邊用
+{ const d = $('demo'), fit = () => { if (d.offsetWidth) stage.style.setProperty('--demow', d.offsetWidth + 'px'); }; new ResizeObserver(fit).observe(d); fit(); }
+// 右上第二排對齊第一排：量 ? 的右邊和下緣
+function topRowFit(){
+  const h = $('help'); if (!h || !h.offsetWidth) return;
+  const sr = stage.getBoundingClientRect(), r = h.getBoundingClientRect();
+  const rs = sr.right - r.left + 6, dm = document.documentElement.classList.contains('demoing');
+  stage.style.setProperty('--trr', Math.max(8, sr.right - r.right).toFixed(1) + 'px');
+  stage.style.setProperty('--trt', (r.top - sr.top + (r.height - 36) / 2).toFixed(1) + 'px');  // 跟 ? 同一行
+  stage.style.setProperty('--rsnd', rs.toFixed(1) + 'px');
+  stage.style.setProperty('--rdemo', (dm ? rs + 36 + 6 : rs).toFixed(1) + 'px');
+  // 房間名稱固定在「iˢ Home」下面一行，玻璃膠囊（RULES 第 69 條）：位置量標題，標題不會因為它移動，不會來回跳
+  const t = $('title'), hd = document.querySelector('header');
+  if (t && hd && t.offsetWidth){ const tr = t.getBoundingClientRect(), hr = hd.getBoundingClientRect();
+    stage.style.setProperty('--roomx', (tr.left - hr.left).toFixed(1) + 'px'); stage.style.setProperty('--roomy', (tr.bottom - hr.top + 4).toFixed(1) + 'px'); }
+}
+new MutationObserver(() => requestAnimationFrame(topRowFit)).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
+new ResizeObserver(topRowFit).observe(document.querySelector('header')); new ResizeObserver(topRowFit).observe($('demo')); new MutationObserver(() => requestAnimationFrame(topRowFit)).observe($('roomName'), {childList: true, characterData: true, subtree: true}); LAND.addEventListener?.('change', topRowFit); addEventListener('resize', topRowFit); topRowFit();
+
+
 // 按鈕換畫面：房間、造型左右箭頭（同滑動手勢的效果）
 [['roomprev', false, -1], ['roomnext', false, 1], ['lookprev', true, -1], ['looknext', true, 1]].forEach(([id, fig, d]) => $(id).addEventListener('click', e => { e.stopPropagation(); swipeTo(fig, d); }));
 // 人物大小：＋／− 每按一下 10%（0.5～2 倍）；背景：右邊滑桿上下拉近拉遠（1～1.6 倍）；換房間都回到原本大小
@@ -2341,6 +2567,13 @@ function bgSlideSet(v){
   el.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){ e.preventDefault(); bgSlideSet((bgUser.s - 1) / .6 + (e.key === 'ArrowUp' ? .1 : -.1)); } });
 }
 ['touchstart', 'pointerdown'].forEach(ev => $('zoomctl').addEventListener(ev, e => e.stopPropagation(), {passive: true}));
+const ZT = {
+  open(){ $('zoomctl').classList.remove('tuck'); $('zoomtab').setAttribute('aria-expanded', 'true'); this.later(); },
+  close(){ $('zoomctl').classList.add('tuck'); $('zoomtab').setAttribute('aria-expanded', 'false'); clearTimeout(this.t); },
+  later(){ clearTimeout(this.t); this.t = setTimeout(() => this.close(), 6000); }  // 展開後 6 秒沒碰就收回去
+};
+$('zoomtab').addEventListener('click', e => { e.stopPropagation(); ZT.open(); });
+['pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest?.('#zoomctl')) { if (!$('zoomctl').classList.contains('tuck')) ZT.later(); } else ZT.close(); }, {passive: true, capture: true}));
 // 控制鈕沒在按就慢慢變透明（Tony 2026-12-22），手指一碰畫面就回來
 function ctlWake(){ document.querySelectorAll('.ctl').forEach(x => x.classList.remove('idle')); clearTimeout(ctlWake.t); ctlWake.t = setTimeout(() => document.querySelectorAll('.ctl').forEach(x => x.classList.add('idle')), 3500); }
 ['pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, ctlWake, {passive: true, capture: true}));
@@ -2544,8 +2777,20 @@ function ytParse(u){
 }
 const TV = {
   vid: (() => { try { return JSON.parse(localStorage.getItem('isHome.tv') || 'null'); } catch(e) {} return null; })() || {id:'bm58H0Rqt_s'},  // 預設影片（使用者指定）
+  // Tony 2026-12-22：客廳照舊播 YouTube；遊戲間播它自己的影片；其他空間都播 Panasonic（網站自己的影片檔，App 裡也能播）
+  srcs: {game: 'img/game_tv.mp4'}, pana: 'img/panasonic_tv.mp4',
+  srcFor(room){ return room === 'living' || this.userSet ? null : (this.srcs[room] || this.pana); },  // 自己貼了 YouTube 連結就照你貼的播
+  localFor(room){ return !!this.srcFor(room); },
   show(auto){
-    const scr = $('tvscr'); scr.textContent = ''; this.ccPlayed = false; this.state = -1;
+    const scr = $('tvscr'); scr.textContent = ''; this.ccPlayed = false; this.state = -1; this.silent = false;
+    if (this.localFor(shownRoom())){
+      this.muted = true; this.silent = true; tvSndUI(); clearTimeout(TV.fbT); TV.playing = false;
+      const v = document.createElement('video'); v.className = 'tvv'; v.src = this.srcFor(shownRoom()); v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      v.addEventListener('playing', () => { TV.playing = true; TV.state = 1; });
+      v.addEventListener('canplay', () => { v.play().catch(() => {}); });
+      scr.append(v); return;
+    }
     // 自動開也盡量有聲：使用者已經點過畫面（瀏覽器才肯有聲播）就直接有聲；還沒點過就先靜音播，第一次點畫面時開聲音（規則第 52 條）
     const quiet = auto && !tvGest(); this.muted = quiet; tvSndUI();
     if (!this.vid){
@@ -2566,10 +2811,11 @@ const TV = {
     this.auto = !!auto; this.show(auto); $('tv').classList.add('on'); $('tv').setAttribute('aria-hidden', 'false');
     $('tvbtn').classList.add('on'); $('tvbtn').setAttribute('aria-expanded', 'true'); 
     tvSndUI();
-    if (!this.muted){ SND.hush(true); liveMute(); }
+    if (!this.muted && !this.silent){ SND.hush(true); liveMute(); }
     this.mode = mode || 'wall'; tvSetMode(); paintBg(); TVUI.show();
   },
   close(){
+    if (document.documentElement.classList.contains('tvwall') && !TV.flying) tvSnap('tvcut');
     $('tv').classList.remove('on'); $('tv').setAttribute('aria-hidden', 'true');
     $('tvbtn').classList.remove('on'); $('tvbtn').setAttribute('aria-expanded', 'false'); 
     tvLink(false); $('tvurl').blur(); TV.muted = false; TV.state = -1; tvSndUI();  // 收起就清掉播放狀態，下次打開重新等「開始播」
@@ -2578,7 +2824,7 @@ const TV = {
     tvSetMode(); paintBg(); TVUI.show(); setTimeout(liveUnmute, 600);
   },
   mode:'wall',
-  set(v){ this.vid = v; try { localStorage.setItem('isHome.tv', JSON.stringify(v)); } catch(e) {} }
+  set(v){ this.vid = v; this.userSet = true; try { localStorage.setItem('isHome.tv', JSON.stringify(v)); } catch(e) {} }
 };
 // 📺 是「電視浮上來」的開關（規則第 51 條）：沒開就直接浮上來；掛在牆上就飛出來變浮空；已經浮空才收起
 $('tvbtn').addEventListener('click', () => {
@@ -2589,9 +2835,9 @@ $('tvbtn').addEventListener('click', () => {
 // 電視聲音：瀏覽器規定使用者點過畫面才能有聲播放。第一次點畫面（任何地方）就幫靜音中的電視開聲音
 let tvTouched = false;
 function tvGest(){ return tvTouched || !!navigator.userActivation?.hasBeenActive; }
-function tvSndUI(){ const b = $('tvsnd'); if (b) b.hidden = !(TV.muted && $('tv').classList.contains('on')); }
+function tvSndUI(){ const b = $('tvsnd'); if (b) b.hidden = !(TV.muted && !TV.silent && $('tv').classList.contains('on')); }
 function tvUnmute(){
-  if (!TV.muted || !$('tv').classList.contains('on')) return;
+  if (!TV.muted || TV.silent || !$('tv').classList.contains('on')) return;
   ytCmd('unMute'); ytCmd('setVolume', [100]); ytCmd('playVideo');
   TV.muted = false; tvSndUI(); SND.hush(true); liveMute();
 }
@@ -2614,14 +2860,17 @@ document.addEventListener('visibilitychange', () => {
   const cmd = document.hidden ? 'pauseVideo' : 'playVideo';
   ytLive().forEach(f => ytPost(f, cmd));
   if (document.hidden || TV.auto) ytCmd(cmd);
+  const tvv = $('tvscr').querySelector('video.tvv'); if (tvv){ if (document.hidden) tvv.pause(); else tvv.play().catch(() => {}); }
 });
 // 換到有電視牆的空間就自動開電視（靜音播）；在這個空間手動收起就不再自己開，換空間才再開（規則第 71 條）
 var autoTvRoom = null;
 function autoTV(room){
   if (room === autoTvRoom) return; autoTvRoom = room;
-  // 換空間：自動開的電視跟著停掉（收起就會移除播放器），省流量和手機電力（規則第 76 條）；自己按開的照常跟著走
+  // 換空間：自動開的電視跟著停掉（收起就會移除播放器），省流量和手機電力（規則第 76 條）；自己按開的照常跟著走。先收再換片，不會先換片閃一下
   if ($('tv').classList.contains('on') && TV.auto && !wallFor(room)) TV.close();
+  { const tvv = $('tvscr').querySelector('video.tvv'), want = TV.srcFor(room); if ($('tv').classList.contains('on') && (tvv ? tvv.getAttribute('src') : null) !== want) TV.show(TV.auto); }  // 換空間：電視換成該空間的影片
   if (/[?&]autotv=0/.test(location.search) || !wallFor(room) || stage.classList.contains('kb')) return;
+  if ((bgFor(room)?.screens || []).some(sc => sc.mp4)) return;  // 牆上的電視已經在播自己的影片（遊戲間），不再自動蓋一台上去；按 📺 照樣開
   if (!$('tv').classList.contains('on')) setTimeout(() => { if (autoTvRoom === room && !$('tv').classList.contains('on')) TV.open(true); }, 600);
 }
 $('tvclose').addEventListener('click', () => TV.close());
@@ -2667,12 +2916,15 @@ addEventListener('message', function ytState(e){
 // 電視三種狀態：收起／牆上（tvwall）／浮空（tvon）。有電視牆背景的空間預設上牆，打字時一律浮空（規則第 47、64 條）
 function tvSetMode(){
   const html = document.documentElement, tv = $('tv'), on = tv.classList.contains('on');
+  // 自動開的電視跟著房間走：新房間沒有電視牆就直接收起，不先變浮空再收（Tony 2026-12-23 換到工具間電視閃一下；RULES 第 71 條）
+  if (on && TV.auto && TV.mode === 'wall' && !wallFor(shownRoom())){ TV.close(); return; }
   const has = on && !!wallFor(shownRoom());
   const w = has && TV.mode === 'wall' && !stage.classList.contains('kb');
   const was = html.classList.contains('tvwall');
+  if (w && !was && !TV.flying) tvSnap('tvsnap');
   html.classList.toggle('tvwall', w);
   html.classList.toggle('tvon', on && !w);
-  if (!w){ ['left','top','width','height','opacity','pointerEvents'].forEach(k => tv.style[k] = ''); }
+  if (!w){ ['left','top','width','height','opacity','pointerEvents'].forEach(k => tv.style[k] = ''); tvMaskOff(tv); }
   const bar = document.querySelector('.tvbar'), host = w ? $('tvwb') : $('tv').querySelector('.body');
   if (bar.parentNode !== host) host.append(bar);
   const fl = $('tvfly'); fl.hidden = !has; fl.textContent = w ? '⤢' : '⤡'; fl.title = w ? 'Pop out' : 'Back to wall';
@@ -2680,11 +2932,16 @@ function tvSetMode(){
   if (window.TVUI) TVUI.show();
   if (w !== was || !w) tvRefit(); else if (cur) requestAnimationFrame(() => avoidFace(cur.img, cur.face));
 }
+// 牆上電視換房間不做動作（Tony 2026-12-23 遊戲間電視從上面滑進來、離開時縮上去；RULES 第 71 條）：
+// 進牆＝在牆上原地淡入，離開＝直接消失；只有使用者自己按的飛出／回牆（tvFly）和拖曳才有移動動畫
+function tvSnap(kind){ const tv = $('tv'); tv.classList.remove('tvsnap', 'tvcut'); tv.classList.add(kind); void tv.offsetWidth; clearTimeout(tvSnap.t); tvSnap.t = setTimeout(() => tv.classList.remove('tvsnap', 'tvcut'), 450); }
+function tvMaskOff(tv){ ['maskImage','webkitMaskImage','maskSize','webkitMaskSize','maskPosition','webkitMaskPosition','maskRepeat','webkitMaskRepeat'].forEach(k => tv.style[k] = ''); }
 // 把電視對齊到背景圖上的黑螢幕：照 object-fit:cover 和鏡頭縮放（#bg 的 transform）算位置
 function tvWallFit(){
   const tv = $('tv'); if (!document.documentElement.classList.contains('tvwall')) return;
   const a = bgAssetNow(), bg = $('bg');
   if (!a || !a.screen || bg.dataset.src !== a.file){ tv.style.opacity = '0'; tv.style.pointerEvents = 'none'; return; }  // 牆還沒換好就先藏著，藏著時不擋手指
+  if (tv.style.opacity === '0') tvSnap('tvsnap');  // 新牆剛載好：直接放到牆上淡入，不從上一個位置滑過來
   tv.style.opacity = ''; tv.style.pointerEvents = '';
   const {W, H, dw, dh, x0, y0} = bgCover(a);
   const k = bgScale(), [ox, oy] = bgOrigin(W, H);  // 電視在牆上時背景不跟鏡頭縮放，只跟兩指縮放（Tony 2026-12-21：電視跟著放大）
@@ -2693,12 +2950,16 @@ function tvWallFit(){
   const old = tv.style.left + tv.style.top + tv.style.width;
   Object.assign(tv.style, {left:l.toFixed(1) + 'px', top:t.toFixed(1) + 'px', width:(r - l).toFixed(1) + 'px', height:(b - t).toFixed(1) + 'px'});
   Object.assign($('tvwb').style, {left:r.toFixed(1) + 'px', top:(b + 5).toFixed(1) + 'px'});
+  if (a.vmask){  // 牆上電視照綠幕形狀挖（Tony 2026-12-22 遊戲間綠幕）：吊燈擋到的地方留原圖
+    const [mx, my] = P(0, 0), u = 'url("' + a.vmask + '")', sz = (dw * k).toFixed(1) + 'px ' + (dh * k).toFixed(1) + 'px', ps = (mx - l).toFixed(1) + 'px ' + (my - t).toFixed(1) + 'px';
+    tv.style.webkitMaskImage = tv.style.maskImage = u; tv.style.webkitMaskSize = tv.style.maskSize = sz; tv.style.webkitMaskPosition = tv.style.maskPosition = ps; tv.style.webkitMaskRepeat = tv.style.maskRepeat = 'no-repeat';
+  } else tvMaskOff(tv);
   if (old !== tv.style.left + tv.style.top + tv.style.width) requestAnimationFrame(() => placeSay());
 }
 // 牆上 ⇄ 浮空：從原位置平滑飛到新位置
 function tvFly(){
   const tv = $('tv'), a = tv.getBoundingClientRect();
-  TV.mode = TV.mode === 'wall' ? 'float' : 'wall'; tvSetMode();
+  TV.mode = TV.mode === 'wall' ? 'float' : 'wall'; TV.flying = true; tvSetMode(); TV.flying = false;
   const b = tv.getBoundingClientRect(); if (!a.width || !b.width) return;
   tv.style.transition = 'none'; tv.style.transformOrigin = '0 0';
   tv.style.transform = `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`;
@@ -2724,7 +2985,7 @@ function tvFallback(){
   const a = $('chatlink');
   if (a && inApp){
     if (line) a.href += (a.href.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
-    a.querySelector('span').textContent = line ? '會改用手機瀏覽器打開 Claude，登入後就在那一頁跟 iˢ 聊天' : '這個 App 裡登入不了：先點右上角 ⋯ 選「用瀏覽器開啟」，再按這顆';
+    a.querySelector('span').innerHTML = line ? '<i>會改用手機瀏覽器打開 Claude</i><i>登入後在那一頁跟 iˢ 聊天</i>' : '<i>這個 App 裡登入不了</i><i>先點右上角 ⋯ 選「用瀏覽器開啟」再按這顆</i>';
   }
 }
 // 分享版聊天卡的實際高度（字多時會變兩三行）：給下一站、DEMO、縮放鈕往上讓位用
@@ -2796,7 +3057,15 @@ var TVPOS = {
   clamp(d){
     const tv = $('tv'), W = stage.clientWidth, H = stage.clientHeight;
     const l = tv.offsetLeft, t = tv.offsetTop, w = tv.offsetWidth, h = tv.offsetHeight + 22;
-    return [Math.round(Math.max(4 - l, Math.min(W - 4 - l - w, d[0]))), Math.round(Math.max(4 - t, Math.min(H - 4 - t - h, d[1])))];
+    let top = 4, bot = H - 4;
+    if (d[0] || d[1]){  // 使用者拖過的電視不蓋右上那排按鈕、不蓋輸入框（RULES 第 71 條）；預設位置照版面不動
+      const sr = stage.getBoundingClientRect(), x0 = l + d[0], x1 = x0 + w;
+      ['tvbtn', 'help', 'demo', 'snd'].forEach(id => { const e = $(id); if (!e || !e.offsetWidth || getComputedStyle(e).display === 'none') return; const r = e.getBoundingClientRect();
+        if (r.right - sr.left > x0 && r.left - sr.left < x1) top = Math.max(top, r.bottom - sr.top + 6); });
+      const f = $('f'); if (f && f.offsetWidth && !f.hidden){ const r = f.getBoundingClientRect(); if (r.right - sr.left > x0 && r.left - sr.left < x1) bot = Math.min(bot, r.top - sr.top - 6); }
+      if (bot - top < h){ top = 4; bot = H - 4; }
+    }
+    return [Math.round(Math.max(4 - l, Math.min(W - 4 - l - w, d[0]))), Math.round(Math.max(top - t, Math.min(bot - t - h, d[1])))];
   },
   apply(d){ stage.style.setProperty('--tvdx', d[0] + 'px'); stage.style.setProperty('--tvdy', d[1] + 'px'); },
   moved(){ if (document.documentElement.classList.contains('tvkb') || document.documentElement.classList.contains('tvwall')) return false; const d = this.get(); return !!(d[0] || d[1]); },
@@ -2879,7 +3148,7 @@ async function send(text){
     addMsg('me', text);
     SND.unlock(); if (startDemo(/完整/.test(text))) return;
   } else if (wasDemo && /^(停|停止|結束|stop)/i.test(text.trim())){
-    addMsg('me', text); addMsg('is', 'DEMO 關了，你可以自己逛，也可以直接跟我聊。想要我帶，就按右下角的 DEMO。'); return;
+    addMsg('me', text); addMsg('is', 'DEMO 關了，你可以自己逛，也可以直接跟我聊。想要我帶，就按右上角的 DEMO。'); return;
   }
   busy = true; $('send').disabled = true;
   if (!/demo|演示模式|導覽模式|完整導覽/i.test(text)) addMsg('me', text);
@@ -3021,7 +3290,7 @@ async function boot(){
     const g0 = assets.characters.find(c => c.room === 'entrance' && c.pose === 'wave' && c.outfit === 'c02');
     if (g0){ bgRoom = null; scene = {room: g0.room, camera: g0.camera, pose: g0.pose, outfit: g0.outfit}; }
     gateShow();
-  }
+  } else gateOff();  // 指定畫面或 Demo：不顯示開場
   if (!term){ render(); addMsg('is', '歡迎來到 iˢ Home！我是 iˢ。\n按下中間的開關，我帶你參觀。'); addMsg('sys', 'Tip · Arrows change room & look · Tap iˢ to talk · TV for videos'); }  // 開場頁固定說歡迎、引導按開關（Tony 2026-12-22）
   if (window.claude?.use && !share){
     claude.use('sample').then(s => { sample = s; if (!s) noAI(); });
@@ -3031,8 +3300,45 @@ async function boot(){
     });
   } else if (!term) loadHistory();
 }
+// 排版檢查（RULES 第十六章）：看得到的元件兩兩不重疊、不出畫面；自動測試呼叫 isLayoutAudit()，網址加 ?lay=1 會畫框
+window.isLayoutAudit = () => {
+  const sr = stage.getBoundingClientRect(), box = {};
+  const vis = el => { if (!el || el.hidden) return null; for (let e = el; e && e !== document.body; e = e.parentElement){ const c = getComputedStyle(e); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return null; } const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 ? r : null; };
+  const gate = vis($('gate')); if (gate && gate.width >= sr.width - 2) return {gate: true, overlaps: [], outside: []};
+  const coach = vis(document.querySelector('#coach'));
+  ['title', 'roomName', 'tvbtn', 'help', 'demo', 'snd', 'livesnd', 'scene', 'nextstop', 'f', 'zoomtab', 'navbar', 'demolook', 'chatlink', 'loginhint', 'say'].forEach(id => { const r = vis($(id)); if (r) box[id] = r; });
+  if (document.documentElement.classList.contains('tvon') && !document.documentElement.classList.contains('tvwall')){ const r = vis($('tv')); if (r) box.tv = r; }
+  try { const st = window.isState && window.isState(); if (st && st.img && st.face){ const ir = st.img.getBoundingClientRect(), f = st.face; box.face = {left: ir.left + f[0] * ir.width, top: ir.top + f[1] * ir.height, right: ir.left + f[2] * ir.width, bottom: ir.top + f[3] * ir.height}; } } catch(e) {}
+  if (coach){ const t = vis(document.querySelector('#coach .tip')), sp = vis(document.querySelector('#coach .spot')); if (t) box.coachtip = t; if (sp) box.spot = sp; }
+  // 允許的重疊：泡泡貼著臉的規則另外算（第 37 條）；引導聚光燈本來就框住要點的東西
+  const OK = new Set(['say|face', 'spot|*']);
+  const ks = Object.keys(box), ov = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  const overlaps = [], outside = [];
+  for (let i = 0; i < ks.length; i++){
+    const a = box[ks[i]];
+    if (ks[i] !== 'face' && ks[i] !== 'zoomtab' && (a.left < sr.left - 1 || a.right > sr.right + 1 || a.top < sr.top - 1 || a.bottom > sr.bottom + 1)) outside.push(ks[i]);
+    for (let j = i + 1; j < ks.length; j++){
+      const p = ks[i] + '|' + ks[j], q = ks[j] + '|' + ks[i];
+      if (OK.has(p) || OK.has(q) || ks[i] === 'spot' || ks[j] === 'spot') continue;
+      if (coach && ks[i] !== 'coachtip' && ks[j] !== 'coachtip') continue;  // 引導中只看引導卡
+      if (ov(a, box[ks[j]])) overlaps.push(p);
+    }
+  }
+  return {gate: false, size: [Math.round(sr.width), Math.round(sr.height)], overlaps, outside, box: Object.fromEntries(ks.map(k => [k, [box[k].left, box[k].top, box[k].right, box[k].bottom].map(Math.round)]))};
+};
+{ let n = 0, t0 = 0; document.querySelector('#helpbox .ver')?.addEventListener('click', () => { const now = Date.now(); n = now - t0 < 600 ? n + 1 : 1; t0 = now;
+  if (n >= 3){ try { localStorage.getItem('isHome.lay') === '1' ? localStorage.removeItem('isHome.lay') : localStorage.setItem('isHome.lay', '1'); } catch(e) {} location.reload(); } }); }  // 說明卡版本號連點三下＝開關排版檢查
+let layOn = false; try { layOn = localStorage.getItem('isHome.lay') === '1'; } catch(e) {}
+if (layOn || /[?&#]lay=1/.test(location.href)){
+  const draw = () => { document.querySelectorAll('.layx,#layrep').forEach(e => e.remove()); const r = window.isLayoutAudit(); if (r.gate) return;
+    const bad = new Set(r.overlaps.flatMap(p => p.split('|')).concat(r.outside));
+    Object.entries(r.box).forEach(([k, b]) => { const d = document.createElement('div'); d.className = 'layx' + (bad.has(k) ? ' bad' : ''); Object.assign(d.style, {left: b[0] + 'px', top: b[1] + 'px', width: (b[2] - b[0]) + 'px', height: (b[3] - b[1]) + 'px'}); document.body.appendChild(d); });
+    const rep = document.createElement('div'); rep.id = 'layrep'; rep.textContent = `排版檢查 ${r.size.join('×')}\n重疊：${r.overlaps.join('、') || '無'}\n出畫面：${r.outside.join('、') || '無'}`; document.body.appendChild(rep); };
+  addEventListener('resize', () => requestAnimationFrame(draw)); addEventListener('pointerup', () => setTimeout(draw, 700)); setTimeout(draw, 1500);
+}
 boot();
 }
+
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}</script>
 </body>
